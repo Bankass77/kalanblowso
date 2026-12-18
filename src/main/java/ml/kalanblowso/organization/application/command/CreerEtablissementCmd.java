@@ -1,0 +1,20 @@
+package ml.kalanblowso.organization.application.command;
+
+import ml.kalanblowso.organization.domain.model.StatutEtablissement;
+import ml.kalanblowso.organization.domain.vo.Id;
+
+/**
+ * Commande de creation d'un etablissement.
+ */
+public record CreerEtablissementCmd(
+        String code,
+        String nomOfficiel,
+        String nomUsuel,
+        String adresse,
+        Double latitude,
+        Double longitude,
+        Id typeEtablissementId,
+        Id statutJuridiqueId,
+        StatutEtablissement statut
+) {
+}

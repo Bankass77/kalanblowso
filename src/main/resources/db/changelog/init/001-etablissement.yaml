@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-etablissement
+      author: kalanblowso
+      comment: Creation de la table etablissement
+      changes:
+        - createTable:
+            tableName: etablissement
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: nom_officiel
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: nom_usuel
+                  type: varchar(255)
+              - column:
+                  name: adresse
+                  type: varchar(500)
+              - column:
+                  name: latitude
+                  type: double precision
+              - column:
+                  name: longitude
+                  type: double precision
+              - column:
+                  name: type_etablissement_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: statut_juridique_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: statut
+                  type: varchar(50)
+                  constraints:
+                    nullable: false

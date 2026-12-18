@@ -1,0 +1,197 @@
+package ml.kalanblowso.organization.application.port.input;
+
+import ml.kalanblowso.organization.application.usecases.ReferentielUseCase;
+import ml.kalanblowso.organization.application.command.ActiverDesactiverReferentielCmd;
+import ml.kalanblowso.organization.application.command.CreerStatutJuridiqueCmd;
+import ml.kalanblowso.organization.application.command.CreerTypeEtablissementCmd;
+import ml.kalanblowso.organization.application.command.CreerTypeStructureAdministrativeCmd;
+import ml.kalanblowso.organization.application.command.CreerTypeUniteGeographiqueCmd;
+import ml.kalanblowso.organization.application.command.ModifierStatutJuridiqueCmd;
+import ml.kalanblowso.organization.application.command.ModifierTypeEtablissementCmd;
+import ml.kalanblowso.organization.application.command.ModifierTypeStructureAdministrativeCmd;
+import ml.kalanblowso.organization.application.command.ModifierTypeUniteGeographiqueCmd;
+import ml.kalanblowso.organization.domain.dto.ReferentielDto;
+import ml.kalanblowso.organization.domain.model.ModelValidation;
+import ml.kalanblowso.organization.domain.model.StatutJuridique;
+import ml.kalanblowso.organization.domain.model.StatutReference;
+import ml.kalanblowso.organization.domain.model.TypeEtablissement;
+import ml.kalanblowso.organization.domain.model.TypeStructureAdministrative;
+import ml.kalanblowso.organization.domain.model.TypeUniteGeographique;
+import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.application.port.output.TypeEtablissementOutputPort;
+import ml.kalanblowso.organization.application.port.output.TypeStructureAdministrativeOutputPort;
+import ml.kalanblowso.organization.application.port.output.TypeUniteGeographiqueOutputPort;
+import ml.kalanblowso.organization.application.port.output.StatutJuridiqueOutputPort;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class ReferentielInputPort implements ReferentielUseCase {
+
+    private final TypeEtablissementOutputPort typeEtablissementOutputPort;
+    private final TypeStructureAdministrativeOutputPort typeStructureAdministrativeOutputPort;
+    private final TypeUniteGeographiqueOutputPort typeUniteGeographiqueOutputPort;
+    private final StatutJuridiqueOutputPort statutJuridiqueOutputPort;
+
+    public ReferentielInputPort(
+            TypeEtablissementOutputPort typeEtablissementOutputPort,
+            TypeStructureAdministrativeOutputPort typeStructureAdministrativeOutputPort,
+            TypeUniteGeographiqueOutputPort typeUniteGeographiqueOutputPort,
+            StatutJuridiqueOutputPort statutJuridiqueOutputPort) {
+        this.typeEtablissementOutputPort = typeEtablissementOutputPort;
+        this.typeStructureAdministrativeOutputPort = typeStructureAdministrativeOutputPort;
+        this.typeUniteGeographiqueOutputPort = typeUniteGeographiqueOutputPort;
+        this.statutJuridiqueOutputPort = statutJuridiqueOutputPort;
+    }
+
+    @Override
+    public Id creerTypeEtablissement(CreerTypeEtablissementCmd cmd) {
+        TypeEtablissement te = new TypeEtablissement(
+                new Id(UUID.randomUUID()), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+        );
+        typeEtablissementOutputPort.save(te);
+        return te.id();
+    }
+
+    @Override
+    public void modifierTypeEtablissement(ModifierTypeEtablissementCmd cmd) {
+        TypeEtablissement existant = typeEtablissementOutputPort.findById(cmd.id())
+                .orElseThrow(() -> new IllegalArgumentException("Type d'etablissement introuvable : " + cmd.id()));
+        TypeEtablissement modifie = new TypeEtablissement(
+                existant.id(), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+        );
+        typeEtablissementOutputPort.save(modifie);
+    }
+
+    @Override
+    public Id creerTypeStructureAdministrative(CreerTypeStructureAdministrativeCmd cmd) {
+        TypeStructureAdministrative tsa = new TypeStructureAdministrative(
+                new Id(UUID.randomUUID()), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+        );
+        typeStructureAdministrativeOutputPort.save(tsa);
+        return tsa.id();
+    }
+
+    @Override
+    public void modifierTypeStructureAdministrative(ModifierTypeStructureAdministrativeCmd cmd) {
+        TypeStructureAdministrative existant = typeStructureAdministrativeOutputPort.findById(cmd.id())
+                .orElseThrow(() -> new IllegalArgumentException("Type de structure administrative introuvable : " + cmd.id()));
+        TypeStructureAdministrative modifie = new TypeStructureAdministrative(
+                existant.id(), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+        );
+        typeStructureAdministrativeOutputPort.save(modifie);
+    }
+
+    @Override
+    public Id creerTypeUniteGeographique(CreerTypeUniteGeographiqueCmd cmd) {
+        TypeUniteGeographique tug = new TypeUniteGeographique(
+                new Id(UUID.randomUUID()), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+        );
+        typeUniteGeographiqueOutputPort.save(tug);
+        return tug.id();
+    }
+
+    @Override
+    public void modifierTypeUniteGeographique(ModifierTypeUniteGeographiqueCmd cmd) {
+        TypeUniteGeographique existant = typeUniteGeographiqueOutputPort.findById(cmd.id())
+                .orElseThrow(() -> new IllegalArgumentException("Type d'unite geographique introuvable : " + cmd.id()));
+        TypeUniteGeographique modifie = new TypeUniteGeographique(
+                existant.id(), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+        );
+        typeUniteGeographiqueOutputPort.save(modifie);
+    }
+
+    @Override
+    public Id creerStatutJuridique(CreerStatutJuridiqueCmd cmd) {
+        StatutJuridique sj = new StatutJuridique(
+                new Id(UUID.randomUUID()), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+        );
+        statutJuridiqueOutputPort.save(sj);
+        return sj.id();
+    }
+
+    @Override
+    public void modifierStatutJuridique(ModifierStatutJuridiqueCmd cmd) {
+        StatutJuridique existant = statutJuridiqueOutputPort.findById(cmd.id())
+                .orElseThrow(() -> new IllegalArgumentException("Statut juridique introuvable : " + cmd.id()));
+        StatutJuridique modifie = new StatutJuridique(
+                existant.id(), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+        );
+        statutJuridiqueOutputPort.save(modifie);
+    }
+
+    @Override
+    public void activerDesactiverReferentiel(ActiverDesactiverReferentielCmd cmd) {
+        throw new UnsupportedOperationException("A impliquer selon le type de referentiel cible");
+    }
+
+    @Override
+    public ReferentielDto getReferentielParId(Id id) {
+        return typeEtablissementOutputPort.findById(id)
+                .map(this::toDto)
+                .or(() -> typeStructureAdministrativeOutputPort.findById(id).map(this::toDto))
+                .or(() -> typeUniteGeographiqueOutputPort.findById(id).map(this::toDto))
+                .or(() -> statutJuridiqueOutputPort.findById(id).map(this::toDto))
+                .orElseThrow(() -> new IllegalArgumentException("Referentiel introuvable : " + id));
+    }
+
+    @Override
+    public ReferentielDto getReferentielParCode(String code, String typeReferentiel) {
+        return switch (typeReferentiel) {
+            case "TYPE_ETABLISSEMENT" -> typeEtablissementOutputPort.findByCode(code)
+                    .map(this::toDto)
+                    .orElseThrow(() -> new IllegalArgumentException("Type d'etablissement introuvable avec le code : " + code));
+            case "TYPE_STRUCTURE_ADMINISTRATIVE" -> typeStructureAdministrativeOutputPort.findByCode(code)
+                    .map(this::toDto)
+                    .orElseThrow(() -> new IllegalArgumentException("Type de structure introuvable avec le code : " + code));
+            case "TYPE_UNITE_GEOGRAPHIQUE" -> typeUniteGeographiqueOutputPort.findByCode(code)
+                    .map(this::toDto)
+                    .orElseThrow(() -> new IllegalArgumentException("Type d'unite geographique introuvable avec le code : " + code));
+            case "STATUT_JURIDIQUE" -> statutJuridiqueOutputPort.findByCode(code)
+                    .map(this::toDto)
+                    .orElseThrow(() -> new IllegalArgumentException("Statut juridique introuvable avec le code : " + code));
+            default -> throw new IllegalArgumentException("Type de referentiel inconnu : " + typeReferentiel);
+        };
+    }
+
+    @Override
+    public List<ReferentielDto> listerReferentiels(String typeReferentiel) {
+        return switch (typeReferentiel) {
+            case "TYPE_ETABLISSEMENT" -> typeEtablissementOutputPort.findAll().stream().map(this::toDto).collect(Collectors.toList());
+            case "TYPE_STRUCTURE_ADMINISTRATIVE" -> typeStructureAdministrativeOutputPort.findAll().stream().map(this::toDto).collect(Collectors.toList());
+            case "TYPE_UNITE_GEOGRAPHIQUE" -> typeUniteGeographiqueOutputPort.findAll().stream().map(this::toDto).collect(Collectors.toList());
+            case "STATUT_JURIDIQUE" -> statutJuridiqueOutputPort.findAll().stream().map(this::toDto).collect(Collectors.toList());
+            default -> throw new IllegalArgumentException("Type de referentiel inconnu : " + typeReferentiel);
+        };
+    }
+
+    @Override
+    public List<ReferentielDto> listerReferentielsActifs(String typeReferentiel) {
+        return switch (typeReferentiel) {
+            case "TYPE_ETABLISSEMENT" -> typeEtablissementOutputPort.findByStatut(StatutReference.ACTIVE).stream().map(this::toDto).collect(Collectors.toList());
+            case "TYPE_STRUCTURE_ADMINISTRATIVE" -> typeStructureAdministrativeOutputPort.findByStatut(StatutReference.ACTIVE).stream().map(this::toDto).collect(Collectors.toList());
+            case "TYPE_UNITE_GEOGRAPHIQUE" -> typeUniteGeographiqueOutputPort.findByStatut(StatutReference.ACTIVE).stream().map(this::toDto).collect(Collectors.toList());
+            case "STATUT_JURIDIQUE" -> statutJuridiqueOutputPort.findByStatut(StatutReference.ACTIVE).stream().map(this::toDto).collect(Collectors.toList());
+            default -> throw new IllegalArgumentException("Type de referentiel inconnu : " + typeReferentiel);
+        };
+    }
+
+    private ReferentielDto toDto(TypeEtablissement te) {
+        return new ReferentielDto(te.id(), te.code(), te.libelle(), te.description(), te.statut());
+    }
+
+    private ReferentielDto toDto(TypeStructureAdministrative tsa) {
+        return new ReferentielDto(tsa.id(), tsa.code(), tsa.libelle(), tsa.description(), tsa.statut());
+    }
+
+    private ReferentielDto toDto(TypeUniteGeographique tug) {
+        return new ReferentielDto(tug.id(), tug.code(), tug.libelle(), tug.description(), tug.statut());
+    }
+
+    private ReferentielDto toDto(StatutJuridique sj) {
+        return new ReferentielDto(sj.id(), sj.code(), sj.libelle(), sj.description(), sj.statut());
+    }
+}

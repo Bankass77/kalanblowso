@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-rattachement-administratif
+      author: kalanblowso
+      comment: Creation de la table rattachement_administratif
+      changes:
+        - createTable:
+            tableName: rattachement_administratif
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: etablissement_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: structure_administrative_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_fin
+                  type: date

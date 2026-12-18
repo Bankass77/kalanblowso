@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-compatibilite-type-geographique
+      author: kalanblowso
+      comment: Creation de la table compatibilite_type_geographique
+      changes:
+        - createTable:
+            tableName: compatibilite_type_geographique
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: type_parent_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type_enfant_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: statut
+                  type: varchar(50)
+                  constraints:
+                    nullable: false

@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 000-init
+      author: kalanblowso
+      comment: Initialisation du mécanisme de migration Liquibase
+      changes:
+        - sql:
+            sql: SELECT 1;

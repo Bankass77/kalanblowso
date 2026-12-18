@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: kalanblowso
+
+  docker:
+    compose:
+      enabled: false  # Docker compose est désactivé pour l'instant
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/kalanblowso_db
+    username: kalanblowso_app
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml

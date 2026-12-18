@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-rattachement-groupe
+      author: kalanblowso
+      comment: Creation de la table rattachement_groupe
+      changes:
+        - createTable:
+            tableName: rattachement_groupe
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: etablissement_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: groupe_scolaire_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_fin
+                  type: date

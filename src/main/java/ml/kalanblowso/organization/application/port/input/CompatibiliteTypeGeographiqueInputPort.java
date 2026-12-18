@@ -1,0 +1,68 @@
+package ml.kalanblowso.organization.application.port.input;
+
+import ml.kalanblowso.organization.application.usecases.CompatibiliteTypeGeographiqueUseCase;
+import ml.kalanblowso.organization.application.command.CreerCompatibiliteTypeGeographiqueCmd;
+import ml.kalanblowso.organization.application.command.SupprimerCompatibiliteTypeGeographiqueCmd;
+import ml.kalanblowso.organization.domain.model.CompatibiliteTypeGeographique;
+import ml.kalanblowso.organization.domain.model.ModelValidation;
+import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.application.port.output.CompatibiliteTypeGeographiqueOutputPort;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class CompatibiliteTypeGeographiqueInputPort implements CompatibiliteTypeGeographiqueUseCase {
+
+    private final CompatibiliteTypeGeographiqueOutputPort compatibiliteOutputPort;
+
+    public CompatibiliteTypeGeographiqueInputPort(CompatibiliteTypeGeographiqueOutputPort compatibiliteOutputPort) {
+        this.compatibiliteOutputPort = compatibiliteOutputPort;
+    }
+
+    @Override
+    public Id creerCompatibilite(CreerCompatibiliteTypeGeographiqueCmd cmd) {
+        ModelValidation.requiredId(cmd.typeParentId(), "Le type parent");
+        ModelValidation.requiredId(cmd.typeEnfantId(), "Le type enfant");
+
+        if (cmd.typeParentId().equals(cmd.typeEnfantId())) {
+            throw new IllegalArgumentException("Un type geographique ne peut pas etre son propre parent");
+        }
+
+        CompatibiliteTypeGeographique compatibilite = new CompatibiliteTypeGeographique(
+                new Id(UUID.randomUUID()), cmd.typeParentId(), cmd.typeEnfantId(), cmd.statut()
+        );
+        compatibiliteOutputPort.save(compatibilite);
+        return compatibilite.id();
+    }
+
+    @Override
+    public void supprimerCompatibilite(SupprimerCompatibiliteTypeGeographiqueCmd cmd) {
+        if (!compatibiliteOutputPort.existsById(cmd.id())) {
+            throw new IllegalArgumentException("Compatibilite introuvable : " + cmd.id());
+        }
+        compatibiliteOutputPort.deleteById(cmd.id());
+    }
+
+    @Override
+    public boolean estCompatible(Id typeParentId, Id typeEnfantId) {
+        return compatibiliteOutputPort.findByTypeParentId(typeParentId).stream()
+                .anyMatch(c -> c.typeEnfantId().equals(typeEnfantId));
+    }
+
+    @Override
+    public List<Id> listerTypesParents(Id typeEnfantId) {
+        return compatibiliteOutputPort.findByTypeEnfantId(typeEnfantId).stream()
+                .map(CompatibiliteTypeGeographique::typeParentId)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Id> listerTypesEnfants(Id typeParentId) {
+        return compatibiliteOutputPort.findByTypeParentId(typeParentId).stream()
+                .map(CompatibiliteTypeGeographique::typeEnfantId)
+                .collect(Collectors.toList());
+    }
+}

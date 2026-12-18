@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-unite-geographique
+      author: kalanblowso
+      comment: Creation de la table unite_geographique
+      changes:
+        - createTable:
+            tableName: unite_geographique
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: nom
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type_unite_geographique_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: statut
+                  type: varchar(50)
+                  constraints:
+                    nullable: false

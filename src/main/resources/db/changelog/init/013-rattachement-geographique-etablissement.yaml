@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-rattachement-geographique-etablissement
+      author: kalanblowso
+      comment: Creation de la table rattachement_geographique_etablissement
+      changes:
+        - createTable:
+            tableName: rattachement_geographique_etablissement
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: etablissement_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: commune_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_fin
+                  type: date

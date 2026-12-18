@@ -1,0 +1,77 @@
+package ml.kalanblowso.organization.infrastructure.adapter.in.rest;
+
+import ml.kalanblowso.organization.application.usecases.UniteGeographiqueUseCase;
+import ml.kalanblowso.organization.application.command.CreerUniteGeographiqueCmd;
+import ml.kalanblowso.organization.application.command.ModifierUniteGeographiqueCmd;
+import ml.kalanblowso.organization.application.command.ChangerStatutUniteGeographiqueCmd;
+import ml.kalanblowso.organization.domain.dto.UniteGeographiqueDto;
+import ml.kalanblowso.organization.domain.vo.Id;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/unites-geographiques")
+public class UniteGeographiqueAdapter {
+
+    private final UniteGeographiqueUseCase uniteGeographiqueUseCase;
+
+    public UniteGeographiqueAdapter(UniteGeographiqueUseCase uniteGeographiqueUseCase) {
+        this.uniteGeographiqueUseCase = uniteGeographiqueUseCase;
+    }
+
+    @PostMapping
+    public ResponseEntity<Id> creer(@RequestBody CreerUniteGeographiqueCmd cmd) {
+        Id id = uniteGeographiqueUseCase.creerUniteGeographique(cmd);
+        return ResponseEntity.created(URI.create("/api/unites-geographiques/" + id)).body(id);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> modifier(@PathVariable Id id, @RequestBody ModifierUniteGeographiqueCmd cmd) {
+        ModifierUniteGeographiqueCmd avecId = new ModifierUniteGeographiqueCmd(
+                id, cmd.code(), cmd.nom(), cmd.typeUniteGeographiqueId(), cmd.statut()
+        );
+        uniteGeographiqueUseCase.modifierUniteGeographique(avecId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> supprimer(@PathVariable Id id) {
+        uniteGeographiqueUseCase.supprimerUniteGeographique(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/statut")
+    public ResponseEntity<Void> changerStatut(@PathVariable Id id, @RequestBody ChangerStatutUniteGeographiqueCmd cmd) {
+        ChangerStatutUniteGeographiqueCmd avecId = new ChangerStatutUniteGeographiqueCmd(id, cmd.statut());
+        uniteGeographiqueUseCase.changerStatutUniteGeographique(avecId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UniteGeographiqueDto> getById(@PathVariable Id id) {
+        return ResponseEntity.ok(uniteGeographiqueUseCase.getUniteGeographiqueParId(id));
+    }
+
+    @GetMapping("/code/{code}")
+    public ResponseEntity<UniteGeographiqueDto> getByCode(@PathVariable String code) {
+        return ResponseEntity.ok(uniteGeographiqueUseCase.getUniteGeographiqueParCode(code));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<UniteGeographiqueDto>> lister() {
+        return ResponseEntity.ok(uniteGeographiqueUseCase.listerUnitesGeographiques());
+    }
+
+    @GetMapping("/type/{typeId}")
+    public ResponseEntity<List<UniteGeographiqueDto>> listerParType(@PathVariable Id typeId) {
+        return ResponseEntity.ok(uniteGeographiqueUseCase.listerUnitesGeographiquesParType(typeId));
+    }
+
+    @GetMapping("/statut/{statut}")
+    public ResponseEntity<List<UniteGeographiqueDto>> listerParStatut(@PathVariable String statut) {
+        return ResponseEntity.ok(uniteGeographiqueUseCase.listerUnitesGeographiquesParStatut(statut));
+    }
+}

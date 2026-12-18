@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-relation-hierarchique-geographique
+      author: kalanblowso
+      comment: Creation de la table relation_hierarchique_geographique
+      changes:
+        - createTable:
+            tableName: relation_hierarchique_geographique
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: unite_parent_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unite_enfant_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_fin
+                  type: date

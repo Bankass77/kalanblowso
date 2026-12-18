@@ -1,0 +1,71 @@
+databaseChangeLog:
+  - changeSet:
+      id: 017-structure-administrative-version
+      author: kalanblowso
+      comment: Creation de la table structure_administrative_version (historique bitemporel)
+      changes:
+        - createTable:
+            tableName: structure_administrative_version
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: aggregate_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: nom
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type_structure_administrative_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: statut
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_fin
+                  type: date
+              - column:
+                  name: connaissance_debut
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: connaissance_fin
+                  type: timestamp
+              - column:
+                  name: actor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: operation
+                  type: varchar(50)
+                  constraints:
+                    nullable: false

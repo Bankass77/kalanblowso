@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-rattachement-administratif-groupe
+      author: kalanblowso
+      comment: Creation de la table rattachement_administratif_groupe
+      changes:
+        - createTable:
+            tableName: rattachement_administratif_groupe
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: groupe_scolaire_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: structure_administrative_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_fin
+                  type: date
