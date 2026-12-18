@@ -3,7 +3,7 @@ package ml.kalanblowso.organization.infrastructure.adapter.out;
 import ml.kalanblowso.organization.application.port.output.TypeStructureAdministrativeVersionOutputPort;
 import ml.kalanblowso.organization.domain.model.TypeStructureAdministrativeVersion;
 import ml.kalanblowso.organization.domain.vo.Id;
-import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity.TypeStructureAdministrativeVersionEntity;
+import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.TypeStructureAdministrativeVersionMapper;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.TypeStructureAdministrativeVersionJpaRepository;
 import org.springframework.stereotype.Component;
 
@@ -15,20 +15,23 @@ import java.util.stream.Collectors;
 public class TypeStructureAdministrativeVersionOutputAdapter implements TypeStructureAdministrativeVersionOutputPort {
 
     private final TypeStructureAdministrativeVersionJpaRepository jpaRepository;
+    private final TypeStructureAdministrativeVersionMapper mapper;
 
-    public TypeStructureAdministrativeVersionOutputAdapter(TypeStructureAdministrativeVersionJpaRepository jpaRepository) {
+    public TypeStructureAdministrativeVersionOutputAdapter(TypeStructureAdministrativeVersionJpaRepository jpaRepository,
+                                                           TypeStructureAdministrativeVersionMapper mapper) {
         this.jpaRepository = jpaRepository;
+        this.mapper = mapper;
     }
 
     @Override
     public Optional<TypeStructureAdministrativeVersion> findById(Id id) {
-        return jpaRepository.findById(id.getId()).map(this::toDomaine);
+        return jpaRepository.findById(id.getId()).map(mapper::toDomaine);
     }
 
     @Override
     public List<TypeStructureAdministrativeVersion> findByAggregateId(Id aggregateId) {
         return jpaRepository.findByAggregateId(aggregateId.getId()).stream()
-                .map(this::toDomaine)
+                .map(mapper::toDomaine)
                 .collect(Collectors.toList());
     }
 
@@ -39,22 +42,6 @@ public class TypeStructureAdministrativeVersionOutputAdapter implements TypeStru
 
     @Override
     public void save(TypeStructureAdministrativeVersion typeStructureAdministrativeVersion) {
-        jpaRepository.save(toEntity(typeStructureAdministrativeVersion));
-    }
-
-    private TypeStructureAdministrativeVersion toDomaine(TypeStructureAdministrativeVersionEntity entity) {
-        return new TypeStructureAdministrativeVersion(
-                new Id(entity.getId()),
-                new Id(entity.getAggregateId()),
-                null,
-                null
-        );
-    }
-
-    private TypeStructureAdministrativeVersionEntity toEntity(TypeStructureAdministrativeVersion domaine) {
-        TypeStructureAdministrativeVersionEntity entity = new TypeStructureAdministrativeVersionEntity();
-        entity.setId(domaine.id().getId());
-        entity.setAggregateId(domaine.aggregateId().getId());
-        return entity;
+        jpaRepository.save(mapper.toEntity(typeStructureAdministrativeVersion));
     }
 }

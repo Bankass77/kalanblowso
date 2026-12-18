@@ -14,7 +14,6 @@ import java.util.UUID;
 public class TypeStructureAdministrativeVersionEntity {
 
     @Id
-    @GeneratedValue
     @Column(name = "id", columnDefinition = "UUID")
     private UUID id;
 

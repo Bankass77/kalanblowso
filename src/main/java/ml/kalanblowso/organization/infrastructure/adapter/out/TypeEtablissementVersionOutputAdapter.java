@@ -3,7 +3,7 @@ package ml.kalanblowso.organization.infrastructure.adapter.out;
 import ml.kalanblowso.organization.application.port.output.TypeEtablissementVersionOutputPort;
 import ml.kalanblowso.organization.domain.model.TypeEtablissementVersion;
 import ml.kalanblowso.organization.domain.vo.Id;
-import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity.TypeEtablissementVersionEntity;
+import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.TypeEtablissementVersionMapper;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.TypeEtablissementVersionJpaRepository;
 import org.springframework.stereotype.Component;
 
@@ -15,20 +15,23 @@ import java.util.stream.Collectors;
 public class TypeEtablissementVersionOutputAdapter implements TypeEtablissementVersionOutputPort {
 
     private final TypeEtablissementVersionJpaRepository jpaRepository;
+    private final TypeEtablissementVersionMapper mapper;
 
-    public TypeEtablissementVersionOutputAdapter(TypeEtablissementVersionJpaRepository jpaRepository) {
+    public TypeEtablissementVersionOutputAdapter(TypeEtablissementVersionJpaRepository jpaRepository,
+                                                 TypeEtablissementVersionMapper mapper) {
         this.jpaRepository = jpaRepository;
+        this.mapper = mapper;
     }
 
     @Override
     public Optional<TypeEtablissementVersion> findById(Id id) {
-        return jpaRepository.findById(id.getId()).map(this::toDomaine);
+        return jpaRepository.findById(id.getId()).map(mapper::toDomaine);
     }
 
     @Override
     public List<TypeEtablissementVersion> findByAggregateId(Id aggregateId) {
         return jpaRepository.findByAggregateId(aggregateId.getId()).stream()
-                .map(this::toDomaine)
+                .map(mapper::toDomaine)
                 .collect(Collectors.toList());
     }
 
@@ -39,22 +42,6 @@ public class TypeEtablissementVersionOutputAdapter implements TypeEtablissementV
 
     @Override
     public void save(TypeEtablissementVersion typeEtablissementVersion) {
-        jpaRepository.save(toEntity(typeEtablissementVersion));
-    }
-
-    private TypeEtablissementVersion toDomaine(TypeEtablissementVersionEntity entity) {
-        return new TypeEtablissementVersion(
-                new Id(entity.getId()),
-                new Id(entity.getAggregateId()),
-                null,
-                null
-        );
-    }
-
-    private TypeEtablissementVersionEntity toEntity(TypeEtablissementVersion domaine) {
-        TypeEtablissementVersionEntity entity = new TypeEtablissementVersionEntity();
-        entity.setId(domaine.id().getId());
-        entity.setAggregateId(domaine.aggregateId().getId());
-        return entity;
+        jpaRepository.save(mapper.toEntity(typeEtablissementVersion));
     }
 }

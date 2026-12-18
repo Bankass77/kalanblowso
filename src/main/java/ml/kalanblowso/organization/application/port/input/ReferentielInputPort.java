@@ -23,11 +23,13 @@ import ml.kalanblowso.organization.application.port.output.TypeStructureAdminist
 import ml.kalanblowso.organization.application.port.output.TypeUniteGeographiqueOutputPort;
 import ml.kalanblowso.organization.application.port.output.StatutJuridiqueOutputPort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Transactional
 @Service
 public class ReferentielInputPort implements ReferentielUseCase {
 
@@ -125,7 +127,48 @@ public class ReferentielInputPort implements ReferentielUseCase {
 
     @Override
     public void activerDesactiverReferentiel(ActiverDesactiverReferentielCmd cmd) {
-        throw new UnsupportedOperationException("A impliquer selon le type de referentiel cible");
+        StatutReference cible = cmd.actif() ? StatutReference.ACTIVE : StatutReference.INACTIVE;
+        if (activerDesactiver(typeEtablissementOutputPort, cmd.id(), cible)) return;
+        if (activerDesactiver(typeStructureAdministrativeOutputPort, cmd.id(), cible)) return;
+        if (activerDesactiver(typeUniteGeographiqueOutputPort, cmd.id(), cible)) return;
+        if (activerDesactiver(statutJuridiqueOutputPort, cmd.id(), cible)) return;
+        throw new IllegalArgumentException("Referentiel introuvable : " + cmd.id());
+    }
+
+    private boolean activerDesactiver(TypeEtablissementOutputPort port, Id id, StatutReference cible) {
+        return port.findById(id)
+                .map(existant -> {
+                    port.save(new TypeEtablissement(existant.id(), existant.code(), existant.libelle(), existant.description(), cible));
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    private boolean activerDesactiver(TypeStructureAdministrativeOutputPort port, Id id, StatutReference cible) {
+        return port.findById(id)
+                .map(existant -> {
+                    port.save(new TypeStructureAdministrative(existant.id(), existant.code(), existant.libelle(), existant.description(), cible));
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    private boolean activerDesactiver(TypeUniteGeographiqueOutputPort port, Id id, StatutReference cible) {
+        return port.findById(id)
+                .map(existant -> {
+                    port.save(new TypeUniteGeographique(existant.id(), existant.code(), existant.libelle(), existant.description(), cible));
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    private boolean activerDesactiver(StatutJuridiqueOutputPort port, Id id, StatutReference cible) {
+        return port.findById(id)
+                .map(existant -> {
+                    port.save(new StatutJuridique(existant.id(), existant.code(), existant.libelle(), existant.description(), cible));
+                    return true;
+                })
+                .orElse(false);
     }
 
     @Override

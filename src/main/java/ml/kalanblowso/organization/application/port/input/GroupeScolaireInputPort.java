@@ -11,11 +11,13 @@ import ml.kalanblowso.organization.domain.model.StatutGroupeScolaire;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.application.port.output.GroupeScolaireOutputPort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Transactional
 @Service
 public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
 

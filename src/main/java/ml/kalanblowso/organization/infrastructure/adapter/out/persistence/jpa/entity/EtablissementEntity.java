@@ -12,7 +12,6 @@ import java.util.UUID;
 public class EtablissementEntity {
 
     @Id
-    @GeneratedValue
     @Column(name = "id", columnDefinition = "UUID")
     private UUID id;
 

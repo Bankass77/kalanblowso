@@ -26,12 +26,14 @@ import ml.kalanblowso.organization.application.port.output.RattachementGroupeOut
 import ml.kalanblowso.organization.application.port.output.RattachementGeographiqueEtablissementOutputPort;
 import ml.kalanblowso.organization.application.port.output.RelationHierarchiqueGeographiqueOutputPort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Transactional
 @Service
 public class RattachementInputPort implements RattachementUseCase {
 
