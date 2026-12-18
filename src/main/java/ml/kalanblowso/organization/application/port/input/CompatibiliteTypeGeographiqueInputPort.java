@@ -4,12 +4,18 @@ import ml.kalanblowso.organization.application.usecases.CompatibiliteTypeGeograp
 import ml.kalanblowso.organization.application.command.CreerCompatibiliteTypeGeographiqueCmd;
 import ml.kalanblowso.organization.application.command.SupprimerCompatibiliteTypeGeographiqueCmd;
 import ml.kalanblowso.organization.domain.model.CompatibiliteTypeGeographique;
+import ml.kalanblowso.organization.domain.model.CompatibiliteTypeGeographiqueVersion;
+import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
 import ml.kalanblowso.organization.domain.model.ModelValidation;
+import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
+import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.application.port.output.CompatibiliteTypeGeographiqueOutputPort;
+import ml.kalanblowso.organization.application.port.output.CompatibiliteTypeGeographiqueVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -19,9 +25,29 @@ import java.util.stream.Collectors;
 public class CompatibiliteTypeGeographiqueInputPort implements CompatibiliteTypeGeographiqueUseCase {
 
     private final CompatibiliteTypeGeographiqueOutputPort compatibiliteOutputPort;
+    private final CompatibiliteTypeGeographiqueVersionOutputPort compatibiliteVersionOutputPort;
 
-    public CompatibiliteTypeGeographiqueInputPort(CompatibiliteTypeGeographiqueOutputPort compatibiliteOutputPort) {
+    public CompatibiliteTypeGeographiqueInputPort(CompatibiliteTypeGeographiqueOutputPort compatibiliteOutputPort,
+                                                  CompatibiliteTypeGeographiqueVersionOutputPort compatibiliteVersionOutputPort) {
         this.compatibiliteOutputPort = compatibiliteOutputPort;
+        this.compatibiliteVersionOutputPort = compatibiliteVersionOutputPort;
+    }
+
+    private void saveVersion(CompatibiliteTypeGeographique compatibilite, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        CompatibiliteTypeGeographiqueVersion version = new CompatibiliteTypeGeographiqueVersion(
+                new Id(UUID.randomUUID()),
+                compatibilite.id(),
+                compatibilite,
+                new MetadonneesVersion(
+                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        compatibiliteVersionOutputPort.save(version);
     }
 
     @Override
@@ -37,6 +63,7 @@ public class CompatibiliteTypeGeographiqueInputPort implements CompatibiliteType
                 new Id(UUID.randomUUID()), cmd.typeParentId(), cmd.typeEnfantId(), cmd.statut()
         );
         compatibiliteOutputPort.save(compatibilite);
+        saveVersion(compatibilite, cmd.actorId(), cmd.reason(), cmd.operation());
         return compatibilite.id();
     }
 

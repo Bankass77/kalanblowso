@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/compatibilites-types-geographiques")
@@ -28,7 +29,7 @@ public class CompatibiliteTypeGeographiqueAdapter {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Id id) {
-        compatibiliteTypeGeographiqueUseCase.supprimerCompatibilite(new SupprimerCompatibiliteTypeGeographiqueCmd(id));
+        compatibiliteTypeGeographiqueUseCase.supprimerCompatibilite(new SupprimerCompatibiliteTypeGeographiqueCmd(id, UUID.randomUUID(), "Suppression via API REST", "DELETE"));
         return ResponseEntity.noContent().build();
     }
 

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/unites-geographiques")
@@ -31,7 +32,8 @@ public class UniteGeographiqueAdapter {
     @PutMapping("/{id}")
     public ResponseEntity<Void> modifier(@PathVariable Id id, @RequestBody ModifierUniteGeographiqueCmd cmd) {
         ModifierUniteGeographiqueCmd avecId = new ModifierUniteGeographiqueCmd(
-                id, cmd.code(), cmd.nom(), cmd.typeUniteGeographiqueId(), cmd.statut()
+                id, cmd.code(), cmd.nom(), cmd.typeUniteGeographiqueId(), cmd.statut(),
+                UUID.randomUUID(), "Modification via API REST", "UPDATE"
         );
         uniteGeographiqueUseCase.modifierUniteGeographique(avecId);
         return ResponseEntity.noContent().build();
@@ -45,7 +47,9 @@ public class UniteGeographiqueAdapter {
 
     @PatchMapping("/{id}/statut")
     public ResponseEntity<Void> changerStatut(@PathVariable Id id, @RequestBody ChangerStatutUniteGeographiqueCmd cmd) {
-        ChangerStatutUniteGeographiqueCmd avecId = new ChangerStatutUniteGeographiqueCmd(id, cmd.statut());
+        ChangerStatutUniteGeographiqueCmd avecId = new ChangerStatutUniteGeographiqueCmd(
+                id, cmd.statut(), UUID.randomUUID(), "Changement de statut via API REST", "UPDATE_STATUS"
+        );
         uniteGeographiqueUseCase.changerStatutUniteGeographique(avecId);
         return ResponseEntity.noContent().build();
     }

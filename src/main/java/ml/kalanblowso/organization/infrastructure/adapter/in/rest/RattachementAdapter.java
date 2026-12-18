@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/rattachements")
@@ -106,7 +107,7 @@ public class RattachementAdapter {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Id id) {
-        rattachementUseCase.supprimerRattachement(new SupprimerRattachementCmd(id));
+        rattachementUseCase.supprimerRattachement(new SupprimerRattachementCmd(id, UUID.randomUUID(), "Suppression via API REST", "DELETE"));
         return ResponseEntity.noContent().build();
     }
 }

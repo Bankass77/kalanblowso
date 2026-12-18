@@ -8,11 +8,17 @@ import ml.kalanblowso.organization.domain.dto.UniteGeographiqueDto;
 import ml.kalanblowso.organization.domain.model.ModelValidation;
 import ml.kalanblowso.organization.domain.model.StatutUniteGeographique;
 import ml.kalanblowso.organization.domain.model.UniteGeographique;
+import ml.kalanblowso.organization.domain.model.UniteGeographiqueVersion;
+import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
+import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
+import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.application.port.output.UniteGeographiqueOutputPort;
+import ml.kalanblowso.organization.application.port.output.UniteGeographiqueVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -22,9 +28,29 @@ import java.util.stream.Collectors;
 public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
 
     private final UniteGeographiqueOutputPort uniteGeographiqueOutputPort;
+    private final UniteGeographiqueVersionOutputPort uniteGeographiqueVersionOutputPort;
 
-    public UniteGeographiqueInputPort(UniteGeographiqueOutputPort uniteGeographiqueOutputPort) {
+    public UniteGeographiqueInputPort(UniteGeographiqueOutputPort uniteGeographiqueOutputPort,
+                                      UniteGeographiqueVersionOutputPort uniteGeographiqueVersionOutputPort) {
         this.uniteGeographiqueOutputPort = uniteGeographiqueOutputPort;
+        this.uniteGeographiqueVersionOutputPort = uniteGeographiqueVersionOutputPort;
+    }
+
+    private void saveVersion(UniteGeographique unite, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        UniteGeographiqueVersion version = new UniteGeographiqueVersion(
+                new Id(UUID.randomUUID()),
+                unite.id(),
+                unite,
+                new MetadonneesVersion(
+                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        uniteGeographiqueVersionOutputPort.save(version);
     }
 
     @Override
@@ -39,6 +65,7 @@ public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
                 cmd.statut()
         );
         uniteGeographiqueOutputPort.save(unite);
+        saveVersion(unite, cmd.actorId(), cmd.reason(), cmd.operation());
         return unite.id();
     }
 
@@ -55,6 +82,7 @@ public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
                 cmd.statut()
         );
         uniteGeographiqueOutputPort.save(modifie);
+        saveVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override
@@ -78,6 +106,7 @@ public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
                 cmd.statut()
         );
         uniteGeographiqueOutputPort.save(modifie);
+        saveVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override

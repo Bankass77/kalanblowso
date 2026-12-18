@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/etablissements")
@@ -33,7 +34,8 @@ public class EtablissementAdapter {
         ModifierEtablissementCmd avecId = new ModifierEtablissementCmd(
                 id, cmd.code(), cmd.nomOfficiel(), cmd.nomUsuel(), cmd.adresse(),
                 cmd.latitude(), cmd.longitude(), cmd.typeEtablissementId(),
-                cmd.statutJuridiqueId(), cmd.statut()
+                cmd.statutJuridiqueId(), cmd.statut(),
+                UUID.randomUUID(), "Modification via API REST", "UPDATE"
         );
         etablissementUseCase.modifierEtablissement(avecId);
         return ResponseEntity.noContent().build();
@@ -47,7 +49,9 @@ public class EtablissementAdapter {
 
     @PatchMapping("/{id}/statut")
     public ResponseEntity<Void> changerStatut(@PathVariable Id id, @RequestBody ChangerStatutEtablissementCmd cmd) {
-        ChangerStatutEtablissementCmd avecId = new ChangerStatutEtablissementCmd(id, cmd.statut());
+        ChangerStatutEtablissementCmd avecId = new ChangerStatutEtablissementCmd(
+                id, cmd.statut(), UUID.randomUUID(), "Changement de statut via API REST", "UPDATE_STATUS"
+        );
         etablissementUseCase.changerStatutEtablissement(avecId);
         return ResponseEntity.noContent().build();
     }

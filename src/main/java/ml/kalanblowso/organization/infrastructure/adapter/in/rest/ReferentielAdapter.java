@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/referentiels")
@@ -37,7 +38,8 @@ public class ReferentielAdapter {
     @PutMapping("/types-etablissement/{id}")
     public ResponseEntity<Void> modifierTypeEtablissement(@PathVariable Id id, @RequestBody ModifierTypeEtablissementCmd cmd) {
         ModifierTypeEtablissementCmd avecId = new ModifierTypeEtablissementCmd(
-                id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+                id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
+                UUID.randomUUID(), "Modification via API REST", "UPDATE"
         );
         referentielUseCase.modifierTypeEtablissement(avecId);
         return ResponseEntity.noContent().build();
@@ -52,7 +54,8 @@ public class ReferentielAdapter {
     @PutMapping("/types-structure-administrative/{id}")
     public ResponseEntity<Void> modifierTypeStructureAdministrative(@PathVariable Id id, @RequestBody ModifierTypeStructureAdministrativeCmd cmd) {
         ModifierTypeStructureAdministrativeCmd avecId = new ModifierTypeStructureAdministrativeCmd(
-                id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+                id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
+                UUID.randomUUID(), "Modification via API REST", "UPDATE"
         );
         referentielUseCase.modifierTypeStructureAdministrative(avecId);
         return ResponseEntity.noContent().build();
@@ -67,7 +70,8 @@ public class ReferentielAdapter {
     @PutMapping("/types-unite-geographique/{id}")
     public ResponseEntity<Void> modifierTypeUniteGeographique(@PathVariable Id id, @RequestBody ModifierTypeUniteGeographiqueCmd cmd) {
         ModifierTypeUniteGeographiqueCmd avecId = new ModifierTypeUniteGeographiqueCmd(
-                id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+                id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
+                UUID.randomUUID(), "Modification via API REST", "UPDATE"
         );
         referentielUseCase.modifierTypeUniteGeographique(avecId);
         return ResponseEntity.noContent().build();
@@ -82,7 +86,8 @@ public class ReferentielAdapter {
     @PutMapping("/statuts-juridiques/{id}")
     public ResponseEntity<Void> modifierStatutJuridique(@PathVariable Id id, @RequestBody ModifierStatutJuridiqueCmd cmd) {
         ModifierStatutJuridiqueCmd avecId = new ModifierStatutJuridiqueCmd(
-                id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
+                id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
+                UUID.randomUUID(), "Modification via API REST", "UPDATE"
         );
         referentielUseCase.modifierStatutJuridique(avecId);
         return ResponseEntity.noContent().build();
@@ -111,7 +116,7 @@ public class ReferentielAdapter {
     @PatchMapping("/{typeReferentiel}/{id}/activer-desactiver")
     public ResponseEntity<Void> activerDesactiver(@PathVariable String typeReferentiel, @PathVariable Id id,
                                                   @RequestParam boolean actif) {
-        referentielUseCase.activerDesactiverReferentiel(new ActiverDesactiverReferentielCmd(id, actif));
+        referentielUseCase.activerDesactiverReferentiel(new ActiverDesactiverReferentielCmd(id, actif, UUID.randomUUID(), "Activation/desactivation via API REST", "UPDATE_STATUS"));
         return ResponseEntity.noContent().build();
     }
 }

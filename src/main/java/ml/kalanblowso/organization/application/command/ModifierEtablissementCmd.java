@@ -3,6 +3,8 @@ package ml.kalanblowso.organization.application.command;
 import ml.kalanblowso.organization.domain.model.StatutEtablissement;
 import ml.kalanblowso.organization.domain.vo.Id;
 
+import java.util.UUID;
+
 /**
  * Commande de modification d'un etablissement.
  */
@@ -16,6 +18,9 @@ public record ModifierEtablissementCmd(
         Double longitude,
         Id typeEtablissementId,
         Id statutJuridiqueId,
-        StatutEtablissement statut
+        StatutEtablissement statut,
+        UUID actorId,
+        String reason,
+        String operation
 ) {
 }

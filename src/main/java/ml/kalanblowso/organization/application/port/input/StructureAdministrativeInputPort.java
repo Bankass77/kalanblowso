@@ -8,11 +8,17 @@ import ml.kalanblowso.organization.domain.dto.StructureAdministrativeDto;
 import ml.kalanblowso.organization.domain.model.ModelValidation;
 import ml.kalanblowso.organization.domain.model.StatutStructureAdministrative;
 import ml.kalanblowso.organization.domain.model.StructureAdministrative;
+import ml.kalanblowso.organization.domain.model.StructureAdministrativeVersion;
+import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
+import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
+import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.application.port.output.StructureAdministrativeOutputPort;
+import ml.kalanblowso.organization.application.port.output.StructureAdministrativeVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -22,9 +28,29 @@ import java.util.stream.Collectors;
 public class StructureAdministrativeInputPort implements StructureAdministrativeUseCase {
 
     private final StructureAdministrativeOutputPort structureAdministrativeOutputPort;
+    private final StructureAdministrativeVersionOutputPort structureAdministrativeVersionOutputPort;
 
-    public StructureAdministrativeInputPort(StructureAdministrativeOutputPort structureAdministrativeOutputPort) {
+    public StructureAdministrativeInputPort(StructureAdministrativeOutputPort structureAdministrativeOutputPort,
+                                            StructureAdministrativeVersionOutputPort structureAdministrativeVersionOutputPort) {
         this.structureAdministrativeOutputPort = structureAdministrativeOutputPort;
+        this.structureAdministrativeVersionOutputPort = structureAdministrativeVersionOutputPort;
+    }
+
+    private void saveVersion(StructureAdministrative structure, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        StructureAdministrativeVersion version = new StructureAdministrativeVersion(
+                new Id(UUID.randomUUID()),
+                structure.id(),
+                structure,
+                new MetadonneesVersion(
+                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        structureAdministrativeVersionOutputPort.save(version);
     }
 
     @Override
@@ -39,6 +65,7 @@ public class StructureAdministrativeInputPort implements StructureAdministrative
                 cmd.statut()
         );
         structureAdministrativeOutputPort.save(structure);
+        saveVersion(structure, cmd.actorId(), cmd.reason(), cmd.operation());
         return structure.id();
     }
 
@@ -55,6 +82,7 @@ public class StructureAdministrativeInputPort implements StructureAdministrative
                 cmd.statut()
         );
         structureAdministrativeOutputPort.save(modifie);
+        saveVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override
@@ -78,6 +106,7 @@ public class StructureAdministrativeInputPort implements StructureAdministrative
                 cmd.statut()
         );
         structureAdministrativeOutputPort.save(modifie);
+        saveVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override

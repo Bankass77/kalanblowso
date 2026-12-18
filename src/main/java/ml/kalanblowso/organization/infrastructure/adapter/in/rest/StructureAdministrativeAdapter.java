@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/structures-administratives")
@@ -31,7 +32,8 @@ public class StructureAdministrativeAdapter {
     @PutMapping("/{id}")
     public ResponseEntity<Void> modifier(@PathVariable Id id, @RequestBody ModifierStructureAdministrativeCmd cmd) {
         ModifierStructureAdministrativeCmd avecId = new ModifierStructureAdministrativeCmd(
-                id, cmd.code(), cmd.nom(), cmd.typeStructureAdministrativeId(), cmd.statut()
+                id, cmd.code(), cmd.nom(), cmd.typeStructureAdministrativeId(), cmd.statut(),
+                UUID.randomUUID(), "Modification via API REST", "UPDATE"
         );
         structureAdministrativeUseCase.modifierStructureAdministrative(avecId);
         return ResponseEntity.noContent().build();
@@ -45,7 +47,9 @@ public class StructureAdministrativeAdapter {
 
     @PatchMapping("/{id}/statut")
     public ResponseEntity<Void> changerStatut(@PathVariable Id id, @RequestBody ChangerStatutStructureAdministrativeCmd cmd) {
-        ChangerStatutStructureAdministrativeCmd avecId = new ChangerStatutStructureAdministrativeCmd(id, cmd.statut());
+        ChangerStatutStructureAdministrativeCmd avecId = new ChangerStatutStructureAdministrativeCmd(
+                id, cmd.statut(), UUID.randomUUID(), "Changement de statut via API REST", "UPDATE_STATUS"
+        );
         structureAdministrativeUseCase.changerStatutStructureAdministrative(avecId);
         return ResponseEntity.noContent().build();
     }

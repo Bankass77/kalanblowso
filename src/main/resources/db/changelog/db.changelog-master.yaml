@@ -43,3 +43,15 @@ databaseChangeLog:
       file: classpath:/db/changelog/init/021-type-unite-geographique-version.yaml
   - include:
       file: classpath:/db/changelog/init/022-statut-juridique-version.yaml
+  - include:
+      file: classpath:/db/changelog/init/023-rattachement-administratif-version.yaml
+  - include:
+      file: classpath:/db/changelog/init/024-rattachement-administratif-groupe-version.yaml
+  - include:
+      file: classpath:/db/changelog/init/025-rattachement-groupe-version.yaml
+  - include:
+      file: classpath:/db/changelog/init/026-rattachement-geographique-etablissement-version.yaml
+  - include:
+      file: classpath:/db/changelog/init/027-relation-hierarchique-geographique-version.yaml
+  - include:
+      file: classpath:/db/changelog/init/028-compatibilite-type-geographique-version.yaml

@@ -1,0 +1,61 @@
+databaseChangeLog:
+  - changeSet:
+      id: 023-rattachement-administratif-version
+      author: kalanblowso
+      comment: Creation de la table rattachement_administratif_version (historique bitemporel)
+      changes:
+        - createTable:
+            tableName: rattachement_administratif_version
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: aggregate_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: etablissement_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: structure_administrative_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_fin
+                  type: date
+              - column:
+                  name: connaissance_debut
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: connaissance_fin
+                  type: timestamp with time zone
+              - column:
+                  name: actor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: operation
+                  type: varchar(50)
+                  constraints:
+                    nullable: false

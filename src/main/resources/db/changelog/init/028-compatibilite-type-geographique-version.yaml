@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: 028-compatibilite-type-geographique-version
+      author: kalanblowso
+      comment: Creation de la table compatibilite_type_geographique_version (historique bitemporel)
+      changes:
+        - createTable:
+            tableName: compatibilite_type_geographique_version
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: aggregate_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type_parent_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type_enfant_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: statut
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: validite_fin
+                  type: date
+              - column:
+                  name: connaissance_debut
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: connaissance_fin
+                  type: timestamp with time zone
+              - column:
+                  name: actor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: operation
+                  type: varchar(50)
+                  constraints:
+                    nullable: false

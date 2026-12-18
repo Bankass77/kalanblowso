@@ -6,13 +6,19 @@ import ml.kalanblowso.organization.application.command.ModifierEtablissementCmd;
 import ml.kalanblowso.organization.application.command.ChangerStatutEtablissementCmd;
 import ml.kalanblowso.organization.domain.dto.EtablissementDto;
 import ml.kalanblowso.organization.domain.model.Etablissement;
+import ml.kalanblowso.organization.domain.model.EtablissementVersion;
+import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
 import ml.kalanblowso.organization.domain.model.ModelValidation;
+import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
+import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.model.StatutEtablissement;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.application.port.output.EtablissementOutputPort;
+import ml.kalanblowso.organization.application.port.output.EtablissementVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -22,9 +28,29 @@ import java.util.stream.Collectors;
 public class EtablissementInputPort implements EtablissementUseCase {
 
     private final EtablissementOutputPort etablissementOutputPort;
+    private final EtablissementVersionOutputPort etablissementVersionOutputPort;
 
-    public EtablissementInputPort(EtablissementOutputPort etablissementOutputPort) {
+    public EtablissementInputPort(EtablissementOutputPort etablissementOutputPort,
+                                  EtablissementVersionOutputPort etablissementVersionOutputPort) {
         this.etablissementOutputPort = etablissementOutputPort;
+        this.etablissementVersionOutputPort = etablissementVersionOutputPort;
+    }
+
+    private void saveVersion(Etablissement etablissement, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        EtablissementVersion version = new EtablissementVersion(
+                new Id(UUID.randomUUID()),
+                etablissement.id(),
+                etablissement,
+                new MetadonneesVersion(
+                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        etablissementVersionOutputPort.save(version);
     }
 
     @Override
@@ -45,6 +71,7 @@ public class EtablissementInputPort implements EtablissementUseCase {
                 cmd.statut()
         );
         etablissementOutputPort.save(etablissement);
+        saveVersion(etablissement, cmd.actorId(), cmd.reason(), cmd.operation());
         return etablissement.id();
     }
 
@@ -66,6 +93,7 @@ public class EtablissementInputPort implements EtablissementUseCase {
                 cmd.statut()
         );
         etablissementOutputPort.save(modifie);
+        saveVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override
@@ -94,6 +122,7 @@ public class EtablissementInputPort implements EtablissementUseCase {
                 cmd.statut()
         );
         etablissementOutputPort.save(modifie);
+        saveVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override

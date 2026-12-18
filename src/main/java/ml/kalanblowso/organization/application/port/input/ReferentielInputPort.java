@@ -13,18 +13,30 @@ import ml.kalanblowso.organization.application.command.ModifierTypeUniteGeograph
 import ml.kalanblowso.organization.domain.dto.ReferentielDto;
 import ml.kalanblowso.organization.domain.model.ModelValidation;
 import ml.kalanblowso.organization.domain.model.StatutJuridique;
+import ml.kalanblowso.organization.domain.model.StatutJuridiqueVersion;
 import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.model.TypeEtablissement;
+import ml.kalanblowso.organization.domain.model.TypeEtablissementVersion;
 import ml.kalanblowso.organization.domain.model.TypeStructureAdministrative;
+import ml.kalanblowso.organization.domain.model.TypeStructureAdministrativeVersion;
 import ml.kalanblowso.organization.domain.model.TypeUniteGeographique;
+import ml.kalanblowso.organization.domain.model.TypeUniteGeographiqueVersion;
+import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
+import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
+import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.application.port.output.TypeEtablissementOutputPort;
 import ml.kalanblowso.organization.application.port.output.TypeStructureAdministrativeOutputPort;
 import ml.kalanblowso.organization.application.port.output.TypeUniteGeographiqueOutputPort;
 import ml.kalanblowso.organization.application.port.output.StatutJuridiqueOutputPort;
+import ml.kalanblowso.organization.application.port.output.TypeEtablissementVersionOutputPort;
+import ml.kalanblowso.organization.application.port.output.TypeStructureAdministrativeVersionOutputPort;
+import ml.kalanblowso.organization.application.port.output.TypeUniteGeographiqueVersionOutputPort;
+import ml.kalanblowso.organization.application.port.output.StatutJuridiqueVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -37,16 +49,96 @@ public class ReferentielInputPort implements ReferentielUseCase {
     private final TypeStructureAdministrativeOutputPort typeStructureAdministrativeOutputPort;
     private final TypeUniteGeographiqueOutputPort typeUniteGeographiqueOutputPort;
     private final StatutJuridiqueOutputPort statutJuridiqueOutputPort;
+    private final TypeEtablissementVersionOutputPort typeEtablissementVersionOutputPort;
+    private final TypeStructureAdministrativeVersionOutputPort typeStructureAdministrativeVersionOutputPort;
+    private final TypeUniteGeographiqueVersionOutputPort typeUniteGeographiqueVersionOutputPort;
+    private final StatutJuridiqueVersionOutputPort statutJuridiqueVersionOutputPort;
 
     public ReferentielInputPort(
             TypeEtablissementOutputPort typeEtablissementOutputPort,
             TypeStructureAdministrativeOutputPort typeStructureAdministrativeOutputPort,
             TypeUniteGeographiqueOutputPort typeUniteGeographiqueOutputPort,
-            StatutJuridiqueOutputPort statutJuridiqueOutputPort) {
+            StatutJuridiqueOutputPort statutJuridiqueOutputPort,
+            TypeEtablissementVersionOutputPort typeEtablissementVersionOutputPort,
+            TypeStructureAdministrativeVersionOutputPort typeStructureAdministrativeVersionOutputPort,
+            TypeUniteGeographiqueVersionOutputPort typeUniteGeographiqueVersionOutputPort,
+            StatutJuridiqueVersionOutputPort statutJuridiqueVersionOutputPort) {
         this.typeEtablissementOutputPort = typeEtablissementOutputPort;
         this.typeStructureAdministrativeOutputPort = typeStructureAdministrativeOutputPort;
         this.typeUniteGeographiqueOutputPort = typeUniteGeographiqueOutputPort;
         this.statutJuridiqueOutputPort = statutJuridiqueOutputPort;
+        this.typeEtablissementVersionOutputPort = typeEtablissementVersionOutputPort;
+        this.typeStructureAdministrativeVersionOutputPort = typeStructureAdministrativeVersionOutputPort;
+        this.typeUniteGeographiqueVersionOutputPort = typeUniteGeographiqueVersionOutputPort;
+        this.statutJuridiqueVersionOutputPort = statutJuridiqueVersionOutputPort;
+    }
+
+    private void saveTypeEtablissementVersion(TypeEtablissement te, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        TypeEtablissementVersion version = new TypeEtablissementVersion(
+                new Id(UUID.randomUUID()),
+                te.id(),
+                te,
+                new MetadonneesVersion(
+                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        typeEtablissementVersionOutputPort.save(version);
+    }
+
+    private void saveTypeStructureAdministrativeVersion(TypeStructureAdministrative tsa, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        TypeStructureAdministrativeVersion version = new TypeStructureAdministrativeVersion(
+                new Id(UUID.randomUUID()),
+                tsa.id(),
+                tsa,
+                new MetadonneesVersion(
+                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        typeStructureAdministrativeVersionOutputPort.save(version);
+    }
+
+    private void saveTypeUniteGeographiqueVersion(TypeUniteGeographique tug, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        TypeUniteGeographiqueVersion version = new TypeUniteGeographiqueVersion(
+                new Id(UUID.randomUUID()),
+                tug.id(),
+                tug,
+                new MetadonneesVersion(
+                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        typeUniteGeographiqueVersionOutputPort.save(version);
+    }
+
+    private void saveStatutJuridiqueVersion(StatutJuridique sj, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        StatutJuridiqueVersion version = new StatutJuridiqueVersion(
+                new Id(UUID.randomUUID()),
+                sj.id(),
+                sj,
+                new MetadonneesVersion(
+                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        statutJuridiqueVersionOutputPort.save(version);
     }
 
     @Override
@@ -55,6 +147,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 new Id(UUID.randomUUID()), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
         );
         typeEtablissementOutputPort.save(te);
+        saveTypeEtablissementVersion(te, cmd.actorId(), cmd.reason(), cmd.operation());
         return te.id();
     }
 
@@ -66,6 +159,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 existant.id(), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
         );
         typeEtablissementOutputPort.save(modifie);
+        saveTypeEtablissementVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override
@@ -74,6 +168,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 new Id(UUID.randomUUID()), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
         );
         typeStructureAdministrativeOutputPort.save(tsa);
+        saveTypeStructureAdministrativeVersion(tsa, cmd.actorId(), cmd.reason(), cmd.operation());
         return tsa.id();
     }
 
@@ -85,6 +180,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 existant.id(), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
         );
         typeStructureAdministrativeOutputPort.save(modifie);
+        saveTypeStructureAdministrativeVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override
@@ -93,6 +189,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 new Id(UUID.randomUUID()), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
         );
         typeUniteGeographiqueOutputPort.save(tug);
+        saveTypeUniteGeographiqueVersion(tug, cmd.actorId(), cmd.reason(), cmd.operation());
         return tug.id();
     }
 
@@ -104,6 +201,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 existant.id(), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
         );
         typeUniteGeographiqueOutputPort.save(modifie);
+        saveTypeUniteGeographiqueVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override
@@ -112,6 +210,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 new Id(UUID.randomUUID()), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
         );
         statutJuridiqueOutputPort.save(sj);
+        saveStatutJuridiqueVersion(sj, cmd.actorId(), cmd.reason(), cmd.operation());
         return sj.id();
     }
 
@@ -123,6 +222,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 existant.id(), cmd.code(), cmd.libelle(), cmd.description(), cmd.statut()
         );
         statutJuridiqueOutputPort.save(modifie);
+        saveStatutJuridiqueVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override

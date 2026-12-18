@@ -16,19 +16,31 @@ import ml.kalanblowso.organization.domain.model.ModelValidation;
 import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.model.RattachementAdministratif;
 import ml.kalanblowso.organization.domain.model.RattachementAdministratifGroupe;
+import ml.kalanblowso.organization.domain.model.RattachementAdministratifVersion;
+import ml.kalanblowso.organization.domain.model.RattachementAdministratifGroupeVersion;
 import ml.kalanblowso.organization.domain.model.RattachementGroupe;
+import ml.kalanblowso.organization.domain.model.RattachementGroupeVersion;
 import ml.kalanblowso.organization.domain.model.RattachementGeographiqueEtablissement;
+import ml.kalanblowso.organization.domain.model.RattachementGeographiqueEtablissementVersion;
 import ml.kalanblowso.organization.domain.model.RelationHierarchiqueGeographique;
+import ml.kalanblowso.organization.domain.model.RelationHierarchiqueGeographiqueVersion;
+import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
+import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.application.port.output.RattachementAdministratifOutputPort;
 import ml.kalanblowso.organization.application.port.output.RattachementAdministratifGroupeOutputPort;
 import ml.kalanblowso.organization.application.port.output.RattachementGroupeOutputPort;
 import ml.kalanblowso.organization.application.port.output.RattachementGeographiqueEtablissementOutputPort;
 import ml.kalanblowso.organization.application.port.output.RelationHierarchiqueGeographiqueOutputPort;
+import ml.kalanblowso.organization.application.port.output.RattachementAdministratifVersionOutputPort;
+import ml.kalanblowso.organization.application.port.output.RattachementAdministratifGroupeVersionOutputPort;
+import ml.kalanblowso.organization.application.port.output.RattachementGroupeVersionOutputPort;
+import ml.kalanblowso.organization.application.port.output.RattachementGeographiqueEtablissementVersionOutputPort;
+import ml.kalanblowso.organization.application.port.output.RelationHierarchiqueGeographiqueVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -42,18 +54,118 @@ public class RattachementInputPort implements RattachementUseCase {
     private final RattachementGroupeOutputPort rattachementGroupeOutputPort;
     private final RattachementGeographiqueEtablissementOutputPort rattachementGeographiqueEtablissementOutputPort;
     private final RelationHierarchiqueGeographiqueOutputPort relationHierarchiqueGeographiqueOutputPort;
+    private final RattachementAdministratifVersionOutputPort rattachementAdministratifVersionOutputPort;
+    private final RattachementAdministratifGroupeVersionOutputPort rattachementAdministratifGroupeVersionOutputPort;
+    private final RattachementGroupeVersionOutputPort rattachementGroupeVersionOutputPort;
+    private final RattachementGeographiqueEtablissementVersionOutputPort rattachementGeographiqueEtablissementVersionOutputPort;
+    private final RelationHierarchiqueGeographiqueVersionOutputPort relationHierarchiqueGeographiqueVersionOutputPort;
 
     public RattachementInputPort(
             RattachementAdministratifOutputPort rattachementAdministratifOutputPort,
             RattachementAdministratifGroupeOutputPort rattachementAdministratifGroupeOutputPort,
             RattachementGroupeOutputPort rattachementGroupeOutputPort,
             RattachementGeographiqueEtablissementOutputPort rattachementGeographiqueEtablissementOutputPort,
-            RelationHierarchiqueGeographiqueOutputPort relationHierarchiqueGeographiqueOutputPort) {
+            RelationHierarchiqueGeographiqueOutputPort relationHierarchiqueGeographiqueOutputPort,
+            RattachementAdministratifVersionOutputPort rattachementAdministratifVersionOutputPort,
+            RattachementAdministratifGroupeVersionOutputPort rattachementAdministratifGroupeVersionOutputPort,
+            RattachementGroupeVersionOutputPort rattachementGroupeVersionOutputPort,
+            RattachementGeographiqueEtablissementVersionOutputPort rattachementGeographiqueEtablissementVersionOutputPort,
+            RelationHierarchiqueGeographiqueVersionOutputPort relationHierarchiqueGeographiqueVersionOutputPort) {
         this.rattachementAdministratifOutputPort = rattachementAdministratifOutputPort;
         this.rattachementAdministratifGroupeOutputPort = rattachementAdministratifGroupeOutputPort;
         this.rattachementGroupeOutputPort = rattachementGroupeOutputPort;
         this.rattachementGeographiqueEtablissementOutputPort = rattachementGeographiqueEtablissementOutputPort;
         this.relationHierarchiqueGeographiqueOutputPort = relationHierarchiqueGeographiqueOutputPort;
+        this.rattachementAdministratifVersionOutputPort = rattachementAdministratifVersionOutputPort;
+        this.rattachementAdministratifGroupeVersionOutputPort = rattachementAdministratifGroupeVersionOutputPort;
+        this.rattachementGroupeVersionOutputPort = rattachementGroupeVersionOutputPort;
+        this.rattachementGeographiqueEtablissementVersionOutputPort = rattachementGeographiqueEtablissementVersionOutputPort;
+        this.relationHierarchiqueGeographiqueVersionOutputPort = relationHierarchiqueGeographiqueVersionOutputPort;
+    }
+
+    private void saveAdministratifVersion(RattachementAdministratif r, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        RattachementAdministratifVersion version = new RattachementAdministratifVersion(
+                new Id(UUID.randomUUID()),
+                r.id(),
+                r,
+                new MetadonneesVersion(
+                        new PeriodeValidite(r.validite().debut(), r.validite().fin()),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        rattachementAdministratifVersionOutputPort.save(version);
+    }
+
+    private void saveAdministratifGroupeVersion(RattachementAdministratifGroupe r, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        RattachementAdministratifGroupeVersion version = new RattachementAdministratifGroupeVersion(
+                new Id(UUID.randomUUID()),
+                r.id(),
+                r,
+                new MetadonneesVersion(
+                        new PeriodeValidite(r.validite().debut(), r.validite().fin()),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        rattachementAdministratifGroupeVersionOutputPort.save(version);
+    }
+
+    private void saveGroupeVersion(RattachementGroupe r, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        RattachementGroupeVersion version = new RattachementGroupeVersion(
+                new Id(UUID.randomUUID()),
+                r.id(),
+                r,
+                new MetadonneesVersion(
+                        new PeriodeValidite(r.validite().debut(), r.validite().fin()),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        rattachementGroupeVersionOutputPort.save(version);
+    }
+
+    private void saveGeographiqueVersion(RattachementGeographiqueEtablissement r, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        RattachementGeographiqueEtablissementVersion version = new RattachementGeographiqueEtablissementVersion(
+                new Id(UUID.randomUUID()),
+                r.id(),
+                r,
+                new MetadonneesVersion(
+                        new PeriodeValidite(r.validite().debut(), r.validite().fin()),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        rattachementGeographiqueEtablissementVersionOutputPort.save(version);
+    }
+
+    private void saveRelationVersion(RelationHierarchiqueGeographique r, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        RelationHierarchiqueGeographiqueVersion version = new RelationHierarchiqueGeographiqueVersion(
+                new Id(UUID.randomUUID()),
+                r.id(),
+                r,
+                new MetadonneesVersion(
+                        new PeriodeValidite(r.validite().debut(), r.validite().fin()),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        relationHierarchiqueGeographiqueVersionOutputPort.save(version);
     }
 
     @Override
@@ -66,6 +178,7 @@ public class RattachementInputPort implements RattachementUseCase {
                 new Id(UUID.randomUUID()), cmd.etablissementId(), cmd.structureAdministrativeId(), validite
         );
         rattachementAdministratifOutputPort.save(rattachement);
+        saveAdministratifVersion(rattachement, cmd.actorId(), cmd.reason(), cmd.operation());
         return rattachement.id();
     }
 
@@ -79,6 +192,7 @@ public class RattachementInputPort implements RattachementUseCase {
                 new Id(UUID.randomUUID()), cmd.groupeScolaireId(), cmd.structureAdministrativeId(), validite
         );
         rattachementAdministratifGroupeOutputPort.save(rattachement);
+        saveAdministratifGroupeVersion(rattachement, cmd.actorId(), cmd.reason(), cmd.operation());
         return rattachement.id();
     }
 
@@ -92,6 +206,7 @@ public class RattachementInputPort implements RattachementUseCase {
                 new Id(UUID.randomUUID()), cmd.etablissementId(), cmd.groupeScolaireId(), validite
         );
         rattachementGroupeOutputPort.save(rattachement);
+        saveGroupeVersion(rattachement, cmd.actorId(), cmd.reason(), cmd.operation());
         return rattachement.id();
     }
 
@@ -105,6 +220,7 @@ public class RattachementInputPort implements RattachementUseCase {
                 new Id(UUID.randomUUID()), cmd.etablissementId(), cmd.communeId(), validite
         );
         rattachementGeographiqueEtablissementOutputPort.save(rattachement);
+        saveGeographiqueVersion(rattachement, cmd.actorId(), cmd.reason(), cmd.operation());
         return rattachement.id();
     }
 
@@ -122,6 +238,7 @@ public class RattachementInputPort implements RattachementUseCase {
                 new Id(UUID.randomUUID()), cmd.uniteParentId(), cmd.uniteEnfantId(), validite
         );
         relationHierarchiqueGeographiqueOutputPort.save(relation);
+        saveRelationVersion(relation, cmd.actorId(), cmd.reason(), cmd.operation());
         return relation.id();
     }
 

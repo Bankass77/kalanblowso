@@ -6,13 +6,19 @@ import ml.kalanblowso.organization.application.command.ModifierGroupeScolaireCmd
 import ml.kalanblowso.organization.application.command.ChangerStatutGroupeScolaireCmd;
 import ml.kalanblowso.organization.domain.dto.GroupeScolaireDto;
 import ml.kalanblowso.organization.domain.model.GroupeScolaire;
+import ml.kalanblowso.organization.domain.model.GroupeScolaireVersion;
+import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
 import ml.kalanblowso.organization.domain.model.ModelValidation;
+import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
+import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.model.StatutGroupeScolaire;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.application.port.output.GroupeScolaireOutputPort;
+import ml.kalanblowso.organization.application.port.output.GroupeScolaireVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -22,9 +28,29 @@ import java.util.stream.Collectors;
 public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
 
     private final GroupeScolaireOutputPort groupeScolaireOutputPort;
+    private final GroupeScolaireVersionOutputPort groupeScolaireVersionOutputPort;
 
-    public GroupeScolaireInputPort(GroupeScolaireOutputPort groupeScolaireOutputPort) {
+    public GroupeScolaireInputPort(GroupeScolaireOutputPort groupeScolaireOutputPort,
+                                   GroupeScolaireVersionOutputPort groupeScolaireVersionOutputPort) {
         this.groupeScolaireOutputPort = groupeScolaireOutputPort;
+        this.groupeScolaireVersionOutputPort = groupeScolaireVersionOutputPort;
+    }
+
+    private void saveVersion(GroupeScolaire groupeScolaire, UUID actorId, String reason, String operation) {
+        Instant now = Instant.now();
+        GroupeScolaireVersion version = new GroupeScolaireVersion(
+                new Id(UUID.randomUUID()),
+                groupeScolaire.id(),
+                groupeScolaire,
+                new MetadonneesVersion(
+                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeConnaissance(now, null),
+                        new Id(actorId),
+                        reason,
+                        operation
+                )
+        );
+        groupeScolaireVersionOutputPort.save(version);
     }
 
     @Override
@@ -37,6 +63,7 @@ public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
                 cmd.statut()
         );
         groupeScolaireOutputPort.save(groupeScolaire);
+        saveVersion(groupeScolaire, cmd.actorId(), cmd.reason(), cmd.operation());
         return groupeScolaire.id();
     }
 
@@ -53,6 +80,7 @@ public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
                 cmd.statut()
         );
         groupeScolaireOutputPort.save(modifie);
+        saveVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override
@@ -76,6 +104,7 @@ public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
                 cmd.statut()
         );
         groupeScolaireOutputPort.save(modifie);
+        saveVersion(modifie, cmd.actorId(), cmd.reason(), cmd.operation());
     }
 
     @Override

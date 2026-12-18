@@ -12,6 +12,10 @@ import java.util.UUID;
  */
 public record Id(UUID id) {
 
+    public Id {
+        Objects.requireNonNull(id, "L'identifiant ne peut pas être null");
+    }
+
     @JsonValue
     public UUID getId() {
         return id;

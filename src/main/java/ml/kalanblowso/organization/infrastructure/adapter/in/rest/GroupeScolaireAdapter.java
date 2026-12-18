@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/groupes-scolaires")
@@ -31,7 +32,8 @@ public class GroupeScolaireAdapter {
     @PutMapping("/{id}")
     public ResponseEntity<Void> modifier(@PathVariable Id id, @RequestBody ModifierGroupeScolaireCmd cmd) {
         ModifierGroupeScolaireCmd avecId = new ModifierGroupeScolaireCmd(
-                id, cmd.code(), cmd.nomOfficiel(), cmd.nomUsuel(), cmd.statut()
+                id, cmd.code(), cmd.nomOfficiel(), cmd.nomUsuel(), cmd.statut(),
+                UUID.randomUUID(), "Modification via API REST", "UPDATE"
         );
         groupeScolaireUseCase.modifierGroupeScolaire(avecId);
         return ResponseEntity.noContent().build();
@@ -45,7 +47,9 @@ public class GroupeScolaireAdapter {
 
     @PatchMapping("/{id}/statut")
     public ResponseEntity<Void> changerStatut(@PathVariable Id id, @RequestBody ChangerStatutGroupeScolaireCmd cmd) {
-        ChangerStatutGroupeScolaireCmd avecId = new ChangerStatutGroupeScolaireCmd(id, cmd.statut());
+        ChangerStatutGroupeScolaireCmd avecId = new ChangerStatutGroupeScolaireCmd(
+                id, cmd.statut(), UUID.randomUUID(), "Changement de statut via API REST", "UPDATE_STATUS"
+        );
         groupeScolaireUseCase.changerStatutGroupeScolaire(avecId);
         return ResponseEntity.noContent().build();
     }
