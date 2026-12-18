@@ -67,3 +67,14 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: statut_juridique_version
+            baseColumnNames: [aggregate_id]
+            referencedTableName: statut_juridique
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_statut_juridique_version_aggregate_id
+            tableName: statut_juridique_version
+            columnNames: [aggregate_id]

@@ -59,3 +59,14 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: rattachement_administratif_version
+            baseColumnNames: [aggregate_id]
+            referencedTableName: rattachement_administratif
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_rattachement_administratif_version_aggregate_id
+            tableName: rattachement_administratif_version
+            columnNames: [aggregate_id]

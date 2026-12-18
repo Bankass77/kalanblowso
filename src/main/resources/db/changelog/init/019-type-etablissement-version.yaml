@@ -67,3 +67,14 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: type_etablissement_version
+            baseColumnNames: [aggregate_id]
+            referencedTableName: type_etablissement
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_type_etablissement_version_aggregate_id
+            tableName: type_etablissement_version
+            columnNames: [aggregate_id]

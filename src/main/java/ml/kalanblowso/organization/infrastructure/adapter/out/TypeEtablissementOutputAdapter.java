@@ -1,16 +1,16 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out;
 
 import ml.kalanblowso.organization.application.port.output.TypeEtablissementOutputPort;
-import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.model.TypeEtablissement;
+import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.TypeEtablissementJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.TypeEtablissementMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class TypeEtablissementOutputAdapter implements TypeEtablissementOutputPort {
@@ -18,8 +18,7 @@ public class TypeEtablissementOutputAdapter implements TypeEtablissementOutputPo
     private final TypeEtablissementJpaRepository jpaRepository;
     private final TypeEtablissementMapper mapper;
 
-    public TypeEtablissementOutputAdapter(TypeEtablissementJpaRepository jpaRepository,
-                                          TypeEtablissementMapper mapper) {
+    public TypeEtablissementOutputAdapter(TypeEtablissementJpaRepository jpaRepository, TypeEtablissementMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
     }
@@ -35,18 +34,15 @@ public class TypeEtablissementOutputAdapter implements TypeEtablissementOutputPo
     }
 
     @Override
-    public List<TypeEtablissement> findAll() {
-        return jpaRepository.findAll().stream()
-                .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+    public Page<TypeEtablissement> findAll(Pageable pageable) {
+        return jpaRepository.findAll(pageable).map(mapper::toDomaine);
     }
 
     @Override
-    public List<TypeEtablissement> findByStatut(StatutReference statut) {
-        return jpaRepository.findAll().stream()
+    public Page<TypeEtablissement> findByStatut(StatutReference statut, Pageable pageable) {
+        return jpaRepository.findAll(pageable)
                 .filter(e -> e.getStatut() == statut)
-                .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .map(mapper::toDomaine);
     }
 
     @Override

@@ -34,3 +34,19 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: unite_geographique
+            baseColumnNames: [type_unite_geographique_id]
+            referencedTableName: type_unite_geographique
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_unite_geographique_code
+            tableName: unite_geographique
+            columnNames: [code]
+            unique: true
+        - createIndex:
+            indexName: idx_unite_geographique_type_unite_geographique_id
+            tableName: unite_geographique
+            columnNames: [type_unite_geographique_id]

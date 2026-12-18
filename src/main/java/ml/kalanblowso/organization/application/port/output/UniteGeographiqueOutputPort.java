@@ -2,11 +2,12 @@ package ml.kalanblowso.organization.application.port.output;
 
 import ml.kalanblowso.organization.domain.model.UniteGeographique;
 import ml.kalanblowso.organization.domain.model.StatutUniteGeographique;
-import ml.kalanblowso.organization.domain.model.TypeUniteGeographique;
 import ml.kalanblowso.organization.domain.vo.Id;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface UniteGeographiqueOutputPort {
 
@@ -14,11 +15,11 @@ public interface UniteGeographiqueOutputPort {
 
     Optional<UniteGeographique> findByCode(String code);
 
-    List<UniteGeographique> findAll();
+    Page<UniteGeographique> findAll(Pageable pageable);
 
-    List<UniteGeographique> findByStatut(StatutUniteGeographique statut);
+    Page<UniteGeographique> findByStatut(StatutUniteGeographique statut, Pageable pageable);
 
-    List<UniteGeographique> findByTypeUniteGeographiqueId(Id typeUniteGeographiqueId);
+    Page<UniteGeographique> findByTypeUniteGeographiqueId(Id typeUniteGeographiqueId, Pageable pageable);
 
     boolean existsById(Id id);
 

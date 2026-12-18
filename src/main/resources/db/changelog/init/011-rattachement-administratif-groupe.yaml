@@ -31,3 +31,25 @@ databaseChangeLog:
               - column:
                   name: validite_fin
                   type: date
+        - addForeignKey:
+            baseTableName: rattachement_administratif_groupe
+            baseColumnNames: [groupe_scolaire_id]
+            referencedTableName: groupe_scolaire
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - addForeignKey:
+            baseTableName: rattachement_administratif_groupe
+            baseColumnNames: [structure_administrative_id]
+            referencedTableName: structure_administrative
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_rattachement_administratif_groupe_groupe_scolaire_id
+            tableName: rattachement_administratif_groupe
+            columnNames: [groupe_scolaire_id]
+        - createIndex:
+            indexName: idx_rattachement_administratif_groupe_structure_administrative_id
+            tableName: rattachement_administratif_groupe
+            columnNames: [structure_administrative_id]

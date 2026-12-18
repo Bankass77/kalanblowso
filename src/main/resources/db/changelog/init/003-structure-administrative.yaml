@@ -34,3 +34,19 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: structure_administrative
+            baseColumnNames: [type_structure_administrative_id]
+            referencedTableName: type_structure_administrative
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_structure_administrative_code
+            tableName: structure_administrative
+            columnNames: [code]
+            unique: true
+        - createIndex:
+            indexName: idx_structure_administrative_type_structure_administrative_id
+            tableName: structure_administrative
+            columnNames: [type_structure_administrative_id]

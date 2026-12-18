@@ -31,3 +31,25 @@ databaseChangeLog:
               - column:
                   name: validite_fin
                   type: date
+        - addForeignKey:
+            baseTableName: rattachement_administratif
+            baseColumnNames: [etablissement_id]
+            referencedTableName: etablissement
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - addForeignKey:
+            baseTableName: rattachement_administratif
+            baseColumnNames: [structure_administrative_id]
+            referencedTableName: structure_administrative
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_rattachement_administratif_etablissement_id
+            tableName: rattachement_administratif
+            columnNames: [etablissement_id]
+        - createIndex:
+            indexName: idx_rattachement_administratif_structure_administrative_id
+            tableName: rattachement_administratif
+            columnNames: [structure_administrative_id]

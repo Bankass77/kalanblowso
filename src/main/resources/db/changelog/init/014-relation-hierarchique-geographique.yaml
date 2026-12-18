@@ -31,3 +31,25 @@ databaseChangeLog:
               - column:
                   name: validite_fin
                   type: date
+        - addForeignKey:
+            baseTableName: relation_hierarchique_geographique
+            baseColumnNames: [unite_parent_id]
+            referencedTableName: unite_geographique
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - addForeignKey:
+            baseTableName: relation_hierarchique_geographique
+            baseColumnNames: [unite_enfant_id]
+            referencedTableName: unite_geographique
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_relation_hierarchique_geographique_parent_id
+            tableName: relation_hierarchique_geographique
+            columnNames: [unite_parent_id]
+        - createIndex:
+            indexName: idx_relation_hierarchique_geographique_enfant_id
+            tableName: relation_hierarchique_geographique
+            columnNames: [unite_enfant_id]

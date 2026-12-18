@@ -6,11 +6,11 @@ import ml.kalanblowso.organization.domain.model.StatutGroupeScolaire;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.GroupeScolaireJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.GroupeScolaireMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class GroupeScolaireOutputAdapter implements GroupeScolaireOutputPort {
@@ -34,18 +34,15 @@ public class GroupeScolaireOutputAdapter implements GroupeScolaireOutputPort {
     }
 
     @Override
-    public List<GroupeScolaire> findAll() {
-        return jpaRepository.findAll().stream()
-                .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+    public Page<GroupeScolaire> findAll(Pageable pageable) {
+        return jpaRepository.findAll(pageable).map(mapper::toDomaine);
     }
 
     @Override
-    public List<GroupeScolaire> findByStatut(StatutGroupeScolaire statut) {
-        return jpaRepository.findAll().stream()
+    public Page<GroupeScolaire> findByStatut(StatutGroupeScolaire statut, Pageable pageable) {
+        return jpaRepository.findAll(pageable)
                 .filter(e -> e.getStatut() == statut)
-                .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .map(mapper::toDomaine);
     }
 
     @Override

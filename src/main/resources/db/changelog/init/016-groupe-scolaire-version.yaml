@@ -67,3 +67,14 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: groupe_scolaire_version
+            baseColumnNames: [aggregate_id]
+            referencedTableName: groupe_scolaire
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_groupe_scolaire_version_aggregate_id
+            tableName: groupe_scolaire_version
+            columnNames: [aggregate_id]

@@ -59,3 +59,14 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: rattachement_geographique_etablissement_version
+            baseColumnNames: [aggregate_id]
+            referencedTableName: rattachement_geographique_etablissement
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_rattachement_geographique_etablissement_version_aggregate_id
+            tableName: rattachement_geographique_etablissement_version
+            columnNames: [aggregate_id]

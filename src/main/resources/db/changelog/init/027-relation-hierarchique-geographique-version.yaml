@@ -59,3 +59,14 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: relation_hierarchique_geographique_version
+            baseColumnNames: [aggregate_id]
+            referencedTableName: relation_hierarchique_geographique
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_relation_hierarchique_geographique_version_aggregate_id
+            tableName: relation_hierarchique_geographique_version
+            columnNames: [aggregate_id]

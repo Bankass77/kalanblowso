@@ -6,11 +6,11 @@ import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.StatutJuridiqueJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.StatutJuridiqueMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class StatutJuridiqueOutputAdapter implements StatutJuridiqueOutputPort {
@@ -18,8 +18,7 @@ public class StatutJuridiqueOutputAdapter implements StatutJuridiqueOutputPort {
     private final StatutJuridiqueJpaRepository jpaRepository;
     private final StatutJuridiqueMapper mapper;
 
-    public StatutJuridiqueOutputAdapter(StatutJuridiqueJpaRepository jpaRepository,
-                                        StatutJuridiqueMapper mapper) {
+    public StatutJuridiqueOutputAdapter(StatutJuridiqueJpaRepository jpaRepository, StatutJuridiqueMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
     }
@@ -35,18 +34,15 @@ public class StatutJuridiqueOutputAdapter implements StatutJuridiqueOutputPort {
     }
 
     @Override
-    public List<StatutJuridique> findAll() {
-        return jpaRepository.findAll().stream()
-                .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+    public Page<StatutJuridique> findAll(Pageable pageable) {
+        return jpaRepository.findAll(pageable).map(mapper::toDomaine);
     }
 
     @Override
-    public List<StatutJuridique> findByStatut(StatutReference statut) {
-        return jpaRepository.findAll().stream()
+    public Page<StatutJuridique> findByStatut(StatutReference statut, Pageable pageable) {
+        return jpaRepository.findAll(pageable)
                 .filter(e -> e.getStatut() == statut)
-                .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .map(mapper::toDomaine);
     }
 
     @Override

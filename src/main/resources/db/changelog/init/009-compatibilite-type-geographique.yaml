@@ -28,3 +28,25 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: compatibilite_type_geographique
+            baseColumnNames: [type_parent_id]
+            referencedTableName: type_unite_geographique
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - addForeignKey:
+            baseTableName: compatibilite_type_geographique
+            baseColumnNames: [type_enfant_id]
+            referencedTableName: type_unite_geographique
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_compatibilite_type_parent_id
+            tableName: compatibilite_type_geographique
+            columnNames: [type_parent_id]
+        - createIndex:
+            indexName: idx_compatibilite_type_enfant_id
+            tableName: compatibilite_type_geographique
+            columnNames: [type_enfant_id]

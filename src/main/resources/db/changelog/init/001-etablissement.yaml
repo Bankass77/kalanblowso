@@ -51,3 +51,30 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
+        - addForeignKey:
+            baseTableName: etablissement
+            baseColumnNames: [type_etablissement_id]
+            referencedTableName: type_etablissement
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - addForeignKey:
+            baseTableName: etablissement
+            baseColumnNames: [statut_juridique_id]
+            referencedTableName: statut_juridique
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false
+        - createIndex:
+            indexName: idx_etablissement_code
+            tableName: etablissement
+            columnNames: [code]
+            unique: true
+        - createIndex:
+            indexName: idx_etablissement_type_etablissement_id
+            tableName: etablissement
+            columnNames: [type_etablissement_id]
+        - createIndex:
+            indexName: idx_etablissement_statut_juridique_id
+            tableName: etablissement
+            columnNames: [statut_juridique_id]
