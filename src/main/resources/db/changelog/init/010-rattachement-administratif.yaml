@@ -31,14 +31,14 @@ databaseChangeLog:
               - column:
                   name: validite_fin
                   type: date
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: rattachement_administratif
             baseColumnNames: [etablissement_id]
             referencedTableName: etablissement
             referencedColumnNames: [id]
             constraints:
               nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: rattachement_administratif
             baseColumnNames: [structure_administrative_id]
             referencedTableName: structure_administrative

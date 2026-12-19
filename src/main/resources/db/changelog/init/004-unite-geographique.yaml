@@ -34,7 +34,7 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: unite_geographique
             baseColumnNames: [type_unite_geographique_id]
             referencedTableName: type_unite_geographique

@@ -69,7 +69,7 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: structure_administrative_version
             baseColumnNames: [aggregate_id]
             referencedTableName: structure_administrative

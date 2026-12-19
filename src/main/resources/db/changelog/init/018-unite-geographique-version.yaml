@@ -69,7 +69,7 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: unite_geographique_version
             baseColumnNames: [aggregate_id]
             referencedTableName: unite_geographique

@@ -31,14 +31,14 @@ databaseChangeLog:
               - column:
                   name: validite_fin
                   type: date
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: rattachement_geographique_etablissement
             baseColumnNames: [etablissement_id]
             referencedTableName: etablissement
             referencedColumnNames: [id]
             constraints:
               nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: rattachement_geographique_etablissement
             baseColumnNames: [commune_id]
             referencedTableName: unite_geographique

@@ -31,14 +31,14 @@ databaseChangeLog:
               - column:
                   name: validite_fin
                   type: date
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: rattachement_groupe
             baseColumnNames: [etablissement_id]
             referencedTableName: etablissement
             referencedColumnNames: [id]
             constraints:
               nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: rattachement_groupe
             baseColumnNames: [groupe_scolaire_id]
             referencedTableName: groupe_scolaire

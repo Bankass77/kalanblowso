@@ -34,7 +34,7 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: structure_administrative
             baseColumnNames: [type_structure_administrative_id]
             referencedTableName: type_structure_administrative

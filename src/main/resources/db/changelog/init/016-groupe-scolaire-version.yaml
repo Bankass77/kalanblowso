@@ -67,7 +67,7 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: groupe_scolaire_version
             baseColumnNames: [aggregate_id]
             referencedTableName: groupe_scolaire

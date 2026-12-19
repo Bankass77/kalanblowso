@@ -67,7 +67,7 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: statut_juridique_version
             baseColumnNames: [aggregate_id]
             referencedTableName: statut_juridique

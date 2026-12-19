@@ -59,7 +59,7 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: rattachement_groupe_version
             baseColumnNames: [aggregate_id]
             referencedTableName: rattachement_groupe

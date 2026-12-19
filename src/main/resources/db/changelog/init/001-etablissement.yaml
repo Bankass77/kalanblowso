@@ -51,14 +51,14 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: etablissement
             baseColumnNames: [type_etablissement_id]
             referencedTableName: type_etablissement
             referencedColumnNames: [id]
             constraints:
               nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: etablissement
             baseColumnNames: [statut_juridique_id]
             referencedTableName: statut_juridique

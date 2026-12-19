@@ -28,14 +28,14 @@ databaseChangeLog:
                   type: varchar(50)
                   constraints:
                     nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: compatibilite_type_geographique
             baseColumnNames: [type_parent_id]
             referencedTableName: type_unite_geographique
             referencedColumnNames: [id]
             constraints:
               nullable: false
-        - addForeignKey:
+        - addForeignKeyConstraint:
             baseTableName: compatibilite_type_geographique
             baseColumnNames: [type_enfant_id]
             referencedTableName: type_unite_geographique
