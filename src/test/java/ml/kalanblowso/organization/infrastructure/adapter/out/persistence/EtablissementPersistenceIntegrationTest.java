@@ -10,6 +10,8 @@ import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.re
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
 import org.springframework.context.annotation.Import;
 
 import java.util.List;
@@ -23,6 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Teste le vrai adaptateur (JPA + mapper + output adapter) contre une base H2 en memoire.
  */
 @SpringBootTest
+@Transactional
+
 class EtablissementPersistenceIntegrationTest {
 
     @Autowired
