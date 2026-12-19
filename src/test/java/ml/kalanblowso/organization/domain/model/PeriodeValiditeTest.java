@@ -16,21 +16,21 @@ class PeriodeValiditeTest {
     }
 
     @Test
+    void devraitContenirLaDateDebut() {
+        PeriodeValidite periode = new PeriodeValidite(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
+        assertThat(periode.contient(LocalDate.of(2026, 1, 1))).isTrue();
+    }
+
+    @Test
+    void neDevraitPasContenirLaDateFinBorneOuverte() {
+        PeriodeValidite periode = new PeriodeValidite(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
+        assertThat(periode.contient(LocalDate.of(2026, 12, 31))).isFalse();
+    }
+
+    @Test
     void devraitRejeterUneDateEnDebutAvantLaPeriode() {
         PeriodeValidite periode = new PeriodeValidite(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
         assertThat(periode.contient(LocalDate.of(2025, 12, 31))).isFalse();
-    }
-
-    @Test
-    void devraitRejeterUneDateApresLaFin() {
-        PeriodeValidite periode = new PeriodeValidite(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
-        assertThat(periode.contient(LocalDate.of(2027, 1, 1))).isFalse();
-    }
-
-    @Test
-    void finNulleSignifiePasDeBorneSuperieure() {
-        PeriodeValidite periode = new PeriodeValidite(LocalDate.of(2026, 1, 1), null);
-        assertThat(periode.contient(LocalDate.of(2030, 6, 1))).isTrue();
     }
 
     @Test
@@ -48,14 +48,43 @@ class PeriodeValiditeTest {
     }
 
     @Test
+    void periodeSansFinEstInfinie() {
+        PeriodeValidite periode = new PeriodeValidite(LocalDate.of(2026, 1, 1), null);
+        assertThat(periode.contient(LocalDate.of(2030, 6, 1))).isTrue();
+    }
+
+    @Test
     void debutNulDoitLever() {
         assertThatThrownBy(() -> new PeriodeValidite(null, LocalDate.of(2026, 1, 1)))
-                .isInstanceOf(NullPointerException.class);
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("La date de début est obligatoire");
+    }
+
+    @Test
+    void finEgalementDebutDoitLever() {
+        assertThatThrownBy(() -> new PeriodeValidite(LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 1)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("strictement postérieure");
     }
 
     @Test
     void finAvantDebutDoitLever() {
         assertThatThrownBy(() -> new PeriodeValidite(LocalDate.of(2026, 6, 1), LocalDate.of(2026, 1, 1)))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("strictement postérieure");
+    }
+
+    @Test
+    void chevaucheAvecPeriodeNulleDoitLever() {
+        PeriodeValidite periode = new PeriodeValidite(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
+        assertThatThrownBy(() -> periode.chevauche(null))
+                .isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void contientAvecDateNulleDoitLever() {
+        PeriodeValidite periode = new PeriodeValidite(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31));
+        assertThatThrownBy(() -> periode.contient(null))
+                .isInstanceOf(NullPointerException.class);
     }
 }

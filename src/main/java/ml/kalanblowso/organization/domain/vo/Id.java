@@ -27,6 +27,10 @@ public record Id(UUID id) {
         return new Id(UUID.fromString(value));
     }
 
+    public static Id of(UUID id) {
+        return new Id(id);
+    }
+
     @Override
     public String toString() {
         return id.toString();
