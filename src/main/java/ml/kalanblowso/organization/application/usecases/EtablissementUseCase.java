@@ -6,7 +6,8 @@ import ml.kalanblowso.organization.application.command.ChangerStatutEtablissemen
 import ml.kalanblowso.organization.domain.dto.EtablissementDto;
 import ml.kalanblowso.organization.domain.vo.Id;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface EtablissementUseCase {
     Id creerEtablissement(CreerEtablissementCmd cmd);
@@ -21,7 +22,7 @@ public interface EtablissementUseCase {
 
     EtablissementDto getEtablissementParCode(String code);
 
-    List<EtablissementDto> listerEtablissements();
+    Page<EtablissementDto> listerEtablissements(Pageable pageable);
 
-    List<EtablissementDto> listerEtablissementsParStatut(String statut);
+    Page<EtablissementDto> listerEtablissementsParStatut(String statut, Pageable pageable);
 }
