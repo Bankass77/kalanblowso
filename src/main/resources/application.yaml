@@ -19,3 +19,4 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:/db/changelog/db.changelog-master.yaml
+    drop-first: true  # Développement : recrée le schéma à chaque démarrage. À désactiver en production.

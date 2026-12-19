@@ -106,6 +106,13 @@
             <artifactId>spring-boot-starter-validation-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Base de données en mémoire pour les tests -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Tests de l'architecture modulaire -->
         <dependency>
             <groupId>org.springframework.modulith</groupId>
