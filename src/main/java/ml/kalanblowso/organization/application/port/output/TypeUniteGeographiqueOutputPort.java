@@ -6,8 +6,6 @@ import ml.kalanblowso.organization.domain.vo.Id;
 
 import java.util.List;
 import java.util.Optional;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 public interface TypeUniteGeographiqueOutputPort {
 
@@ -15,9 +13,9 @@ public interface TypeUniteGeographiqueOutputPort {
 
     Optional<TypeUniteGeographique> findByCode(String code);
 
-    Page<TypeUniteGeographique> findAll(Pageable pageable);
+    List<TypeUniteGeographique> findAll();
 
-    Page<TypeUniteGeographique> findByStatut(StatutReference statut, Pageable pageable);
+    List<TypeUniteGeographique> findByStatut(StatutReference statut);
 
     boolean existsById(Id id);
 

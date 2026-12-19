@@ -6,11 +6,11 @@ import ml.kalanblowso.organization.domain.model.StatutStructureAdministrative;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.StructureAdministrativeJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.StructureAdministrativeMapper;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 public class StructureAdministrativeOutputAdapter implements StructureAdministrativeOutputPort {
@@ -18,7 +18,8 @@ public class StructureAdministrativeOutputAdapter implements StructureAdministra
     private final StructureAdministrativeJpaRepository jpaRepository;
     private final StructureAdministrativeMapper mapper;
 
-    public StructureAdministrativeOutputAdapter(StructureAdministrativeJpaRepository jpaRepository, StructureAdministrativeMapper mapper) {
+    public StructureAdministrativeOutputAdapter(StructureAdministrativeJpaRepository jpaRepository,
+                                                StructureAdministrativeMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
     }
@@ -34,15 +35,18 @@ public class StructureAdministrativeOutputAdapter implements StructureAdministra
     }
 
     @Override
-    public Page<StructureAdministrative> findAll(Pageable pageable) {
-        return jpaRepository.findAll(pageable).map(mapper::toDomaine);
+    public List<StructureAdministrative> findAll() {
+        return jpaRepository.findAll().stream()
+                .map(mapper::toDomaine)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Page<StructureAdministrative> findByStatut(StatutStructureAdministrative statut, Pageable pageable) {
-        return jpaRepository.findAll(pageable)
+    public List<StructureAdministrative> findByStatut(StatutStructureAdministrative statut) {
+        return jpaRepository.findAll().stream()
                 .filter(e -> e.getStatut() == statut)
-                .map(mapper::toDomaine);
+                .map(mapper::toDomaine)
+                .collect(Collectors.toList());
     }
 
     @Override

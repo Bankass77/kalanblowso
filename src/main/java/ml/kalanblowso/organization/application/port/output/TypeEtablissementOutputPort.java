@@ -6,8 +6,6 @@ import ml.kalanblowso.organization.domain.vo.Id;
 
 import java.util.List;
 import java.util.Optional;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 public interface TypeEtablissementOutputPort {
 
@@ -15,9 +13,9 @@ public interface TypeEtablissementOutputPort {
 
     Optional<TypeEtablissement> findByCode(String code);
 
-    Page<TypeEtablissement> findAll(Pageable pageable);
+    List<TypeEtablissement> findAll();
 
-    Page<TypeEtablissement> findByStatut(StatutReference statut, Pageable pageable);
+    List<TypeEtablissement> findByStatut(StatutReference statut);
 
     boolean existsById(Id id);
 

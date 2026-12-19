@@ -1,16 +1,16 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out;
 
 import ml.kalanblowso.organization.application.port.output.UniteGeographiqueOutputPort;
-import ml.kalanblowso.organization.domain.model.UniteGeographique;
 import ml.kalanblowso.organization.domain.model.StatutUniteGeographique;
+import ml.kalanblowso.organization.domain.model.UniteGeographique;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.UniteGeographiqueJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.UniteGeographiqueMapper;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 public class UniteGeographiqueOutputAdapter implements UniteGeographiqueOutputPort {
@@ -18,7 +18,8 @@ public class UniteGeographiqueOutputAdapter implements UniteGeographiqueOutputPo
     private final UniteGeographiqueJpaRepository jpaRepository;
     private final UniteGeographiqueMapper mapper;
 
-    public UniteGeographiqueOutputAdapter(UniteGeographiqueJpaRepository jpaRepository, UniteGeographiqueMapper mapper) {
+    public UniteGeographiqueOutputAdapter(UniteGeographiqueJpaRepository jpaRepository,
+                                          UniteGeographiqueMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
     }
@@ -34,22 +35,25 @@ public class UniteGeographiqueOutputAdapter implements UniteGeographiqueOutputPo
     }
 
     @Override
-    public Page<UniteGeographique> findAll(Pageable pageable) {
-        return jpaRepository.findAll(pageable).map(mapper::toDomaine);
+    public List<UniteGeographique> findAll() {
+        return jpaRepository.findAll().stream()
+                .map(mapper::toDomaine)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Page<UniteGeographique> findByStatut(StatutUniteGeographique statut, Pageable pageable) {
-        return jpaRepository.findAll(pageable)
+    public List<UniteGeographique> findByStatut(StatutUniteGeographique statut) {
+        return jpaRepository.findAll().stream()
                 .filter(e -> e.getStatut() == statut)
-                .map(mapper::toDomaine);
+                .map(mapper::toDomaine)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Page<UniteGeographique> findByTypeUniteGeographiqueId(Id typeUniteGeographiqueId, Pageable pageable) {
-        return jpaRepository.findAll(pageable)
-                .filter(e -> e.getTypeUniteGeographiqueId().equals(typeUniteGeographiqueId.getId()))
-                .map(mapper::toDomaine);
+    public List<UniteGeographique> findByTypeUniteGeographiqueId(Id typeUniteGeographiqueId) {
+        return jpaRepository.findByTypeUniteGeographiqueId(typeUniteGeographiqueId.getId()).stream()
+                .map(mapper::toDomaine)
+                .collect(Collectors.toList());
     }
 
     @Override

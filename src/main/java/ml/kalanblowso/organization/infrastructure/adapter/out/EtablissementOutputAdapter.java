@@ -6,11 +6,11 @@ import ml.kalanblowso.organization.domain.model.StatutEtablissement;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.EtablissementJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.EtablissementMapper;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 public class EtablissementOutputAdapter implements EtablissementOutputPort {
@@ -34,15 +34,18 @@ public class EtablissementOutputAdapter implements EtablissementOutputPort {
     }
 
     @Override
-    public Page<Etablissement> findAll(Pageable pageable) {
-        return jpaRepository.findAll(pageable).map(mapper::toDomaine);
+    public List<Etablissement> findAll() {
+        return jpaRepository.findAll().stream()
+                .map(mapper::toDomaine)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Page<Etablissement> findByStatut(StatutEtablissement statut, Pageable pageable) {
-        return jpaRepository.findAll(pageable)
+    public List<Etablissement> findByStatut(StatutEtablissement statut) {
+        return jpaRepository.findAll().stream()
                 .filter(e -> e.getStatut() == statut)
-                .map(mapper::toDomaine);
+                .map(mapper::toDomaine)
+                .collect(Collectors.toList());
     }
 
     @Override

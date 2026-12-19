@@ -1,16 +1,16 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out;
 
 import ml.kalanblowso.organization.application.port.output.TypeStructureAdministrativeOutputPort;
-import ml.kalanblowso.organization.domain.model.TypeStructureAdministrative;
 import ml.kalanblowso.organization.domain.model.StatutReference;
+import ml.kalanblowso.organization.domain.model.TypeStructureAdministrative;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.TypeStructureAdministrativeJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.TypeStructureAdministrativeMapper;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 public class TypeStructureAdministrativeOutputAdapter implements TypeStructureAdministrativeOutputPort {
@@ -18,7 +18,8 @@ public class TypeStructureAdministrativeOutputAdapter implements TypeStructureAd
     private final TypeStructureAdministrativeJpaRepository jpaRepository;
     private final TypeStructureAdministrativeMapper mapper;
 
-    public TypeStructureAdministrativeOutputAdapter(TypeStructureAdministrativeJpaRepository jpaRepository, TypeStructureAdministrativeMapper mapper) {
+    public TypeStructureAdministrativeOutputAdapter(TypeStructureAdministrativeJpaRepository jpaRepository,
+                                                    TypeStructureAdministrativeMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
     }
@@ -34,15 +35,18 @@ public class TypeStructureAdministrativeOutputAdapter implements TypeStructureAd
     }
 
     @Override
-    public Page<TypeStructureAdministrative> findAll(Pageable pageable) {
-        return jpaRepository.findAll(pageable).map(mapper::toDomaine);
+    public List<TypeStructureAdministrative> findAll() {
+        return jpaRepository.findAll().stream()
+                .map(mapper::toDomaine)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Page<TypeStructureAdministrative> findByStatut(StatutReference statut, Pageable pageable) {
-        return jpaRepository.findAll(pageable)
+    public List<TypeStructureAdministrative> findByStatut(StatutReference statut) {
+        return jpaRepository.findAll().stream()
                 .filter(e -> e.getStatut() == statut)
-                .map(mapper::toDomaine);
+                .map(mapper::toDomaine)
+                .collect(Collectors.toList());
     }
 
     @Override
