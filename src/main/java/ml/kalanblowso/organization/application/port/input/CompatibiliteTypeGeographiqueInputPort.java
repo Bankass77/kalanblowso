@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static java.time.LocalDate.now;
+
 @Transactional
 @Service
 public class CompatibiliteTypeGeographiqueInputPort implements CompatibiliteTypeGeographiqueUseCase {
@@ -40,7 +42,7 @@ public class CompatibiliteTypeGeographiqueInputPort implements CompatibiliteType
                 compatibilite.id(),
                 compatibilite,
                 new MetadonneesVersion(
-                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeValidite(now(), null),
                         new PeriodeConnaissance(now, null),
                         new Id(actorId),
                         reason,
