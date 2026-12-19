@@ -35,6 +35,7 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_unite_geographique_fk
             baseTableName: unite_geographique
             baseColumnNames: [type_unite_geographique_id]
             referencedTableName: type_unite_geographique
@@ -44,9 +45,13 @@ databaseChangeLog:
         - createIndex:
             indexName: idx_unite_geographique_code
             tableName: unite_geographique
-            columnNames: [code]
+            columns:
+              - column:
+                  name: code
             unique: true
         - createIndex:
             indexName: idx_unite_geographique_type_unite_geographique_id
             tableName: unite_geographique
-            columnNames: [type_unite_geographique_id]
+            columns:
+              - column:
+                  name: type_unite_geographique_id

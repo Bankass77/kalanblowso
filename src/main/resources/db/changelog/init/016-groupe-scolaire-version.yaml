@@ -68,13 +68,14 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_groupe_scolaire_version_aggregate_id
             baseTableName: groupe_scolaire_version
             baseColumnNames: [aggregate_id]
             referencedTableName: groupe_scolaire
             referencedColumnNames: [id]
-            constraints:
-              nullable: false
         - createIndex:
             indexName: idx_groupe_scolaire_version_aggregate_id
             tableName: groupe_scolaire_version
-            columnNames: [aggregate_id]
+            columns:
+              - column:
+                  name: aggregate_id

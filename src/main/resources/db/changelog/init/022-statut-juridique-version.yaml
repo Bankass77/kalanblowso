@@ -68,13 +68,14 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_statut_juridique_version_aggregate_id
             baseTableName: statut_juridique_version
             baseColumnNames: [aggregate_id]
             referencedTableName: statut_juridique
             referencedColumnNames: [id]
-            constraints:
-              nullable: false
         - createIndex:
             indexName: idx_statut_juridique_version_aggregate_id
             tableName: statut_juridique_version
-            columnNames: [aggregate_id]
+            columns:
+              - column:
+                  name: aggregate_id

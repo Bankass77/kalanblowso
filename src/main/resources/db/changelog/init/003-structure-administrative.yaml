@@ -35,6 +35,7 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_structure_administrative_fk
             baseTableName: structure_administrative
             baseColumnNames: [type_structure_administrative_id]
             referencedTableName: type_structure_administrative
@@ -44,9 +45,13 @@ databaseChangeLog:
         - createIndex:
             indexName: idx_structure_administrative_code
             tableName: structure_administrative
-            columnNames: [code]
+            columns:
+              - column:
+                  name: code
             unique: true
         - createIndex:
             indexName: idx_structure_administrative_type_structure_administrative_id
             tableName: structure_administrative
-            columnNames: [type_structure_administrative_id]
+            columns:
+              - column:
+                  name: type_structure_administrative_id

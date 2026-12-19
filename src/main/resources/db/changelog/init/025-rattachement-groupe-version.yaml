@@ -60,13 +60,14 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_rattachement_groupe_version_aggregate_id
             baseTableName: rattachement_groupe_version
             baseColumnNames: [aggregate_id]
             referencedTableName: rattachement_groupe
             referencedColumnNames: [id]
-            constraints:
-              nullable: false
         - createIndex:
             indexName: idx_rattachement_groupe_version_aggregate_id
             tableName: rattachement_groupe_version
-            columnNames: [aggregate_id]
+            columns:
+              - column:
+                  name: aggregate_id

@@ -52,6 +52,7 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_etablissement_fk
             baseTableName: etablissement
             baseColumnNames: [type_etablissement_id]
             referencedTableName: type_etablissement
@@ -59,6 +60,7 @@ databaseChangeLog:
             constraints:
               nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_etablissement_fk
             baseTableName: etablissement
             baseColumnNames: [statut_juridique_id]
             referencedTableName: statut_juridique
@@ -68,13 +70,19 @@ databaseChangeLog:
         - createIndex:
             indexName: idx_etablissement_code
             tableName: etablissement
-            columnNames: [code]
+            columns:
+              - column:
+                  name: code
             unique: true
         - createIndex:
             indexName: idx_etablissement_type_etablissement_id
             tableName: etablissement
-            columnNames: [type_etablissement_id]
+            columns:
+              - column:
+                  name: type_etablissement_id
         - createIndex:
             indexName: idx_etablissement_statut_juridique_id
             tableName: etablissement
-            columnNames: [statut_juridique_id]
+            columns:
+              - column:
+                  name: statut_juridique_id

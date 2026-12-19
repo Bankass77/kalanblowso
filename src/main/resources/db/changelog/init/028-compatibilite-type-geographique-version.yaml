@@ -65,13 +65,14 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_compatibilite_type_geographique_version_aggregate_id
             baseTableName: compatibilite_type_geographique_version
             baseColumnNames: [aggregate_id]
             referencedTableName: compatibilite_type_geographique
             referencedColumnNames: [id]
-            constraints:
-              nullable: false
         - createIndex:
             indexName: idx_compatibilite_type_geographique_version_aggregate_id
             tableName: compatibilite_type_geographique_version
-            columnNames: [aggregate_id]
+            columns:
+              - column:
+                  name: aggregate_id

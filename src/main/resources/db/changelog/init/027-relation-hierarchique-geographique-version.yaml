@@ -60,13 +60,14 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_relation_hierarchique_geographique_version_aggregate_id
             baseTableName: relation_hierarchique_geographique_version
             baseColumnNames: [aggregate_id]
             referencedTableName: relation_hierarchique_geographique
             referencedColumnNames: [id]
-            constraints:
-              nullable: false
         - createIndex:
             indexName: idx_relation_hierarchique_geographique_version_aggregate_id
             tableName: relation_hierarchique_geographique_version
-            columnNames: [aggregate_id]
+            columns:
+              - column:
+                  name: aggregate_id

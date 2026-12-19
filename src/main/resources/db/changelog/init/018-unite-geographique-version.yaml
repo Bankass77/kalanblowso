@@ -70,13 +70,14 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_unite_geographique_version_aggregate_id
             baseTableName: unite_geographique_version
             baseColumnNames: [aggregate_id]
             referencedTableName: unite_geographique
             referencedColumnNames: [id]
-            constraints:
-              nullable: false
         - createIndex:
             indexName: idx_unite_geographique_version_aggregate_id
             tableName: unite_geographique_version
-            columnNames: [aggregate_id]
+            columns:
+              - column:
+                  name: aggregate_id

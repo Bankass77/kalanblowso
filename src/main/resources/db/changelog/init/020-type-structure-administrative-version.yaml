@@ -68,13 +68,14 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_type_structure_administrative_version_aggregate_id
             baseTableName: type_structure_administrative_version
             baseColumnNames: [aggregate_id]
             referencedTableName: type_structure_administrative
             referencedColumnNames: [id]
-            constraints:
-              nullable: false
         - createIndex:
             indexName: idx_type_structure_administrative_version_aggregate_id
             tableName: type_structure_administrative_version
-            columnNames: [aggregate_id]
+            columns:
+              - column:
+                  name: aggregate_id

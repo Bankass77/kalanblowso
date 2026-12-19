@@ -87,13 +87,14 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_etablissement_version_aggregate_id
             baseTableName: etablissement_version
             baseColumnNames: [aggregate_id]
             referencedTableName: etablissement
             referencedColumnNames: [id]
-            constraints:
-              nullable: false
         - createIndex:
             indexName: idx_etablissement_version_aggregate_id
             tableName: etablissement_version
-            columnNames: [aggregate_id]
+            columns:
+              - column:
+                  name: aggregate_id

@@ -32,6 +32,7 @@ databaseChangeLog:
                   name: validite_fin
                   type: date
         - addForeignKeyConstraint:
+            constraintName: fk_rattachement_administratif_fk
             baseTableName: rattachement_administratif
             baseColumnNames: [etablissement_id]
             referencedTableName: etablissement
@@ -39,6 +40,7 @@ databaseChangeLog:
             constraints:
               nullable: false
         - addForeignKeyConstraint:
+            constraintName: fk_rattachement_administratif_fk
             baseTableName: rattachement_administratif
             baseColumnNames: [structure_administrative_id]
             referencedTableName: structure_administrative
@@ -48,8 +50,12 @@ databaseChangeLog:
         - createIndex:
             indexName: idx_rattachement_administratif_etablissement_id
             tableName: rattachement_administratif
-            columnNames: [etablissement_id]
+            columns:
+              - column:
+                  name: etablissement_id
         - createIndex:
             indexName: idx_rattachement_administratif_structure_administrative_id
             tableName: rattachement_administratif
-            columnNames: [structure_administrative_id]
+            columns:
+              - column:
+                  name: structure_administrative_id
