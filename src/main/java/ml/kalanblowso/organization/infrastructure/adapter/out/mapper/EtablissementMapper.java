@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
 /**
  * Mapper MapStruct entre EtablissementEntity (JPA) et Etablissement (domaine).
  */
-@Mapper(uses = MapperConfig.class)
+@Mapper(uses = MapperConfig.class, componentModel = "spring")
 public interface EtablissementMapper {
 
     @Mapping(target = "id", source = "domaine.id", qualifiedByName = "idToUuid")
