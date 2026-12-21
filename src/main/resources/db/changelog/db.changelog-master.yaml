@@ -14,6 +14,8 @@ databaseChangeLog:
   - include:
       file: classpath:/db/changelog/init/educationreference/004-study-level.yaml
   - include:
+      file: classpath:/db/changelog/init/educationreference/005-reference-version.yaml
+  - include:
       file: classpath:/db/changelog/init/001-etablissement.yaml
   - include:
       file: classpath:/db/changelog/init/002-groupe-scolaire.yaml
