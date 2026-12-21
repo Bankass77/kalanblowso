@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-student-document
+      author: kalanblowso
+      comment: Creation de la table student_document
+      changes:
+        - createTable:
+            tableName: student_document
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: learner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: chemin_stockage
+                  type: varchar(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: confidentiel
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_student_document_learner
+            baseTableName: student_document
+            baseColumnNames: [learner_id]
+            referencedTableName: learner
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false

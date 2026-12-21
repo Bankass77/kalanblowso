@@ -16,6 +16,14 @@ databaseChangeLog:
   - include:
       file: classpath:/db/changelog/init/educationreference/005-reference-version.yaml
   - include:
+      file: classpath:/db/changelog/init/studentregistry/001-person.yaml
+  - include:
+      file: classpath:/db/changelog/init/studentregistry/002-learner.yaml
+  - include:
+      file: classpath:/db/changelog/init/studentregistry/003-guardian.yaml
+  - include:
+      file: classpath:/db/changelog/init/studentregistry/004-student-document.yaml
+  - include:
       file: classpath:/db/changelog/init/001-etablissement.yaml
   - include:
       file: classpath:/db/changelog/init/002-groupe-scolaire.yaml
