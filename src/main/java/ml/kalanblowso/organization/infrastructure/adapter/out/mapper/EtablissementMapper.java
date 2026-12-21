@@ -5,15 +5,12 @@ import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.config.Mapp
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity.EtablissementEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.factory.Mappers;
 
 /**
  * Mapper MapStruct entre EtablissementEntity (JPA) et Etablissement (domaine).
  */
 @Mapper(uses = MapperConfig.class)
 public interface EtablissementMapper {
-
-    EtablissementMapper INSTANCE = Mappers.getMapper(EtablissementMapper.class);
 
     @Mapping(target = "id", source = "domaine.id", qualifiedByName = "idToUuid")
     @Mapping(target = "typeEtablissementId", source = "domaine.typeEtablissementId", qualifiedByName = "idToUuid")

@@ -16,4 +16,9 @@ public record Titre(String nom) {
             throw new IllegalArgumentException("La longueur du nom dépasse le maximum autorisé");
         }
     }
+
+    @Override
+    public String toString() {
+        return nom;
+    }
 }

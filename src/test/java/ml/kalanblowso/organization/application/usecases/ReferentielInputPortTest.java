@@ -291,8 +291,8 @@ class ReferentielInputPortTest {
                 StatutReference.ACTIVE
         );
 
-        when(typeEtablissementOutputPort.findByStatut(StatutReference.ACTIVE))
-                .thenReturn(List.of(actif));
+        when(typeEtablissementOutputPort.findAll(PageRequest.of(0, 20)))
+                .thenReturn(PageResult.of(List.of(actif), 1, 0, 20));
 
         PageResult<ReferentielDto> dtos = useCase.listerReferentielsActifs("TYPE_ETABLISSEMENT", PageRequest.of(0, 20));
 

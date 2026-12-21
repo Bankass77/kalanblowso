@@ -37,4 +37,22 @@ public final class PageRequest {
     public int getOffset() {
         return page * size;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof PageRequest that)) {
+            return false;
+        }
+        return page == that.page && size == that.size;
+    }
+
+    @Override
+    public int hashCode() {
+        int result = Integer.hashCode(page);
+        result = 31 * result + Integer.hashCode(size);
+        return result;
+    }
 }
