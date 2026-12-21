@@ -2,7 +2,6 @@ package ml.kalanblowso.organization.infrastructure.adapter.out.mapper.config;
 
 import ml.kalanblowso.organization.domain.vo.Id;
 import org.mapstruct.Named;
-import org.mapstruct.factory.Mappers;
 
 import java.util.UUID;
 
@@ -24,6 +23,4 @@ public final class MapperConfig {
     public static Id uuidToId(UUID uuid) {
         return uuid != null ? new Id(uuid) : null;
     }
-
-    public static final MapperConfig INSTANCE = Mappers.getMapper(MapperConfig.class);
 }
