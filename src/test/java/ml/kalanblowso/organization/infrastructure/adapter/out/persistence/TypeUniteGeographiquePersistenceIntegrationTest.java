@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -114,10 +116,10 @@ class TypeUniteGeographiquePersistenceIntegrationTest {
         typeUniteGeographiqueOutputPort.save(t1);
         typeUniteGeographiqueOutputPort.save(t2);
 
-        List<TypeUniteGeographique> tous = typeUniteGeographiqueOutputPort.findAll();
+        PageResult<TypeUniteGeographique> tous = typeUniteGeographiqueOutputPort.findAll(PageRequest.of(0, 20));
 
-        assertThat(tous).hasSize(2);
-        assertThat(tous).extracting(TypeUniteGeographique::code).containsExactlyInAnyOrder("PAYS", "COMM");
+        assertThat(tous.getContent()).hasSize(2);
+        assertThat(tous.getContent()).extracting(TypeUniteGeographique::code).containsExactlyInAnyOrder("PAYS", "COMM");
     }
 
     @Test

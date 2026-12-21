@@ -9,21 +9,21 @@ class TitreTest {
 
     @Test
     void shouldAcceptValidTitle() {
-        Titre titre = Titre.of("Directeur");
+        Titre titre = new Titre("Directeur");
 
-        assertThat(titre.getNom()).isEqualTo("Directeur");
+        assertThat(titre.nom()).isEqualTo("Directeur");
     }
 
     @Test
     void shouldRejectBlankName() {
-        assertThatThrownBy(() -> Titre.of("   "))
+        assertThatThrownBy(() -> new Titre("   "))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Le nom est obligatoire");
     }
 
     @Test
     void shouldRejectNullName() {
-        assertThatThrownBy(() -> Titre.of(null))
+        assertThatThrownBy(() -> new Titre(null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Le nom est obligatoire");
     }
@@ -32,7 +32,7 @@ class TitreTest {
     void shouldRejectNameLongerThan130Characters() {
         String tropLong = "A".repeat(131);
 
-        assertThatThrownBy(() -> Titre.of(tropLong))
+        assertThatThrownBy(() -> new Titre(tropLong))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("dépasse le maximum autorisé");
     }
@@ -41,31 +41,31 @@ class TitreTest {
     void shouldAcceptNameExactly130Characters() {
         String exactement130 = "A".repeat(130);
 
-        Titre titre = Titre.of(exactement130);
+        Titre titre = new Titre(exactement130);
 
-        assertThat(titre.getNom()).isEqualTo(exactement130);
+        assertThat(titre.nom()).isEqualTo(exactement130);
     }
 
     @Test
     void toStringShouldReturnNom() {
-        Titre titre = Titre.of("Directeur");
+        Titre titre = new Titre("Directeur");
 
-        assertThat(titre.toString()).isEqualTo("Directeur");
+        assertThat(titre.toString()).hasToString("Directeur");
     }
 
     @Test
     void shouldBeEqualForSameNom() {
-        assertThat(Titre.of("Directeur")).isEqualTo(Titre.of("Directeur"));
+        assertThat(new Titre("Directeur")).isEqualTo(new Titre("Directeur"));
     }
 
     @Test
     void shouldNotBeEqualForDifferentNom() {
-        assertThat(Titre.of("Directeur")).isNotEqualTo(Titre.of("Professeur"));
+        assertThat(new Titre("Directeur")).isNotEqualTo(new Titre("Professeur"));
     }
 
     @Test
     void shouldHaveConsistentHashCode() {
-        assertThat(Titre.of("Directeur").hashCode())
-                .isEqualTo(Titre.of("Directeur").hashCode());
+        assertThat(new Titre("Directeur").hashCode())
+                .hasSameHashCodeAs(new Titre("Directeur").hashCode());
     }
 }

@@ -9,6 +9,8 @@ import ml.kalanblowso.organization.domain.dto.StructureAdministrativeDto;
 import ml.kalanblowso.organization.domain.model.StatutStructureAdministrative;
 import ml.kalanblowso.organization.domain.model.StructureAdministrative;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -114,8 +116,9 @@ class StructureAdministrativeInputPortTest {
     @Test
     void supprimerStructureAdministrativeShouldThrowWhenNotExists() {
         when(structureAdministrativeOutputPort.existsById(new Id(ID_1))).thenReturn(false);
+        Id id = new Id(ID_1);
 
-        assertThatThrownBy(() -> useCase.supprimerStructureAdministrative(new Id(ID_1)))
+        assertThatThrownBy(() -> useCase.supprimerStructureAdministrative(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Structure administrative introuvable");
     }
@@ -163,8 +166,9 @@ class StructureAdministrativeInputPortTest {
     @Test
     void getStructureAdministrativeParIdShouldThrowWhenNotFound() {
         when(structureAdministrativeOutputPort.findById(new Id(ID_1))).thenReturn(Optional.empty());
+        Id id = new Id(ID_1);
 
-        assertThatThrownBy(() -> useCase.getStructureAdministrativeParId(new Id(ID_1)))
+        assertThatThrownBy(() -> useCase.getStructureAdministrativeParId(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Structure administrative introuvable");
     }
@@ -196,12 +200,12 @@ class StructureAdministrativeInputPortTest {
                 new Id(TYPE_ID), StatutStructureAdministrative.INACTIVE
         );
 
-        when(structureAdministrativeOutputPort.findAll()).thenReturn(List.of(s1, s2));
+        when(structureAdministrativeOutputPort.findAll(PageRequest.of(0, 20))).thenReturn(PageResult.of(List.of(s1, s2), 2, 0, 20));
 
-        List<StructureAdministrativeDto> dtos = useCase.listerStructuresAdministratives();
+        PageResult<StructureAdministrativeDto> dtos = useCase.listerStructuresAdministratives(PageRequest.of(0, 20));
 
-        assertThat(dtos).hasSize(2);
-        assertThat(dtos).extracting(StructureAdministrativeDto::code).containsExactlyInAnyOrder("DIR-REG", "INSP");
+        assertThat(dtos.getContent()).hasSize(2);
+        assertThat(dtos.getContent()).extracting(StructureAdministrativeDto::code).containsExactlyInAnyOrder("DIR-REG", "INSP");
     }
 
     @Test

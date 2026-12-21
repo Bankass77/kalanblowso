@@ -12,7 +12,11 @@ import org.springframework.http.ResponseEntity;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -61,7 +65,7 @@ class StructureAdministrativeAdapterTest {
         ResponseEntity<Void> response = adapter.supprimer(new Id(ID_1));
 
         assertThat(response.getStatusCode().value()).isEqualTo(204);
-        verify(structureAdministrativeUseCase).supprimerStructureAdministrative(eq(new Id(ID_1)));
+        verify(structureAdministrativeUseCase).supprimerStructureAdministrative(new Id(ID_1));
     }
 
     @Test
@@ -83,12 +87,12 @@ class StructureAdministrativeAdapterTest {
                 new Id(ID_1), "DIR-REG", "Direction Regionale",
                 new Id(TYPE_ID), StatutStructureAdministrative.ACTIVE
         );
-        when(structureAdministrativeUseCase.getStructureAdministrativeParId(eq(new Id(ID_1)))).thenReturn(dto);
+        when(structureAdministrativeUseCase.getStructureAdministrativeParId(new Id(ID_1))).thenReturn(dto);
 
         ResponseEntity<StructureAdministrativeDto> response = adapter.getById(new Id(ID_1));
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().code()).isEqualTo("DIR-REG");
+        assertThat(Objects.requireNonNull(response.getBody()).code()).isEqualTo("DIR-REG");
         assertThat(response.getBody().nom()).isEqualTo("Direction Regionale");
     }
 
@@ -98,13 +102,13 @@ class StructureAdministrativeAdapterTest {
                 new Id(ID_1), "DIR-REG", "Direction Regionale",
                 new Id(TYPE_ID), StatutStructureAdministrative.ACTIVE
         );
-        when(structureAdministrativeUseCase.listerStructuresAdministratives()).thenReturn(List.of(dto));
+        when(structureAdministrativeUseCase.listerStructuresAdministratives(PageRequest.of(0, 20))).thenReturn(PageResult.of(List.of(dto), 1, 0, 20));
 
-        ResponseEntity<List<StructureAdministrativeDto>> response = adapter.lister();
+        ResponseEntity<PageResult<StructureAdministrativeDto>> response = adapter.lister(0, 20);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0).code()).isEqualTo("DIR-REG");
+        assertThat(Objects.requireNonNull(response.getBody()).getContent()).hasSize(1);
+        assertThat(response.getBody().getContent().getFirst().code()).isEqualTo("DIR-REG");
     }
 
     @Test
@@ -119,6 +123,6 @@ class StructureAdministrativeAdapterTest {
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0).statut()).isEqualTo(StatutStructureAdministrative.ACTIVE);
+        assertThat(response.getBody().getFirst().statut()).isEqualTo(StatutStructureAdministrative.ACTIVE);
     }
 }

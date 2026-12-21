@@ -6,6 +6,8 @@ import ml.kalanblowso.organization.application.command.ModifierUniteGeographique
 import ml.kalanblowso.organization.application.command.ChangerStatutUniteGeographiqueCmd;
 import ml.kalanblowso.organization.domain.dto.UniteGeographiqueDto;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -65,8 +67,10 @@ public class UniteGeographiqueAdapter {
     }
 
     @GetMapping
-    public ResponseEntity<List<UniteGeographiqueDto>> lister() {
-        return ResponseEntity.ok(uniteGeographiqueUseCase.listerUnitesGeographiques());
+    public ResponseEntity<PageResult<UniteGeographiqueDto>> lister(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(uniteGeographiqueUseCase.listerUnitesGeographiques(PageRequest.of(page, size)));
     }
 
     @GetMapping("/type/{typeId}")

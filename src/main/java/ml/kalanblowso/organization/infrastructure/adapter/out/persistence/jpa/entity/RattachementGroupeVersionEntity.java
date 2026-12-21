@@ -1,6 +1,5 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity;
 
-import ml.kalanblowso.organization.domain.model.StatutReference;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.Instant;
@@ -48,6 +47,7 @@ public class RattachementGroupeVersionEntity {
     private String operation;
 
     public RattachementGroupeVersionEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public UUID getId() { return id; }

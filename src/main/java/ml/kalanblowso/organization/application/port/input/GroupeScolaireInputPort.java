@@ -8,25 +8,27 @@ import ml.kalanblowso.organization.domain.dto.GroupeScolaireDto;
 import ml.kalanblowso.organization.domain.model.GroupeScolaire;
 import ml.kalanblowso.organization.domain.model.GroupeScolaireVersion;
 import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
-import ml.kalanblowso.organization.domain.model.ModelValidation;
 import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
 import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.model.StatutGroupeScolaire;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import ml.kalanblowso.organization.application.port.output.GroupeScolaireOutputPort;
 import ml.kalanblowso.organization.application.port.output.GroupeScolaireVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Transactional
 @Service
 public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
 
+    public static final String GROUPE_SCOLAIRE_INTROUVABLE = "Groupe scolaire introuvable : ";
     private final GroupeScolaireOutputPort groupeScolaireOutputPort;
     private final GroupeScolaireVersionOutputPort groupeScolaireVersionOutputPort;
 
@@ -43,7 +45,7 @@ public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
                 groupeScolaire.id(),
                 groupeScolaire,
                 new MetadonneesVersion(
-                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeValidite(java.time.LocalDate.now(ZoneId.systemDefault()), null),
                         new PeriodeConnaissance(now, null),
                         new Id(actorId),
                         reason,
@@ -70,7 +72,7 @@ public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
     @Override
     public void modifierGroupeScolaire(ModifierGroupeScolaireCmd cmd) {
         GroupeScolaire existant = groupeScolaireOutputPort.findById(cmd.id())
-                .orElseThrow(() -> new IllegalArgumentException("Groupe scolaire introuvable : " + cmd.id()));
+                .orElseThrow(() -> new IllegalArgumentException(GROUPE_SCOLAIRE_INTROUVABLE + cmd.id()));
 
         GroupeScolaire modifie = new GroupeScolaire(
                 existant.id(),
@@ -86,7 +88,7 @@ public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
     @Override
     public void supprimerGroupeScolaire(Id id) {
         if (!groupeScolaireOutputPort.existsById(id)) {
-            throw new IllegalArgumentException("Groupe scolaire introuvable : " + id);
+            throw new IllegalArgumentException(GROUPE_SCOLAIRE_INTROUVABLE + id);
         }
         groupeScolaireOutputPort.deleteById(id);
     }
@@ -94,7 +96,7 @@ public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
     @Override
     public void changerStatutGroupeScolaire(ChangerStatutGroupeScolaireCmd cmd) {
         GroupeScolaire existant = groupeScolaireOutputPort.findById(cmd.id())
-                .orElseThrow(() -> new IllegalArgumentException("Groupe scolaire introuvable : " + cmd.id()));
+                .orElseThrow(() -> new IllegalArgumentException(GROUPE_SCOLAIRE_INTROUVABLE + cmd.id()));
 
         GroupeScolaire modifie = new GroupeScolaire(
                 existant.id(),
@@ -111,21 +113,25 @@ public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
     public GroupeScolaireDto getGroupeScolaireParId(Id id) {
         return groupeScolaireOutputPort.findById(id)
                 .map(this::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Groupe scolaire introuvable : " + id));
+                .orElseThrow(() -> new IllegalArgumentException(GROUPE_SCOLAIRE_INTROUVABLE + id));
     }
 
     @Override
     public GroupeScolaireDto getGroupeScolaireParCode(String code) {
         return groupeScolaireOutputPort.findByCode(code)
                 .map(this::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Groupe scolaire introuvable avec le code : " + code));
+                .orElseThrow(() -> new IllegalArgumentException(GROUPE_SCOLAIRE_INTROUVABLE+" avec le code : " + code));
     }
 
     @Override
-    public List<GroupeScolaireDto> listerGroupesScolaires() {
-        return groupeScolaireOutputPort.findAll().stream()
-                .map(this::toDto)
-                .collect(Collectors.toList());
+    public PageResult<GroupeScolaireDto> listerGroupesScolaires(PageRequest pageRequest) {
+        var page = groupeScolaireOutputPort.findAll(pageRequest);
+        return PageResult.of(
+                page.getContent().stream().map(this::toDto).toList(),
+                page.getTotal(),
+                page.getPage(),
+                page.getSize()
+        );
     }
 
     @Override
@@ -133,7 +139,7 @@ public class GroupeScolaireInputPort implements GroupeScolaireUseCase {
         StatutGroupeScolaire s = StatutGroupeScolaire.valueOf(statut);
         return groupeScolaireOutputPort.findByStatut(s).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private GroupeScolaireDto toDto(GroupeScolaire g) {

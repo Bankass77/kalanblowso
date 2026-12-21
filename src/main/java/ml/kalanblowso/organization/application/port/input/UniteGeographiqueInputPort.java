@@ -13,20 +13,23 @@ import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
 import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
 import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import ml.kalanblowso.organization.application.port.output.UniteGeographiqueOutputPort;
 import ml.kalanblowso.organization.application.port.output.UniteGeographiqueVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Transactional
 @Service
 public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
 
+    public static final String UNITE_GEOGRAPHIQUE_INTROUVABLE = "Unite geographique introuvable : ";
     private final UniteGeographiqueOutputPort uniteGeographiqueOutputPort;
     private final UniteGeographiqueVersionOutputPort uniteGeographiqueVersionOutputPort;
 
@@ -43,7 +46,7 @@ public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
                 unite.id(),
                 unite,
                 new MetadonneesVersion(
-                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeValidite(java.time.LocalDate.now(ZoneId.systemDefault()), null),
                         new PeriodeConnaissance(now, null),
                         new Id(actorId),
                         reason,
@@ -72,7 +75,7 @@ public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
     @Override
     public void modifierUniteGeographique(ModifierUniteGeographiqueCmd cmd) {
         UniteGeographique existant = uniteGeographiqueOutputPort.findById(cmd.id())
-                .orElseThrow(() -> new IllegalArgumentException("Unite geographique introuvable : " + cmd.id()));
+                .orElseThrow(() -> new IllegalArgumentException(UNITE_GEOGRAPHIQUE_INTROUVABLE + cmd.id()));
 
         UniteGeographique modifie = new UniteGeographique(
                 existant.id(),
@@ -88,7 +91,7 @@ public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
     @Override
     public void supprimerUniteGeographique(Id id) {
         if (!uniteGeographiqueOutputPort.existsById(id)) {
-            throw new IllegalArgumentException("Unite geographique introuvable : " + id);
+            throw new IllegalArgumentException(UNITE_GEOGRAPHIQUE_INTROUVABLE + id);
         }
         uniteGeographiqueOutputPort.deleteById(id);
     }
@@ -96,7 +99,7 @@ public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
     @Override
     public void changerStatutUniteGeographique(ChangerStatutUniteGeographiqueCmd cmd) {
         UniteGeographique existant = uniteGeographiqueOutputPort.findById(cmd.id())
-                .orElseThrow(() -> new IllegalArgumentException("Unite geographique introuvable : " + cmd.id()));
+                .orElseThrow(() -> new IllegalArgumentException(UNITE_GEOGRAPHIQUE_INTROUVABLE + cmd.id()));
 
         UniteGeographique modifie = new UniteGeographique(
                 existant.id(),
@@ -113,28 +116,32 @@ public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
     public UniteGeographiqueDto getUniteGeographiqueParId(Id id) {
         return uniteGeographiqueOutputPort.findById(id)
                 .map(this::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Unite geographique introuvable : " + id));
+                .orElseThrow(() -> new IllegalArgumentException(UNITE_GEOGRAPHIQUE_INTROUVABLE + id));
     }
 
     @Override
     public UniteGeographiqueDto getUniteGeographiqueParCode(String code) {
         return uniteGeographiqueOutputPort.findByCode(code)
                 .map(this::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Unite geographique introuvable avec le code : " + code));
+                .orElseThrow(() -> new IllegalArgumentException(UNITE_GEOGRAPHIQUE_INTROUVABLE+" avec le code : " + code));
     }
 
     @Override
-    public List<UniteGeographiqueDto> listerUnitesGeographiques() {
-        return uniteGeographiqueOutputPort.findAll().stream()
-                .map(this::toDto)
-                .collect(Collectors.toList());
+    public PageResult<UniteGeographiqueDto> listerUnitesGeographiques(PageRequest pageRequest) {
+        var page = uniteGeographiqueOutputPort.findAll(pageRequest);
+        return PageResult.of(
+                page.getContent().stream().map(this::toDto).toList(),
+                page.getTotal(),
+                page.getPage(),
+                page.getSize()
+        );
     }
 
     @Override
     public List<UniteGeographiqueDto> listerUnitesGeographiquesParType(Id typeUniteGeographiqueId) {
         return uniteGeographiqueOutputPort.findByTypeUniteGeographiqueId(typeUniteGeographiqueId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
@@ -142,7 +149,7 @@ public class UniteGeographiqueInputPort implements UniteGeographiqueUseCase {
         StatutUniteGeographique s = StatutUniteGeographique.valueOf(statut);
         return uniteGeographiqueOutputPort.findByStatut(s).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private UniteGeographiqueDto toDto(UniteGeographique u) {

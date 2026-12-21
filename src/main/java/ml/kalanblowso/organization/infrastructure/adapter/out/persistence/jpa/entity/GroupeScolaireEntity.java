@@ -29,6 +29,7 @@ public class GroupeScolaireEntity {
     private StatutGroupeScolaire statut;
 
     public GroupeScolaireEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public GroupeScolaireEntity(UUID id, String code, String nomOfficiel, String nomUsuel,

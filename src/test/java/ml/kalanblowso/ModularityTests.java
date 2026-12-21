@@ -1,6 +1,5 @@
 package ml.kalanblowso;
 
-import ml.kalanblowso.KalanblowsoApplication;
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
 
@@ -22,8 +21,10 @@ public class ModularityTests {
 
     @Test
     void shouldDisplayDetectedModules() {
+
         modules.forEach(module -> {
             System.out.println("Module détecté: " + module);
         });
+        assertThat(modules).isNotNull();
     }
 }

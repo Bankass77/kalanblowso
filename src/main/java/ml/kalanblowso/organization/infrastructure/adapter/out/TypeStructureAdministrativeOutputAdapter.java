@@ -4,13 +4,15 @@ import ml.kalanblowso.organization.application.port.output.TypeStructureAdminist
 import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.model.TypeStructureAdministrative;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.TypeStructureAdministrativeJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.TypeStructureAdministrativeMapper;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class TypeStructureAdministrativeOutputAdapter implements TypeStructureAdministrativeOutputPort {
@@ -35,10 +37,10 @@ public class TypeStructureAdministrativeOutputAdapter implements TypeStructureAd
     }
 
     @Override
-    public List<TypeStructureAdministrative> findAll() {
-        return jpaRepository.findAll().stream()
-                .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+    public PageResult<TypeStructureAdministrative> findAll(PageRequest pageRequest) {
+        Pageable pageable = org.springframework.data.domain.PageRequest.of(pageRequest.getPage(), pageRequest.getSize());
+        var page = jpaRepository.findAll(pageable).map(mapper::toDomaine);
+        return PageResult.of(page.getContent(), page.getTotalElements(), page.getNumber(), page.getSize());
     }
 
     @Override
@@ -46,7 +48,7 @@ public class TypeStructureAdministrativeOutputAdapter implements TypeStructureAd
         return jpaRepository.findAll().stream()
                 .filter(e -> e.getStatut() == statut)
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override

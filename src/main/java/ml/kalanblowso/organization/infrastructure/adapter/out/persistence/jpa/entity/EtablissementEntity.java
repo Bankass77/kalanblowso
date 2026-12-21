@@ -43,23 +43,8 @@ public class EtablissementEntity {
     @Column(name = "statut", nullable = false)
     private StatutEtablissement statut;
 
-    // Constructeur par defaut requis par JPA
     public EtablissementEntity() {
-    }
-
-    public EtablissementEntity(UUID id, String code, String nomOfficiel, String nomUsuel,
-                               String adresse, Double latitude, Double longitude,
-                               UUID typeEtablissementId, UUID statutJuridiqueId, StatutEtablissement statut) {
-        this.id = id;
-        this.code = code;
-        this.nomOfficiel = nomOfficiel;
-        this.nomUsuel = nomUsuel;
-        this.adresse = adresse;
-        this.latitude = latitude;
-        this.longitude = longitude;
-        this.typeEtablissementId = typeEtablissementId;
-        this.statutJuridiqueId = statutJuridiqueId;
-        this.statut = statut;
+        // Constructeur par defaut requis par JPA
     }
 
     public UUID getId() { return id; }

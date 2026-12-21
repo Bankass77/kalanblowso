@@ -5,7 +5,6 @@ import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
 import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.model.StatutJuridique;
 import ml.kalanblowso.organization.domain.model.StatutJuridiqueVersion;
-import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity.StatutJuridiqueVersionEntity;
 import org.springframework.stereotype.Component;

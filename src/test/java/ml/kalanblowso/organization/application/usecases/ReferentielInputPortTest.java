@@ -5,10 +5,7 @@ import ml.kalanblowso.organization.application.command.CreerStatutJuridiqueCmd;
 import ml.kalanblowso.organization.application.command.CreerTypeEtablissementCmd;
 import ml.kalanblowso.organization.application.command.CreerTypeStructureAdministrativeCmd;
 import ml.kalanblowso.organization.application.command.CreerTypeUniteGeographiqueCmd;
-import ml.kalanblowso.organization.application.command.ModifierStatutJuridiqueCmd;
 import ml.kalanblowso.organization.application.command.ModifierTypeEtablissementCmd;
-import ml.kalanblowso.organization.application.command.ModifierTypeStructureAdministrativeCmd;
-import ml.kalanblowso.organization.application.command.ModifierTypeUniteGeographiqueCmd;
 import ml.kalanblowso.organization.application.port.output.StatutJuridiqueOutputPort;
 import ml.kalanblowso.organization.application.port.output.StatutJuridiqueVersionOutputPort;
 import ml.kalanblowso.organization.application.port.output.TypeEtablissementOutputPort;
@@ -33,6 +30,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -227,8 +227,9 @@ class ReferentielInputPortTest {
         when(typeStructureAdministrativeOutputPort.findById(new Id(ID_1))).thenReturn(Optional.empty());
         when(typeUniteGeographiqueOutputPort.findById(new Id(ID_1))).thenReturn(Optional.empty());
         when(statutJuridiqueOutputPort.findById(new Id(ID_1))).thenReturn(Optional.empty());
+        Id id = new Id(ID_1);
 
-        assertThatThrownBy(() -> useCase.getReferentielParId(new Id(ID_1)))
+        assertThatThrownBy(() -> useCase.getReferentielParId(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Referentiel introuvable");
     }
@@ -267,17 +268,18 @@ class ReferentielInputPortTest {
                 StatutReference.INACTIVE
         );
 
-        when(typeEtablissementOutputPort.findAll()).thenReturn(List.of(ecole, lycee));
+        when(typeEtablissementOutputPort.findAll(PageRequest.of(0, 20))).thenReturn(PageResult.of(List.of(ecole, lycee), 2, 0, 20));
 
-        List<ReferentielDto> dtos = useCase.listerReferentiels("TYPE_ETABLISSEMENT");
+        PageResult<ReferentielDto> dtos = useCase.listerReferentiels("TYPE_ETABLISSEMENT", PageRequest.of(0, 20));
 
-        assertThat(dtos).hasSize(2);
-        assertThat(dtos).extracting(ReferentielDto::code).containsExactlyInAnyOrder("ECOLE", "LYCEE");
+        assertThat(dtos.getContent()).hasSize(2);
+        assertThat(dtos.getContent()).extracting(ReferentielDto::code).containsExactlyInAnyOrder("ECOLE", "LYCEE");
     }
 
     @Test
     void listerReferentielsShouldThrowOnUnknownType() {
-        assertThatThrownBy(() -> useCase.listerReferentiels("TYPE_INCONNU"))
+        PageRequest pageRequest = PageRequest.of(0, 20);
+        assertThatThrownBy(() -> useCase.listerReferentiels("TYPE_INCONNU", pageRequest))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Type de referentiel inconnu");
     }
@@ -288,18 +290,13 @@ class ReferentielInputPortTest {
                 new Id(ID_1), "ECOLE", "Ecole", "Ecole primaire",
                 StatutReference.ACTIVE
         );
-        TypeEtablissement inactif = new TypeEtablissement(
-                new Id(UUID.fromString("22222222-2222-2222-2222-222222222222")),
-                "LYCEE", "Lycee", "Lycee general",
-                StatutReference.INACTIVE
-        );
 
         when(typeEtablissementOutputPort.findByStatut(StatutReference.ACTIVE))
                 .thenReturn(List.of(actif));
 
-        List<ReferentielDto> dtos = useCase.listerReferentielsActifs("TYPE_ETABLISSEMENT");
+        PageResult<ReferentielDto> dtos = useCase.listerReferentielsActifs("TYPE_ETABLISSEMENT", PageRequest.of(0, 20));
 
-        assertThat(dtos).hasSize(1);
-        assertThat(dtos.get(0).statut()).isEqualTo(StatutReference.ACTIVE);
+        assertThat(dtos.getContent()).hasSize(1);
+        assertThat(dtos.getContent().get(0).statut()).isEqualTo(StatutReference.ACTIVE);
     }
 }

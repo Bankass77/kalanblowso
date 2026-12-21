@@ -12,17 +12,20 @@ import ml.kalanblowso.organization.application.command.ModifierStatutJuridiqueCm
 import ml.kalanblowso.organization.application.command.ActiverDesactiverReferentielCmd;
 import ml.kalanblowso.organization.domain.dto.ReferentielDto;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/referentiels")
 public class ReferentielAdapter {
 
+    public static final String MODIFICATION_VIA_API_REST = "Modification via API REST";
+    public static final String UPDATE = "UPDATE";
     private final ReferentielUseCase referentielUseCase;
 
     public ReferentielAdapter(ReferentielUseCase referentielUseCase) {
@@ -39,7 +42,7 @@ public class ReferentielAdapter {
     public ResponseEntity<Void> modifierTypeEtablissement(@PathVariable Id id, @RequestBody ModifierTypeEtablissementCmd cmd) {
         ModifierTypeEtablissementCmd avecId = new ModifierTypeEtablissementCmd(
                 id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
-                UUID.randomUUID(), "Modification via API REST", "UPDATE"
+                UUID.randomUUID(), MODIFICATION_VIA_API_REST, UPDATE
         );
         referentielUseCase.modifierTypeEtablissement(avecId);
         return ResponseEntity.noContent().build();
@@ -55,7 +58,7 @@ public class ReferentielAdapter {
     public ResponseEntity<Void> modifierTypeStructureAdministrative(@PathVariable Id id, @RequestBody ModifierTypeStructureAdministrativeCmd cmd) {
         ModifierTypeStructureAdministrativeCmd avecId = new ModifierTypeStructureAdministrativeCmd(
                 id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
-                UUID.randomUUID(), "Modification via API REST", "UPDATE"
+                UUID.randomUUID(), MODIFICATION_VIA_API_REST, UPDATE
         );
         referentielUseCase.modifierTypeStructureAdministrative(avecId);
         return ResponseEntity.noContent().build();
@@ -71,7 +74,7 @@ public class ReferentielAdapter {
     public ResponseEntity<Void> modifierTypeUniteGeographique(@PathVariable Id id, @RequestBody ModifierTypeUniteGeographiqueCmd cmd) {
         ModifierTypeUniteGeographiqueCmd avecId = new ModifierTypeUniteGeographiqueCmd(
                 id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
-                UUID.randomUUID(), "Modification via API REST", "UPDATE"
+                UUID.randomUUID(), MODIFICATION_VIA_API_REST, UPDATE
         );
         referentielUseCase.modifierTypeUniteGeographique(avecId);
         return ResponseEntity.noContent().build();
@@ -87,7 +90,7 @@ public class ReferentielAdapter {
     public ResponseEntity<Void> modifierStatutJuridique(@PathVariable Id id, @RequestBody ModifierStatutJuridiqueCmd cmd) {
         ModifierStatutJuridiqueCmd avecId = new ModifierStatutJuridiqueCmd(
                 id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
-                UUID.randomUUID(), "Modification via API REST", "UPDATE"
+                UUID.randomUUID(), MODIFICATION_VIA_API_REST, UPDATE
         );
         referentielUseCase.modifierStatutJuridique(avecId);
         return ResponseEntity.noContent().build();
@@ -104,13 +107,19 @@ public class ReferentielAdapter {
     }
 
     @GetMapping("/{typeReferentiel}")
-    public ResponseEntity<List<ReferentielDto>> lister(@PathVariable String typeReferentiel) {
-        return ResponseEntity.ok(referentielUseCase.listerReferentiels(typeReferentiel));
+    public ResponseEntity<PageResult<ReferentielDto>> lister(
+            @PathVariable String typeReferentiel,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(referentielUseCase.listerReferentiels(typeReferentiel, PageRequest.of(page, size)));
     }
 
     @GetMapping("/{typeReferentiel}/actifs")
-    public ResponseEntity<List<ReferentielDto>> listerActifs(@PathVariable String typeReferentiel) {
-        return ResponseEntity.ok(referentielUseCase.listerReferentielsActifs(typeReferentiel));
+    public ResponseEntity<PageResult<ReferentielDto>> listerActifs(
+            @PathVariable String typeReferentiel,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(referentielUseCase.listerReferentielsActifs(typeReferentiel, PageRequest.of(page, size)));
     }
 
     @PatchMapping("/{typeReferentiel}/{id}/activer-desactiver")

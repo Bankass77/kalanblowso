@@ -9,6 +9,8 @@ import ml.kalanblowso.organization.domain.dto.GroupeScolaireDto;
 import ml.kalanblowso.organization.domain.model.GroupeScolaire;
 import ml.kalanblowso.organization.domain.model.StatutGroupeScolaire;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -101,8 +103,9 @@ class GroupeScolaireInputPortTest {
     @Test
     void supprimerGroupeScolaireShouldThrowWhenNotExists() {
         when(groupeScolaireOutputPort.existsById(new Id(ID_1))).thenReturn(false);
+        Id id = new Id(ID_1);
 
-        assertThatThrownBy(() -> useCase.supprimerGroupeScolaire(new Id(ID_1)))
+        assertThatThrownBy(() -> useCase.supprimerGroupeScolaire(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Groupe scolaire introuvable");
     }
@@ -150,8 +153,9 @@ class GroupeScolaireInputPortTest {
     @Test
     void getGroupeScolaireParIdShouldThrowWhenNotFound() {
         when(groupeScolaireOutputPort.findById(new Id(ID_1))).thenReturn(Optional.empty());
+        Id id = new Id(ID_1);
 
-        assertThatThrownBy(() -> useCase.getGroupeScolaireParId(new Id(ID_1)))
+        assertThatThrownBy(() -> useCase.getGroupeScolaireParId(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Groupe scolaire introuvable");
     }
@@ -183,12 +187,14 @@ class GroupeScolaireInputPortTest {
                 StatutGroupeScolaire.INACTIF
         );
 
-        when(groupeScolaireOutputPort.findAll()).thenReturn(List.of(g1, g2));
+        PageResult<GroupeScolaire> page = PageResult.of(List.of(g1, g2), 2, 0, 20);
+        when(groupeScolaireOutputPort.findAll(any(PageRequest.class))).thenReturn(page);
 
-        List<GroupeScolaireDto> dtos = useCase.listerGroupesScolaires();
+        PageResult<GroupeScolaireDto> dtos = useCase.listerGroupesScolaires(PageRequest.of(0, 20));
 
-        assertThat(dtos).hasSize(2);
-        assertThat(dtos).extracting(GroupeScolaireDto::code).containsExactlyInAnyOrder("GS-001", "GS-002");
+        assertThat(dtos.getContent()).hasSize(2);
+        assertThat(dtos.getContent()).extracting(GroupeScolaireDto::code).containsExactlyInAnyOrder("GS-001", "GS-002");
+        assertThat(dtos.getTotal()).isEqualTo(2);
     }
 
     @Test

@@ -55,6 +55,7 @@ public class UniteGeographiqueVersionEntity {
     private String operation;
 
     public UniteGeographiqueVersionEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public UUID getId() { return id; }

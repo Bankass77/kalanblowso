@@ -12,7 +12,11 @@ import org.springframework.http.ResponseEntity;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -61,7 +65,7 @@ class UniteGeographiqueAdapterTest {
         ResponseEntity<Void> response = adapter.supprimer(new Id(ID_1));
 
         assertThat(response.getStatusCode().value()).isEqualTo(204);
-        verify(uniteGeographiqueUseCase).supprimerUniteGeographique(eq(new Id(ID_1)));
+        verify(uniteGeographiqueUseCase).supprimerUniteGeographique(new Id(ID_1));
     }
 
     @Test
@@ -83,12 +87,12 @@ class UniteGeographiqueAdapterTest {
                 new Id(ID_1), "ML", "Mali", new Id(TYPE_ID),
                 StatutUniteGeographique.ACTIVE
         );
-        when(uniteGeographiqueUseCase.getUniteGeographiqueParId(eq(new Id(ID_1)))).thenReturn(dto);
+        when(uniteGeographiqueUseCase.getUniteGeographiqueParId(new Id(ID_1))).thenReturn(dto);
 
         ResponseEntity<UniteGeographiqueDto> response = adapter.getById(new Id(ID_1));
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().code()).isEqualTo("ML");
+        assertThat(Objects.requireNonNull(response.getBody()).code()).isEqualTo("ML");
         assertThat(response.getBody().nom()).isEqualTo("Mali");
     }
 
@@ -98,13 +102,13 @@ class UniteGeographiqueAdapterTest {
                 new Id(ID_1), "ML", "Mali", new Id(TYPE_ID),
                 StatutUniteGeographique.ACTIVE
         );
-        when(uniteGeographiqueUseCase.listerUnitesGeographiques()).thenReturn(List.of(dto));
+        when(uniteGeographiqueUseCase.listerUnitesGeographiques(PageRequest.of(0, 20))).thenReturn(PageResult.of(List.of(dto), 1, 0, 20));
 
-        ResponseEntity<List<UniteGeographiqueDto>> response = adapter.lister();
+        ResponseEntity<PageResult<UniteGeographiqueDto>> response = adapter.lister(0, 20);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0).code()).isEqualTo("ML");
+        assertThat(Objects.requireNonNull(response.getBody()).getContent()).hasSize(1);
+        assertThat(response.getBody().getContent().getFirst().code()).isEqualTo("ML");
     }
 
     @Test
@@ -113,14 +117,14 @@ class UniteGeographiqueAdapterTest {
                 new Id(ID_1), "ML", "Mali", new Id(TYPE_ID),
                 StatutUniteGeographique.ACTIVE
         );
-        when(uniteGeographiqueUseCase.listerUnitesGeographiquesParType(eq(new Id(TYPE_ID))))
+        when(uniteGeographiqueUseCase.listerUnitesGeographiquesParType(new Id(TYPE_ID)))
                 .thenReturn(List.of(dto));
 
         ResponseEntity<List<UniteGeographiqueDto>> response = adapter.listerParType(new Id(TYPE_ID));
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0).code()).isEqualTo("ML");
+        assertThat(response.getBody().getFirst().code()).isEqualTo("ML");
     }
 
     @Test
@@ -135,6 +139,6 @@ class UniteGeographiqueAdapterTest {
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0).statut()).isEqualTo(StatutUniteGeographique.ACTIVE);
+        assertThat(response.getBody().getFirst().statut()).isEqualTo(StatutUniteGeographique.ACTIVE);
     }
 }

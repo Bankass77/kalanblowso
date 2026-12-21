@@ -2,8 +2,6 @@ package ml.kalanblowso.organization.domain.model;
 
 import ml.kalanblowso.organization.domain.vo.Id;
 
-import java.util.UUID;
-
 /**
  * Agrégat GroupeScolaire.
  * Son rattachement administratif est porté séparément par RattachementAdministratifGroupe.

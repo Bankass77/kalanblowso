@@ -55,6 +55,7 @@ public class TypeEtablissementVersionEntity {
     private String operation;
 
     public TypeEtablissementVersionEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public UUID getId() { return id; }

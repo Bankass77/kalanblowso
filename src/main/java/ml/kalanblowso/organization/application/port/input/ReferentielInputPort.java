@@ -11,7 +11,6 @@ import ml.kalanblowso.organization.application.command.ModifierTypeEtablissement
 import ml.kalanblowso.organization.application.command.ModifierTypeStructureAdministrativeCmd;
 import ml.kalanblowso.organization.application.command.ModifierTypeUniteGeographiqueCmd;
 import ml.kalanblowso.organization.domain.dto.ReferentielDto;
-import ml.kalanblowso.organization.domain.model.ModelValidation;
 import ml.kalanblowso.organization.domain.model.StatutJuridique;
 import ml.kalanblowso.organization.domain.model.StatutJuridiqueVersion;
 import ml.kalanblowso.organization.domain.model.StatutReference;
@@ -25,6 +24,8 @@ import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
 import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
 import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import ml.kalanblowso.organization.application.port.output.TypeEtablissementOutputPort;
 import ml.kalanblowso.organization.application.port.output.TypeStructureAdministrativeOutputPort;
 import ml.kalanblowso.organization.application.port.output.TypeUniteGeographiqueOutputPort;
@@ -37,14 +38,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.List;
+import java.time.ZoneId;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Transactional
 @Service
 public class ReferentielInputPort implements ReferentielUseCase {
 
+    public static final String TYPE_ETABLISSEMENT = "TYPE_ETABLISSEMENT";
+    public static final String STATUT_JURIDIQUE = "STATUT_JURIDIQUE";
+    public static final String TYPE_STRUCTURE_ADMINISTRATIVE = "TYPE_STRUCTURE_ADMINISTRATIVE";
+    public static final String TYPE_UNITE_GEOGRAPHIQUE = "TYPE_UNITE_GEOGRAPHIQUE";
     private final TypeEtablissementOutputPort typeEtablissementOutputPort;
     private final TypeStructureAdministrativeOutputPort typeStructureAdministrativeOutputPort;
     private final TypeUniteGeographiqueOutputPort typeUniteGeographiqueOutputPort;
@@ -80,7 +84,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 te.id(),
                 te,
                 new MetadonneesVersion(
-                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeValidite(java.time.LocalDate.now(ZoneId.systemDefault()), null),
                         new PeriodeConnaissance(now, null),
                         new Id(actorId),
                         reason,
@@ -97,7 +101,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 tsa.id(),
                 tsa,
                 new MetadonneesVersion(
-                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeValidite(java.time.LocalDate.now(ZoneId.systemDefault()), null),
                         new PeriodeConnaissance(now, null),
                         new Id(actorId),
                         reason,
@@ -114,7 +118,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 tug.id(),
                 tug,
                 new MetadonneesVersion(
-                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeValidite(java.time.LocalDate.now(ZoneId.systemDefault()), null),
                         new PeriodeConnaissance(now, null),
                         new Id(actorId),
                         reason,
@@ -131,7 +135,7 @@ public class ReferentielInputPort implements ReferentielUseCase {
                 sj.id(),
                 sj,
                 new MetadonneesVersion(
-                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeValidite(java.time.LocalDate.now(ZoneId.systemDefault()), null),
                         new PeriodeConnaissance(now, null),
                         new Id(actorId),
                         reason,
@@ -284,16 +288,16 @@ public class ReferentielInputPort implements ReferentielUseCase {
     @Override
     public ReferentielDto getReferentielParCode(String code, String typeReferentiel) {
         return switch (typeReferentiel) {
-            case "TYPE_ETABLISSEMENT" -> typeEtablissementOutputPort.findByCode(code)
+            case TYPE_ETABLISSEMENT -> typeEtablissementOutputPort.findByCode(code)
                     .map(this::toDto)
                     .orElseThrow(() -> new IllegalArgumentException("Type d'etablissement introuvable avec le code : " + code));
-            case "TYPE_STRUCTURE_ADMINISTRATIVE" -> typeStructureAdministrativeOutputPort.findByCode(code)
+            case TYPE_STRUCTURE_ADMINISTRATIVE -> typeStructureAdministrativeOutputPort.findByCode(code)
                     .map(this::toDto)
                     .orElseThrow(() -> new IllegalArgumentException("Type de structure introuvable avec le code : " + code));
-            case "TYPE_UNITE_GEOGRAPHIQUE" -> typeUniteGeographiqueOutputPort.findByCode(code)
+            case TYPE_UNITE_GEOGRAPHIQUE -> typeUniteGeographiqueOutputPort.findByCode(code)
                     .map(this::toDto)
                     .orElseThrow(() -> new IllegalArgumentException("Type d'unite geographique introuvable avec le code : " + code));
-            case "STATUT_JURIDIQUE" -> statutJuridiqueOutputPort.findByCode(code)
+            case STATUT_JURIDIQUE -> statutJuridiqueOutputPort.findByCode(code)
                     .map(this::toDto)
                     .orElseThrow(() -> new IllegalArgumentException("Statut juridique introuvable avec le code : " + code));
             default -> throw new IllegalArgumentException("Type de referentiel inconnu : " + typeReferentiel);
@@ -301,25 +305,42 @@ public class ReferentielInputPort implements ReferentielUseCase {
     }
 
     @Override
-    public List<ReferentielDto> listerReferentiels(String typeReferentiel) {
+    public PageResult<ReferentielDto> listerReferentiels(String typeReferentiel, PageRequest pageRequest) {
         return switch (typeReferentiel) {
-            case "TYPE_ETABLISSEMENT" -> typeEtablissementOutputPort.findAll().stream().map(this::toDto).collect(Collectors.toList());
-            case "TYPE_STRUCTURE_ADMINISTRATIVE" -> typeStructureAdministrativeOutputPort.findAll().stream().map(this::toDto).collect(Collectors.toList());
-            case "TYPE_UNITE_GEOGRAPHIQUE" -> typeUniteGeographiqueOutputPort.findAll().stream().map(this::toDto).collect(Collectors.toList());
-            case "STATUT_JURIDIQUE" -> statutJuridiqueOutputPort.findAll().stream().map(this::toDto).collect(Collectors.toList());
+            case TYPE_ETABLISSEMENT -> toPageResult(typeEtablissementOutputPort.findAll(pageRequest));
+            case TYPE_STRUCTURE_ADMINISTRATIVE -> toPageResult(typeStructureAdministrativeOutputPort.findAll(pageRequest));
+            case TYPE_UNITE_GEOGRAPHIQUE -> toPageResult(typeUniteGeographiqueOutputPort.findAll(pageRequest));
+            case STATUT_JURIDIQUE -> toPageResult(statutJuridiqueOutputPort.findAll(pageRequest));
             default -> throw new IllegalArgumentException("Type de referentiel inconnu : " + typeReferentiel);
         };
     }
 
     @Override
-    public List<ReferentielDto> listerReferentielsActifs(String typeReferentiel) {
+    public PageResult<ReferentielDto> listerReferentielsActifs(String typeReferentiel, PageRequest pageRequest) {
         return switch (typeReferentiel) {
-            case "TYPE_ETABLISSEMENT" -> typeEtablissementOutputPort.findByStatut(StatutReference.ACTIVE).stream().map(this::toDto).collect(Collectors.toList());
-            case "TYPE_STRUCTURE_ADMINISTRATIVE" -> typeStructureAdministrativeOutputPort.findByStatut(StatutReference.ACTIVE).stream().map(this::toDto).collect(Collectors.toList());
-            case "TYPE_UNITE_GEOGRAPHIQUE" -> typeUniteGeographiqueOutputPort.findByStatut(StatutReference.ACTIVE).stream().map(this::toDto).collect(Collectors.toList());
-            case "STATUT_JURIDIQUE" -> statutJuridiqueOutputPort.findByStatut(StatutReference.ACTIVE).stream().map(this::toDto).collect(Collectors.toList());
+            case TYPE_ETABLISSEMENT -> toPageResult(typeEtablissementOutputPort.findAll(pageRequest));
+            case TYPE_STRUCTURE_ADMINISTRATIVE -> toPageResult(typeStructureAdministrativeOutputPort.findAll(pageRequest));
+            case TYPE_UNITE_GEOGRAPHIQUE -> toPageResult(typeUniteGeographiqueOutputPort.findAll(pageRequest));
+            case STATUT_JURIDIQUE -> toPageResult(statutJuridiqueOutputPort.findAll(pageRequest));
             default -> throw new IllegalArgumentException("Type de referentiel inconnu : " + typeReferentiel);
         };
+    }
+
+    private <T> PageResult<ReferentielDto> toPageResult(PageResult<T> pageResult) {
+        return PageResult.of(
+                pageResult.getContent().stream()
+                        .map(item -> {
+                            if (item instanceof TypeEtablissement te) return toDto(te);
+                            if (item instanceof TypeStructureAdministrative tsa) return toDto(tsa);
+                            if (item instanceof TypeUniteGeographique tug) return toDto(tug);
+                            if (item instanceof StatutJuridique sj) return toDto(sj);
+                            throw new IllegalArgumentException("Type de référentiel inconnu : " + item.getClass());
+                        })
+                        .toList(),
+                pageResult.getTotal(),
+                pageResult.getPage(),
+                pageResult.getSize()
+        );
     }
 
     private ReferentielDto toDto(TypeEtablissement te) {

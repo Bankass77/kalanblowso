@@ -29,6 +29,7 @@ public class TypeEtablissementEntity {
     private StatutReference statut;
 
     public TypeEtablissementEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public TypeEtablissementEntity(UUID id, String code, String libelle, String description, StatutReference statut) {

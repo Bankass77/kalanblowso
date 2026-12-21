@@ -28,6 +28,7 @@ public class RattachementGeographiqueEtablissementEntity {
     private LocalDate validiteFin;
 
     public RattachementGeographiqueEtablissementEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public RattachementGeographiqueEtablissementEntity(UUID id, UUID etablissementId, UUID communeId,

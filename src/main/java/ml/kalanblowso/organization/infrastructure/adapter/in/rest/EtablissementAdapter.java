@@ -6,6 +6,8 @@ import ml.kalanblowso.organization.application.command.ModifierEtablissementCmd;
 import ml.kalanblowso.organization.application.command.ChangerStatutEtablissementCmd;
 import ml.kalanblowso.organization.domain.dto.EtablissementDto;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -67,8 +69,10 @@ public class EtablissementAdapter {
     }
 
     @GetMapping
-    public ResponseEntity<List<EtablissementDto>> lister() {
-        return ResponseEntity.ok(etablissementUseCase.listerEtablissements());
+    public ResponseEntity<PageResult<EtablissementDto>> lister(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(etablissementUseCase.listerEtablissements(PageRequest.of(page, size)));
     }
 
     @GetMapping("/statut/{statut}")

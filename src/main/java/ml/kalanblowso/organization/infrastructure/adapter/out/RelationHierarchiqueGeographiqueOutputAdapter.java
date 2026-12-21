@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class RelationHierarchiqueGeographiqueOutputAdapter implements RelationHierarchiqueGeographiqueOutputPort {
@@ -32,21 +31,21 @@ public class RelationHierarchiqueGeographiqueOutputAdapter implements RelationHi
     public List<RelationHierarchiqueGeographique> findAll() {
         return jpaRepository.findAll().stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RelationHierarchiqueGeographique> findByUniteParentId(Id uniteParentId) {
         return jpaRepository.findByUniteParentId(uniteParentId.getId()).stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RelationHierarchiqueGeographique> findByUniteEnfantId(Id uniteEnfantId) {
         return jpaRepository.findByUniteEnfantId(uniteEnfantId.getId()).stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override

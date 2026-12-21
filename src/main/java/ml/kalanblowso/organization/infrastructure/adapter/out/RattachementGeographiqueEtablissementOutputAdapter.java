@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class RattachementGeographiqueEtablissementOutputAdapter implements RattachementGeographiqueEtablissementOutputPort {
@@ -32,21 +31,21 @@ public class RattachementGeographiqueEtablissementOutputAdapter implements Ratta
     public List<RattachementGeographiqueEtablissement> findAll() {
         return jpaRepository.findAll().stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementGeographiqueEtablissement> findByEtablissementId(Id etablissementId) {
         return jpaRepository.findByEtablissementId(etablissementId.getId()).stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementGeographiqueEtablissement> findByCommuneId(Id communeId) {
         return jpaRepository.findByCommuneId(communeId.getId()).stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override

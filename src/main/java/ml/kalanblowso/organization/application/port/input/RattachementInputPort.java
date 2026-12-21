@@ -43,12 +43,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Transactional
 @Service
 public class RattachementInputPort implements RattachementUseCase {
 
+    public static final String L_ETABLISSEMENT = "L'etablissement";
     private final RattachementAdministratifOutputPort rattachementAdministratifOutputPort;
     private final RattachementAdministratifGroupeOutputPort rattachementAdministratifGroupeOutputPort;
     private final RattachementGroupeOutputPort rattachementGroupeOutputPort;
@@ -170,7 +170,7 @@ public class RattachementInputPort implements RattachementUseCase {
 
     @Override
     public Id creerRattachementAdministratif(CreerRattachementAdministratifCmd cmd) {
-        ModelValidation.requiredId(cmd.etablissementId(), "L'etablissement");
+        ModelValidation.requiredId(cmd.etablissementId(), L_ETABLISSEMENT);
         ModelValidation.requiredId(cmd.structureAdministrativeId(), "La structure administrative");
 
         PeriodeValidite validite = new PeriodeValidite(cmd.debut(), cmd.fin());
@@ -198,7 +198,7 @@ public class RattachementInputPort implements RattachementUseCase {
 
     @Override
     public Id creerRattachementGroupe(CreerRattachementGroupeCmd cmd) {
-        ModelValidation.requiredId(cmd.etablissementId(), "L'etablissement");
+        ModelValidation.requiredId(cmd.etablissementId(), L_ETABLISSEMENT);
         ModelValidation.requiredId(cmd.groupeScolaireId(), "Le groupe scolaire");
 
         PeriodeValidite validite = new PeriodeValidite(cmd.debut(), cmd.fin());
@@ -212,7 +212,7 @@ public class RattachementInputPort implements RattachementUseCase {
 
     @Override
     public Id creerRattachementGeographiqueEtablissement(CreerRattachementGeographiqueEtablissementCmd cmd) {
-        ModelValidation.requiredId(cmd.etablissementId(), "L'etablissement");
+        ModelValidation.requiredId(cmd.etablissementId(), L_ETABLISSEMENT);
         ModelValidation.requiredId(cmd.communeId(), "La commune");
 
         PeriodeValidite validite = new PeriodeValidite(cmd.debut(), cmd.fin());
@@ -271,63 +271,63 @@ public class RattachementInputPort implements RattachementUseCase {
     public List<RattachementAdministratifDto> listerRattachementsAdministratifsParEtablissement(Id etablissementId) {
         return rattachementAdministratifOutputPort.findByEtablissementId(etablissementId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementAdministratifDto> listerRattachementsAdministratifsParStructure(Id structureAdministrativeId) {
         return rattachementAdministratifOutputPort.findByStructureAdministrativeId(structureAdministrativeId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementAdministratifGroupeDto> listerRattachementsAdministratifsGroupeParGroupeScolaire(Id groupeScolaireId) {
         return rattachementAdministratifGroupeOutputPort.findByGroupeScolaireId(groupeScolaireId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementGroupeDto> listerRattachementsGroupesParEtablissement(Id etablissementId) {
         return rattachementGroupeOutputPort.findByEtablissementId(etablissementId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementGroupeDto> listerRattachementsGroupesParGroupeScolaire(Id groupeScolaireId) {
         return rattachementGroupeOutputPort.findByGroupeScolaireId(groupeScolaireId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementGeographiqueEtablissementDto> listerRattachementsGeographiquesParEtablissement(Id etablissementId) {
         return rattachementGeographiqueEtablissementOutputPort.findByEtablissementId(etablissementId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementGeographiqueEtablissementDto> listerRattachementsGeographiquesParCommune(Id communeId) {
         return rattachementGeographiqueEtablissementOutputPort.findByCommuneId(communeId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RelationHierarchiqueGeographiqueDto> listerRelationsHierarchiquesParParent(Id uniteParentId) {
         return relationHierarchiqueGeographiqueOutputPort.findByUniteParentId(uniteParentId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RelationHierarchiqueGeographiqueDto> listerRelationsHierarchiquesParEnfant(Id uniteEnfantId) {
         return relationHierarchiqueGeographiqueOutputPort.findByUniteEnfantId(uniteEnfantId).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private RattachementAdministratifDto toDto(RattachementAdministratif r) {

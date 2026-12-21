@@ -11,8 +11,8 @@ import ml.kalanblowso.organization.application.command.ModifierTypeStructureAdmi
 import ml.kalanblowso.organization.application.command.ModifierTypeUniteGeographiqueCmd;
 import ml.kalanblowso.organization.domain.dto.ReferentielDto;
 import ml.kalanblowso.organization.domain.vo.Id;
-
-import java.util.List;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 public interface ReferentielUseCase {
     Id creerTypeEtablissement(CreerTypeEtablissementCmd cmd);
@@ -37,7 +37,7 @@ public interface ReferentielUseCase {
 
     ReferentielDto getReferentielParCode(String code, String typeReferentiel);
 
-    List<ReferentielDto> listerReferentiels(String typeReferentiel);
+    PageResult<ReferentielDto> listerReferentiels(String typeReferentiel, PageRequest pageRequest);
 
-    List<ReferentielDto> listerReferentielsActifs(String typeReferentiel);
+    PageResult<ReferentielDto> listerReferentielsActifs(String typeReferentiel, PageRequest pageRequest);
 }

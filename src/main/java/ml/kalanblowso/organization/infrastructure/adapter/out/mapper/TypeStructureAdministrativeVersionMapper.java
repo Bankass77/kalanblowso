@@ -3,7 +3,6 @@ package ml.kalanblowso.organization.infrastructure.adapter.out.mapper;
 import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
 import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
 import ml.kalanblowso.organization.domain.model.PeriodeValidite;
-import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.model.TypeStructureAdministrative;
 import ml.kalanblowso.organization.domain.model.TypeStructureAdministrativeVersion;
 import ml.kalanblowso.organization.domain.vo.Id;

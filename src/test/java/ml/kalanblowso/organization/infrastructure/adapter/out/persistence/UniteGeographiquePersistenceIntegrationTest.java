@@ -2,12 +2,8 @@ package ml.kalanblowso.organization.infrastructure.adapter.out.persistence;
 
 import ml.kalanblowso.organization.application.port.output.UniteGeographiqueOutputPort;
 import ml.kalanblowso.organization.domain.model.StatutUniteGeographique;
-import ml.kalanblowso.organization.domain.model.TypeUniteGeographique;
 import ml.kalanblowso.organization.domain.model.UniteGeographique;
 import ml.kalanblowso.organization.domain.vo.Id;
-import ml.kalanblowso.organization.infrastructure.adapter.out.UniteGeographiqueOutputAdapter;
-import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.UniteGeographiqueMapper;
-import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.UniteGeographiqueJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -113,10 +111,10 @@ class UniteGeographiquePersistenceIntegrationTest {
         uniteGeographiqueOutputPort.save(u1);
         uniteGeographiqueOutputPort.save(u2);
 
-        List<UniteGeographique> toutes = uniteGeographiqueOutputPort.findAll();
+        PageResult<UniteGeographique> toutes = uniteGeographiqueOutputPort.findAll(PageRequest.of(0, 20));
 
-        assertThat(toutes).hasSize(2);
-        assertThat(toutes).extracting(UniteGeographique::code).containsExactlyInAnyOrder("ML", "BF");
+        assertThat(toutes.getContent()).hasSize(2);
+        assertThat(toutes.getContent()).extracting(UniteGeographique::code).containsExactlyInAnyOrder("ML", "BF");
     }
 
     @Test

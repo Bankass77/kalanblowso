@@ -55,6 +55,7 @@ public class TypeStructureAdministrativeVersionEntity {
     private String operation;
 
     public TypeStructureAdministrativeVersionEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public UUID getId() { return id; }

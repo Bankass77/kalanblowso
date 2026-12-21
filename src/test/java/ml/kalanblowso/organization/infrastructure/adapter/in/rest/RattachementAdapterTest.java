@@ -116,7 +116,7 @@ class RattachementAdapterTest {
                 new Id(ID_1), new Id(ETABLISSEMENT_ID), new Id(STRUCTURE_ID),
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)
         );
-        when(rattachementUseCase.listerRattachementsAdministratifsParEtablissement(eq(new Id(ETABLISSEMENT_ID))))
+        when(rattachementUseCase.listerRattachementsAdministratifsParEtablissement(new Id(ETABLISSEMENT_ID)))
                 .thenReturn(List.of(dto));
 
         ResponseEntity<List<RattachementAdministratifDto>> response = adapter.listerParEtablissement(new Id(ETABLISSEMENT_ID));

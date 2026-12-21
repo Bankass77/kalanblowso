@@ -3,7 +3,7 @@ package ml.kalanblowso.organization.infrastructure.adapter.in.rest;
 import ml.kalanblowso.organization.application.usecases.ReferentielUseCase;
 import ml.kalanblowso.organization.application.command.CreerTypeEtablissementCmd;
 import ml.kalanblowso.organization.application.command.ModifierTypeEtablissementCmd;
-import ml.kalanblowso.organization.application.command.ActiverDesactiverReferentielCmd;
+import ml.kalanblowso.organization.application.command.ModifierTypeStructureAdministrativeCmd;
 import ml.kalanblowso.organization.domain.dto.ReferentielDto;
 import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.vo.Id;
@@ -12,7 +12,11 @@ import org.springframework.http.ResponseEntity;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -61,12 +65,12 @@ class ReferentielAdapterTest {
                 new Id(ID_1), "ECOLE", "Ecole", "Ecole primaire",
                 StatutReference.ACTIVE
         );
-        when(referentielUseCase.getReferentielParId(eq(new Id(ID_1)))).thenReturn(dto);
+        when(referentielUseCase.getReferentielParId(new Id(ID_1))).thenReturn(dto);
 
         ResponseEntity<ReferentielDto> response = adapter.getById("types-etablissement", new Id(ID_1));
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().code()).isEqualTo("ECOLE");
+        assertThat(Objects.requireNonNull(response.getBody()).code()).isEqualTo("ECOLE");
         assertThat(response.getBody().libelle()).isEqualTo("Ecole");
     }
 
@@ -81,7 +85,7 @@ class ReferentielAdapterTest {
         ResponseEntity<ReferentielDto> response = adapter.getByCode("types-etablissement", "ECOLE");
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody().code()).isEqualTo("ECOLE");
+        assertThat(Objects.requireNonNull(response.getBody()).code()).isEqualTo("ECOLE");
     }
 
     @Test
@@ -90,13 +94,13 @@ class ReferentielAdapterTest {
                 new Id(ID_1), "ECOLE", "Ecole", "Ecole primaire",
                 StatutReference.ACTIVE
         );
-        when(referentielUseCase.listerReferentiels("types-etablissement")).thenReturn(List.of(dto));
+        when(referentielUseCase.listerReferentiels("types-etablissement", PageRequest.of(0, 20))).thenReturn(PageResult.of(List.of(dto), 1, 0, 20));
 
-        ResponseEntity<List<ReferentielDto>> response = adapter.lister("types-etablissement");
+        ResponseEntity<PageResult<ReferentielDto>> response = adapter.lister("types-etablissement", 0, 20);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0).code()).isEqualTo("ECOLE");
+        assertThat(Objects.requireNonNull(response.getBody()).getContent()).hasSize(1);
+        assertThat(response.getBody().getContent().getFirst().code()).isEqualTo("ECOLE");
     }
 
     @Test
@@ -105,13 +109,13 @@ class ReferentielAdapterTest {
                 new Id(ID_1), "ECOLE", "Ecole", "Ecole primaire",
                 StatutReference.ACTIVE
         );
-        when(referentielUseCase.listerReferentielsActifs("types-etablissement")).thenReturn(List.of(dto));
+        when(referentielUseCase.listerReferentielsActifs("types-etablissement", PageRequest.of(0, 20))).thenReturn(PageResult.of(List.of(dto), 1, 0, 20));
 
-        ResponseEntity<List<ReferentielDto>> response = adapter.listerActifs("types-etablissement");
+        ResponseEntity<PageResult<ReferentielDto>> response = adapter.listerActifs("types-etablissement", 0, 20);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0).statut()).isEqualTo(StatutReference.ACTIVE);
+        assertThat(Objects.requireNonNull(response.getBody()).getContent()).hasSize(1);
+        assertThat(response.getBody().getContent().getFirst().statut()).isEqualTo(StatutReference.ACTIVE);
     }
 
     @Test
@@ -123,7 +127,15 @@ class ReferentielAdapterTest {
 
     @Test
     void modifierTypeStructureAdministrativeShouldReturn204() {
-        // Teste via le même pattern que modifierTypeEtablissement
-        assertThat(true).isTrue();
+        ModifierTypeStructureAdministrativeCmd cmd = new ModifierTypeStructureAdministrativeCmd(
+                new Id(ID_1), "DIR-REG", "Direction Regionale", "Direction régionale",
+                StatutReference.INACTIVE,
+                UUID.randomUUID(), "modification", "UPDATE"
+        );
+
+        ResponseEntity<Void> response = adapter.modifierTypeStructureAdministrative(new Id(ID_1), cmd);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(204);
+        verify(referentielUseCase).modifierTypeStructureAdministrative(any(ModifierTypeStructureAdministrativeCmd.class));
     }
 }

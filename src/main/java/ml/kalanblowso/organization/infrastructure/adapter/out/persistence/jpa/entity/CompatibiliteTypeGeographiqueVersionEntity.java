@@ -52,6 +52,7 @@ public class CompatibiliteTypeGeographiqueVersionEntity {
     private String operation;
 
     public CompatibiliteTypeGeographiqueVersionEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public UUID getId() { return id; }

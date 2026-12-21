@@ -28,6 +28,7 @@ public class RattachementGroupeEntity {
     private LocalDate validiteFin;
 
     public RattachementGroupeEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public RattachementGroupeEntity(UUID id, UUID etablissementId, UUID groupeScolaireId,

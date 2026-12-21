@@ -5,6 +5,8 @@ import ml.kalanblowso.organization.application.command.ModifierStructureAdminist
 import ml.kalanblowso.organization.application.command.ChangerStatutStructureAdministrativeCmd;
 import ml.kalanblowso.organization.domain.dto.StructureAdministrativeDto;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import java.util.List;
 
@@ -21,7 +23,7 @@ public interface StructureAdministrativeUseCase {
 
     StructureAdministrativeDto getStructureAdministrativeParCode(String code);
 
-    List<StructureAdministrativeDto> listerStructuresAdministratives();
+    PageResult<StructureAdministrativeDto> listerStructuresAdministratives(PageRequest pageRequest);
 
     List<StructureAdministrativeDto> listerStructuresAdministrativesParStatut(String statut);
 }

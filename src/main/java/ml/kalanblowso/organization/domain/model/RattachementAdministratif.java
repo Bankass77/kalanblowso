@@ -2,8 +2,6 @@ package ml.kalanblowso.organization.domain.model;
 
 import ml.kalanblowso.organization.domain.vo.Id;
 
-import java.util.UUID;
-
 /** Rattachement administratif direct d'un établissement. */
 public record RattachementAdministratif(
         Id id,

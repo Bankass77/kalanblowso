@@ -9,6 +9,8 @@ import ml.kalanblowso.organization.domain.dto.UniteGeographiqueDto;
 import ml.kalanblowso.organization.domain.model.StatutUniteGeographique;
 import ml.kalanblowso.organization.domain.model.UniteGeographique;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -114,8 +116,9 @@ class UniteGeographiqueInputPortTest {
     @Test
     void supprimerUniteGeographiqueShouldThrowWhenNotExists() {
         when(uniteGeographiqueOutputPort.existsById(new Id(ID_1))).thenReturn(false);
+        Id id = new Id(ID_1);
 
-        assertThatThrownBy(() -> useCase.supprimerUniteGeographique(new Id(ID_1)))
+        assertThatThrownBy(() -> useCase.supprimerUniteGeographique(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Unite geographique introuvable");
     }
@@ -163,8 +166,9 @@ class UniteGeographiqueInputPortTest {
     @Test
     void getUniteGeographiqueParIdShouldThrowWhenNotFound() {
         when(uniteGeographiqueOutputPort.findById(new Id(ID_1))).thenReturn(Optional.empty());
+        Id id = new Id(ID_1);
 
-        assertThatThrownBy(() -> useCase.getUniteGeographiqueParId(new Id(ID_1)))
+        assertThatThrownBy(() -> useCase.getUniteGeographiqueParId(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Unite geographique introuvable");
     }
@@ -196,12 +200,14 @@ class UniteGeographiqueInputPortTest {
                 StatutUniteGeographique.INACTIVE
         );
 
-        when(uniteGeographiqueOutputPort.findAll()).thenReturn(List.of(u1, u2));
+        PageResult<UniteGeographique> page = PageResult.of(List.of(u1, u2), 2, 0, 20);
+        when(uniteGeographiqueOutputPort.findAll(any(PageRequest.class))).thenReturn(page);
 
-        List<UniteGeographiqueDto> dtos = useCase.listerUnitesGeographiques();
+        PageResult<UniteGeographiqueDto> dtos = useCase.listerUnitesGeographiques(PageRequest.of(0, 20));
 
-        assertThat(dtos).hasSize(2);
-        assertThat(dtos).extracting(UniteGeographiqueDto::code).containsExactlyInAnyOrder("ML", "BF");
+        assertThat(dtos.getContent()).hasSize(2);
+        assertThat(dtos.getContent()).extracting(UniteGeographiqueDto::code).containsExactlyInAnyOrder("ML", "BF");
+        assertThat(dtos.getTotal()).isEqualTo(2);
     }
 
     @Test

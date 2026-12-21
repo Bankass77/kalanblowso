@@ -6,6 +6,8 @@ import ml.kalanblowso.organization.application.command.ModifierGroupeScolaireCmd
 import ml.kalanblowso.organization.application.command.ChangerStatutGroupeScolaireCmd;
 import ml.kalanblowso.organization.domain.dto.GroupeScolaireDto;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -65,8 +67,10 @@ public class GroupeScolaireAdapter {
     }
 
     @GetMapping
-    public ResponseEntity<List<GroupeScolaireDto>> lister() {
-        return ResponseEntity.ok(groupeScolaireUseCase.listerGroupesScolaires());
+    public ResponseEntity<PageResult<GroupeScolaireDto>> lister(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(groupeScolaireUseCase.listerGroupesScolaires(PageRequest.of(page, size)));
     }
 
     @GetMapping("/statut/{statut}")

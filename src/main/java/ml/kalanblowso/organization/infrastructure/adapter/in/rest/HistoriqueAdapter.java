@@ -18,13 +18,13 @@ public class HistoriqueAdapter {
     }
 
     @GetMapping("/{typeAggregate}/{aggregateId}")
-    public ResponseEntity<?> getHistorique(@PathVariable String typeAggregate, @PathVariable Id aggregateId) {
+    public ResponseEntity<Object> getHistorique(@PathVariable String typeAggregate, @PathVariable Id aggregateId) {
         Object historique = historiqueUseCase.getHistorique(aggregateId, typeAggregate);
         return ResponseEntity.ok(historique);
     }
 
     @GetMapping("/{typeAggregate}/{aggregateId}/version")
-    public ResponseEntity<?> getVersionALaDate(@PathVariable String typeAggregate, @PathVariable Id aggregateId,
+    public ResponseEntity<Object> getVersionALaDate(@PathVariable String typeAggregate, @PathVariable Id aggregateId,
                                                @RequestParam LocalDate date) {
         Object version = historiqueUseCase.getVersionALaDate(aggregateId, typeAggregate, date);
         return ResponseEntity.ok(version);

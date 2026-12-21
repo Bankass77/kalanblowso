@@ -29,6 +29,7 @@ public class TypeStructureAdministrativeEntity {
     private StatutReference statut;
 
     public TypeStructureAdministrativeEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public TypeStructureAdministrativeEntity(UUID id, String code, String libelle, String description, StatutReference statut) {

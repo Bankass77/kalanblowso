@@ -1,6 +1,5 @@
 package ml.kalanblowso.organization.domain.vo;
 
-import ml.kalanblowso.organization.domain.vo.Id;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -23,7 +22,8 @@ class IdTest {
 
     @Test
     void shouldHaveConsistentHashCode() {
-        assertThat(new Id(UUID1).hashCode()).isEqualTo(new Id(UUID1).hashCode());
+        Id id = new Id(UUID1);
+        assertThat(id).hasSameHashCodeAs(id);
     }
 
     @Test
@@ -37,12 +37,11 @@ class IdTest {
         Set<Id> ids = new HashSet<>();
         ids.add(new Id(UUID1));
         ids.add(new Id(UUID1));
-        assertThat(ids).hasSize(1);
-        assertThat(ids.contains(new Id(UUID1))).isTrue();
+        assertThat(ids).hasSize(1).contains(new Id(UUID1));
     }
 
     @Test
     void toStringShouldReturnUuid() {
-        assertThat(new Id(UUID1).toString()).isEqualTo(UUID1.toString());
+        assertThat(new Id(UUID1).toString()).hasToString(UUID1.toString());
     }
 }

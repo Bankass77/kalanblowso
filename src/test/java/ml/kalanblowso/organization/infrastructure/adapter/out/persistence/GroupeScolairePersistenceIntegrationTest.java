@@ -4,9 +4,6 @@ import ml.kalanblowso.organization.application.port.output.GroupeScolaireOutputP
 import ml.kalanblowso.organization.domain.model.GroupeScolaire;
 import ml.kalanblowso.organization.domain.model.StatutGroupeScolaire;
 import ml.kalanblowso.organization.domain.vo.Id;
-import ml.kalanblowso.organization.infrastructure.adapter.out.GroupeScolaireOutputAdapter;
-import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.GroupeScolaireMapper;
-import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.GroupeScolaireJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -115,10 +114,10 @@ class GroupeScolairePersistenceIntegrationTest {
         groupeScolaireOutputPort.save(g1);
         groupeScolaireOutputPort.save(g2);
 
-        List<GroupeScolaire> tous = groupeScolaireOutputPort.findAll();
+        PageResult<GroupeScolaire> tous = groupeScolaireOutputPort.findAll(PageRequest.of(0, 20));
 
-        assertThat(tous).hasSize(2);
-        assertThat(tous).extracting(GroupeScolaire::code).containsExactlyInAnyOrder("GS-001", "GS-002");
+        assertThat(tous.getContent()).hasSize(2);
+        assertThat(tous.getContent()).extracting(GroupeScolaire::code).containsExactlyInAnyOrder("GS-001", "GS-002");
     }
 
     @Test

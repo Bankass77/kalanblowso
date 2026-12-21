@@ -1,14 +1,6 @@
 package ml.kalanblowso.organization.application.port.input;
 
 import ml.kalanblowso.organization.application.usecases.HistoriqueUseCase;
-import ml.kalanblowso.organization.domain.model.EtablissementVersion;
-import ml.kalanblowso.organization.domain.model.GroupeScolaireVersion;
-import ml.kalanblowso.organization.domain.model.StatutJuridiqueVersion;
-import ml.kalanblowso.organization.domain.model.StructureAdministrativeVersion;
-import ml.kalanblowso.organization.domain.model.TypeEtablissementVersion;
-import ml.kalanblowso.organization.domain.model.TypeStructureAdministrativeVersion;
-import ml.kalanblowso.organization.domain.model.TypeUniteGeographiqueVersion;
-import ml.kalanblowso.organization.domain.model.UniteGeographiqueVersion;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.application.port.output.EtablissementVersionOutputPort;
 import ml.kalanblowso.organization.application.port.output.GroupeScolaireVersionOutputPort;

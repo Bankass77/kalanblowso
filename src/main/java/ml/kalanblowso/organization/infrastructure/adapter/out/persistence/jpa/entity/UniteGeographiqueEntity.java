@@ -29,6 +29,7 @@ public class UniteGeographiqueEntity {
     private StatutUniteGeographique statut;
 
     public UniteGeographiqueEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public UniteGeographiqueEntity(UUID id, String code, String nom,

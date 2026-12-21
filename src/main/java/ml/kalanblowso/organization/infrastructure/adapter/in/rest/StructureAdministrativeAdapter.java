@@ -6,6 +6,8 @@ import ml.kalanblowso.organization.application.command.ModifierStructureAdminist
 import ml.kalanblowso.organization.application.command.ChangerStatutStructureAdministrativeCmd;
 import ml.kalanblowso.organization.domain.dto.StructureAdministrativeDto;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -65,8 +67,10 @@ public class StructureAdministrativeAdapter {
     }
 
     @GetMapping
-    public ResponseEntity<List<StructureAdministrativeDto>> lister() {
-        return ResponseEntity.ok(structureAdministrativeUseCase.listerStructuresAdministratives());
+    public ResponseEntity<PageResult<StructureAdministrativeDto>> lister(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(structureAdministrativeUseCase.listerStructuresAdministratives(PageRequest.of(page, size)));
     }
 
     @GetMapping("/statut/{statut}")

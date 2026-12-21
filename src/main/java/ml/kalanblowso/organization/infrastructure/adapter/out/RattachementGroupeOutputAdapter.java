@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class RattachementGroupeOutputAdapter implements RattachementGroupeOutputPort {
@@ -32,21 +31,21 @@ public class RattachementGroupeOutputAdapter implements RattachementGroupeOutput
     public List<RattachementGroupe> findAll() {
         return jpaRepository.findAll().stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementGroupe> findByEtablissementId(Id etablissementId) {
         return jpaRepository.findByEtablissementId(etablissementId.getId()).stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<RattachementGroupe> findByGroupeScolaireId(Id groupeScolaireId) {
         return jpaRepository.findByGroupeScolaireId(groupeScolaireId.getId()).stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override

@@ -1,9 +1,7 @@
 package ml.kalanblowso.organization.application.command;
 
 import ml.kalanblowso.organization.domain.model.StatutGroupeScolaire;
-import ml.kalanblowso.organization.domain.vo.Id;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 /**

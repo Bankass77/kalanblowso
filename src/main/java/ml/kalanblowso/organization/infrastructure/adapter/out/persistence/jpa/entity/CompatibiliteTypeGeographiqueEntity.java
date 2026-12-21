@@ -26,6 +26,7 @@ public class CompatibiliteTypeGeographiqueEntity {
     private StatutReference statut;
 
     public CompatibiliteTypeGeographiqueEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public CompatibiliteTypeGeographiqueEntity(UUID id, UUID typeParentId, UUID typeEnfantId, StatutReference statut) {

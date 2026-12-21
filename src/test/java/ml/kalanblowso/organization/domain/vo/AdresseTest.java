@@ -69,13 +69,13 @@ class AdresseTest {
     void shouldHaveConsistentHashCode() {
         Adresse a = Adresse.of("15 rue de la Paix", "Paris", "75002", null, null, null);
 
-        assertThat(a.hashCode()).isEqualTo(a.hashCode());
+        assertThat(a).hasSameHashCodeAs(a);
     }
 
     @Test
     void toStringShouldIncludeRueAndVille() {
         Adresse adresse = Adresse.of("15 rue de la Paix", "Paris", "75002", null, null, null);
 
-        assertThat(adresse.toString()).isEqualTo("15 rue de la Paix, Paris 75002");
+        assertThat(adresse.toString()).hasToString("15 rue de la Paix, Paris 75002");
     }
 }

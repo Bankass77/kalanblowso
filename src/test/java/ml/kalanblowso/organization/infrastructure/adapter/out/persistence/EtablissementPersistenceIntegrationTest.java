@@ -4,19 +4,16 @@ import ml.kalanblowso.organization.application.port.output.EtablissementOutputPo
 import ml.kalanblowso.organization.domain.model.Etablissement;
 import ml.kalanblowso.organization.domain.model.StatutEtablissement;
 import ml.kalanblowso.organization.domain.vo.Id;
-import ml.kalanblowso.organization.infrastructure.adapter.out.EtablissementOutputAdapter;
-import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.EtablissementMapper;
-import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.EtablissementJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-import org.springframework.context.annotation.Import;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -136,10 +133,10 @@ class EtablissementPersistenceIntegrationTest {
         etablissementOutputPort.save(e1);
         etablissementOutputPort.save(e2);
 
-        List<Etablissement> tous = etablissementOutputPort.findAll();
+        PageResult<Etablissement> tous = etablissementOutputPort.findAll(PageRequest.of(0, 20));
 
-        assertThat(tous).hasSize(2);
-        assertThat(tous).extracting(Etablissement::code).containsExactlyInAnyOrder("ETB-001", "ETB-002");
+        assertThat(tous.getContent()).hasSize(2);
+        assertThat(tous.getContent()).extracting(Etablissement::code).containsExactlyInAnyOrder("ETB-001", "ETB-002");
     }
 
     @Test

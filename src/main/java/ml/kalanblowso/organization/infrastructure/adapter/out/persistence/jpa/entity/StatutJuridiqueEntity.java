@@ -29,6 +29,7 @@ public class StatutJuridiqueEntity {
     private StatutReference statut;
 
     public StatutJuridiqueEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public StatutJuridiqueEntity(UUID id, String code, String libelle, String description, StatutReference statut) {

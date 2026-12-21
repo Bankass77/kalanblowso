@@ -18,14 +18,13 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addFormatters(FormatterRegistry registry) {
-        registry.addConverter(new Converter<String, Id>() {
-            @Override
-            public Id convert(String source) {
-                if (source == null || source.isBlank()) {
-                    return null;
-                }
-                return new Id(UUID.fromString(source));
-            }
-        });
+        registry.addConverter((Converter<String, Id>) this::stringToId);
+    }
+
+    private Id stringToId(String source) {
+        if (source.isBlank()) {
+            return null;
+        }
+        return new Id(UUID.fromString(source));
     }
 }

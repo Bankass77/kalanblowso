@@ -55,21 +55,26 @@ class PeriodeValiditeTest {
 
     @Test
     void debutNulDoitLever() {
-        assertThatThrownBy(() -> new PeriodeValidite(null, LocalDate.of(2026, 1, 1)))
+        LocalDate fin = LocalDate.of(2026, 1, 1);
+        assertThatThrownBy(() -> new PeriodeValidite(null, fin))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("La date de début est obligatoire");
     }
 
     @Test
     void finEgalementDebutDoitLever() {
-        assertThatThrownBy(() -> new PeriodeValidite(LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 1)))
+        LocalDate debut = LocalDate.of(2026, 6, 1);
+        LocalDate fin = LocalDate.of(2026, 6, 1);
+        assertThatThrownBy(() -> new PeriodeValidite(debut, fin))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("strictement postérieure");
     }
 
     @Test
     void finAvantDebutDoitLever() {
-        assertThatThrownBy(() -> new PeriodeValidite(LocalDate.of(2026, 6, 1), LocalDate.of(2026, 1, 1)))
+        LocalDate debut = LocalDate.of(2026, 6, 1);
+        LocalDate fin = LocalDate.of(2026, 1, 1);
+        assertThatThrownBy(() -> new PeriodeValidite(debut, fin))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("strictement postérieure");
     }

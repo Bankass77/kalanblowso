@@ -16,9 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static java.time.LocalDate.now;
 
@@ -42,7 +42,7 @@ public class CompatibiliteTypeGeographiqueInputPort implements CompatibiliteType
                 compatibilite.id(),
                 compatibilite,
                 new MetadonneesVersion(
-                        new PeriodeValidite(now(), null),
+                        new PeriodeValidite(now(ZoneId.systemDefault()), null),
                         new PeriodeConnaissance(now, null),
                         new Id(actorId),
                         reason,
@@ -87,13 +87,13 @@ public class CompatibiliteTypeGeographiqueInputPort implements CompatibiliteType
     public List<Id> listerTypesParents(Id typeEnfantId) {
         return compatibiliteOutputPort.findByTypeEnfantId(typeEnfantId).stream()
                 .map(CompatibiliteTypeGeographique::typeParentId)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
     public List<Id> listerTypesEnfants(Id typeParentId) {
         return compatibiliteOutputPort.findByTypeParentId(typeParentId).stream()
                 .map(CompatibiliteTypeGeographique::typeEnfantId)
-                .collect(Collectors.toList());
+                .toList();
     }
 }

@@ -4,13 +4,15 @@ import ml.kalanblowso.organization.application.port.output.StatutJuridiqueOutput
 import ml.kalanblowso.organization.domain.model.StatutJuridique;
 import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.StatutJuridiqueJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.StatutJuridiqueMapper;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class StatutJuridiqueOutputAdapter implements StatutJuridiqueOutputPort {
@@ -35,10 +37,10 @@ public class StatutJuridiqueOutputAdapter implements StatutJuridiqueOutputPort {
     }
 
     @Override
-    public List<StatutJuridique> findAll() {
-        return jpaRepository.findAll().stream()
-                .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+    public PageResult<StatutJuridique> findAll(PageRequest pageRequest) {
+        Pageable pageable = org.springframework.data.domain.PageRequest.of(pageRequest.getPage(), pageRequest.getSize());
+        var page = jpaRepository.findAll(pageable).map(mapper::toDomaine);
+        return PageResult.of(page.getContent(), page.getTotalElements(), page.getNumber(), page.getSize());
     }
 
     @Override
@@ -46,7 +48,7 @@ public class StatutJuridiqueOutputAdapter implements StatutJuridiqueOutputPort {
         return jpaRepository.findAll().stream()
                 .filter(e -> e.getStatut() == statut)
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override

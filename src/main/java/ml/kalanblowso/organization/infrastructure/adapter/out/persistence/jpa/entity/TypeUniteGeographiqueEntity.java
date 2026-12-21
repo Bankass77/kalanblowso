@@ -29,6 +29,7 @@ public class TypeUniteGeographiqueEntity {
     private StatutReference statut;
 
     public TypeUniteGeographiqueEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public TypeUniteGeographiqueEntity(UUID id, String code, String libelle, String description, StatutReference statut) {

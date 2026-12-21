@@ -3,6 +3,8 @@ package ml.kalanblowso.organization.application.port.output;
 import ml.kalanblowso.organization.domain.model.TypeStructureAdministrative;
 import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +15,7 @@ public interface TypeStructureAdministrativeOutputPort {
 
     Optional<TypeStructureAdministrative> findByCode(String code);
 
-    List<TypeStructureAdministrative> findAll();
+    PageResult<TypeStructureAdministrative> findAll(PageRequest pageRequest);
 
     List<TypeStructureAdministrative> findByStatut(StatutReference statut);
 

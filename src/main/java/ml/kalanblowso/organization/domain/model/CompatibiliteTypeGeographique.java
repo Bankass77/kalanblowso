@@ -2,8 +2,6 @@ package ml.kalanblowso.organization.domain.model;
 
 import ml.kalanblowso.organization.domain.vo.Id;
 
-import java.util.UUID;
-
 /**
  * Règle configurable de compatibilité entre un type parent et un type enfant.
  * Les règles de niveaux intermédiaires obligatoires restent portées par la configuration

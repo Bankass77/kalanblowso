@@ -55,6 +55,7 @@ public class StatutJuridiqueVersionEntity {
     private String operation;
 
     public StatutJuridiqueVersionEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public UUID getId() { return id; }

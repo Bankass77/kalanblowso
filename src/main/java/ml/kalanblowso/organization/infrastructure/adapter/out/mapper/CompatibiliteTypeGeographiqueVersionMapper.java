@@ -5,7 +5,6 @@ import ml.kalanblowso.organization.domain.model.CompatibiliteTypeGeographiqueVer
 import ml.kalanblowso.organization.domain.model.MetadonneesVersion;
 import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
 import ml.kalanblowso.organization.domain.model.PeriodeValidite;
-import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity.CompatibiliteTypeGeographiqueVersionEntity;
 import org.springframework.stereotype.Component;

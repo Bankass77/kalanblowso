@@ -20,10 +20,10 @@ class HistoriqueAdapterTest {
 
     @Test
     void getHistoriqueShouldReturn200() {
-        when(historiqueUseCase.getHistorique(eq(new Id(ID_1)), eq("Etablissement")))
+        when(historiqueUseCase.getHistorique(new Id(ID_1), "Etablissement"))
                 .thenReturn("historique");
 
-        ResponseEntity<?> response = adapter.getHistorique("Etablissement", new Id(ID_1));
+        ResponseEntity<Object> response = adapter.getHistorique("Etablissement", new Id(ID_1));
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo("historique");
@@ -34,7 +34,7 @@ class HistoriqueAdapterTest {
         when(historiqueUseCase.getVersionALaDate(eq(new Id(ID_1)), eq("Etablissement"), any(LocalDate.class)))
                 .thenReturn("version");
 
-        ResponseEntity<?> response = adapter.getVersionALaDate("Etablissement", new Id(ID_1), LocalDate.of(2026, 1, 15));
+        ResponseEntity<Object> response = adapter.getVersionALaDate("Etablissement", new Id(ID_1), LocalDate.of(2026, 1, 15));
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isEqualTo("version");

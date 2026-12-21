@@ -9,6 +9,8 @@ import ml.kalanblowso.organization.domain.dto.EtablissementDto;
 import ml.kalanblowso.organization.domain.model.Etablissement;
 import ml.kalanblowso.organization.domain.model.StatutEtablissement;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -122,8 +124,9 @@ class EtablissementInputPortTest {
     @Test
     void supprimerEtablissementShouldThrowWhenNotExists() {
         when(etablissementOutputPort.existsById(new Id(ID_1))).thenReturn(false);
+        Id id = new Id(ID_1);
 
-        assertThatThrownBy(() -> useCase.supprimerEtablissement(new Id(ID_1)))
+        assertThatThrownBy(() -> useCase.supprimerEtablissement(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Etablissement introuvable");
     }
@@ -173,8 +176,9 @@ class EtablissementInputPortTest {
     @Test
     void getEtablissementParIdShouldThrowWhenNotFound() {
         when(etablissementOutputPort.findById(new Id(ID_1))).thenReturn(Optional.empty());
+        Id id = new Id(ID_1);
 
-        assertThatThrownBy(() -> useCase.getEtablissementParId(new Id(ID_1)))
+        assertThatThrownBy(() -> useCase.getEtablissementParId(id))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Etablissement introuvable");
     }
@@ -209,12 +213,14 @@ class EtablissementInputPortTest {
                 new Id(TYPE_ID), new Id(STATUT_ID), StatutEtablissement.SUSPENDU
         );
 
-        when(etablissementOutputPort.findAll()).thenReturn(List.of(e1, e2));
+        PageResult<Etablissement> page = PageResult.of(List.of(e1, e2), 2, 0, 20);
+        when(etablissementOutputPort.findAll(any(PageRequest.class))).thenReturn(page);
 
-        List<EtablissementDto> dtos = useCase.listerEtablissements();
+        PageResult<EtablissementDto> dtos = useCase.listerEtablissements(PageRequest.of(0, 20));
 
-        assertThat(dtos).hasSize(2);
-        assertThat(dtos).extracting(EtablissementDto::code).containsExactlyInAnyOrder("ETB-001", "ETB-002");
+        assertThat(dtos.getContent()).hasSize(2);
+        assertThat(dtos.getContent()).extracting(EtablissementDto::code).containsExactlyInAnyOrder("ETB-001", "ETB-002");
+        assertThat(dtos.getTotal()).isEqualTo(2);
     }
 
     @Test

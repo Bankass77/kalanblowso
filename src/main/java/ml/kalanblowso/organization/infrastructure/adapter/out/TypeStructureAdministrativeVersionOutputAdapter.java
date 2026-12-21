@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class TypeStructureAdministrativeVersionOutputAdapter implements TypeStructureAdministrativeVersionOutputPort {
@@ -32,7 +31,7 @@ public class TypeStructureAdministrativeVersionOutputAdapter implements TypeStru
     public List<TypeStructureAdministrativeVersion> findByAggregateId(Id aggregateId) {
         return jpaRepository.findByAggregateId(aggregateId.getId()).stream()
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override

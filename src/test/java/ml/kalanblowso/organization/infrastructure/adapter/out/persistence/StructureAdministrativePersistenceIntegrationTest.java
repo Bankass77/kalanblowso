@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -114,10 +116,10 @@ class StructureAdministrativePersistenceIntegrationTest {
         structureAdministrativeOutputPort.save(s1);
         structureAdministrativeOutputPort.save(s2);
 
-        List<StructureAdministrative> toutes = structureAdministrativeOutputPort.findAll();
+        PageResult<StructureAdministrative> toutes = structureAdministrativeOutputPort.findAll(PageRequest.of(0, 20));
 
-        assertThat(toutes).hasSize(2);
-        assertThat(toutes).extracting(StructureAdministrative::code).containsExactlyInAnyOrder("DIR-REG", "INSP");
+        assertThat(toutes.getContent()).hasSize(2);
+        assertThat(toutes.getContent()).extracting(StructureAdministrative::code).containsExactlyInAnyOrder("DIR-REG", "INSP");
     }
 
     @Test

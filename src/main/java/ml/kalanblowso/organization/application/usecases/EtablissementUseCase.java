@@ -5,6 +5,8 @@ import ml.kalanblowso.organization.application.command.ModifierEtablissementCmd;
 import ml.kalanblowso.organization.application.command.ChangerStatutEtablissementCmd;
 import ml.kalanblowso.organization.domain.dto.EtablissementDto;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import java.util.List;
 
@@ -21,7 +23,7 @@ public interface EtablissementUseCase {
 
     EtablissementDto getEtablissementParCode(String code);
 
-    List<EtablissementDto> listerEtablissements();
+    PageResult<EtablissementDto> listerEtablissements(PageRequest pageRequest);
 
     List<EtablissementDto> listerEtablissementsParStatut(String statut);
 }

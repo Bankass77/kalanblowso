@@ -14,6 +14,9 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
@@ -67,7 +70,7 @@ class EtablissementAdapterTest {
         ResponseEntity<Void> response = adapter.supprimer(new Id(ID_1));
 
         assertThat(response.getStatusCode().value()).isEqualTo(204);
-        verify(etablissementUseCase).supprimerEtablissement(eq(new Id(ID_1)));
+        verify(etablissementUseCase).supprimerEtablissement(new Id(ID_1));
     }
 
     @Test
@@ -90,7 +93,7 @@ class EtablissementAdapterTest {
                 "15 rue de la Paix", 48.8566, 2.3522,
                 new Id(TYPE_ID), new Id(STATUT_ID), StatutEtablissement.ACTIF
         );
-        when(etablissementUseCase.getEtablissementParId(eq(new Id(ID_1)))).thenReturn(dto);
+        when(etablissementUseCase.getEtablissementParId(new Id(ID_1))).thenReturn(dto);
 
         ResponseEntity<EtablissementDto> response = adapter.getById(new Id(ID_1));
 
@@ -121,13 +124,13 @@ class EtablissementAdapterTest {
                 "15 rue de la Paix", null, null,
                 new Id(TYPE_ID), new Id(STATUT_ID), StatutEtablissement.ACTIF
         );
-        when(etablissementUseCase.listerEtablissements()).thenReturn(List.of(dto));
+        when(etablissementUseCase.listerEtablissements(PageRequest.of(0, 20))).thenReturn(PageResult.of(List.of(dto), 1, 0, 20));
 
-        ResponseEntity<List<EtablissementDto>> response = adapter.lister();
+        ResponseEntity<PageResult<EtablissementDto>> response = adapter.lister(0, 20);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0).code()).isEqualTo("ETB-001");
+        assertThat(response.getBody().getContent()).hasSize(1);
+        assertThat(response.getBody().getContent().get(0).code()).isEqualTo("ETB-001");
     }
 
     @Test

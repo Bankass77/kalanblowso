@@ -28,6 +28,7 @@ public class RelationHierarchiqueGeographiqueEntity {
     private LocalDate validiteFin;
 
     public RelationHierarchiqueGeographiqueEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public RelationHierarchiqueGeographiqueEntity(UUID id, UUID uniteParentId, UUID uniteEnfantId,

@@ -13,20 +13,23 @@ import ml.kalanblowso.organization.domain.model.PeriodeConnaissance;
 import ml.kalanblowso.organization.domain.model.PeriodeValidite;
 import ml.kalanblowso.organization.domain.model.StatutEtablissement;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import ml.kalanblowso.organization.application.port.output.EtablissementOutputPort;
 import ml.kalanblowso.organization.application.port.output.EtablissementVersionOutputPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Transactional
 @Service
 public class EtablissementInputPort implements EtablissementUseCase {
 
+    public static final String ETABLISSEMENT_INTROUVABLE = "Etablissement introuvable : ";
     private final EtablissementOutputPort etablissementOutputPort;
     private final EtablissementVersionOutputPort etablissementVersionOutputPort;
 
@@ -43,7 +46,7 @@ public class EtablissementInputPort implements EtablissementUseCase {
                 etablissement.id(),
                 etablissement,
                 new MetadonneesVersion(
-                        new PeriodeValidite(java.time.LocalDate.now(), null),
+                        new PeriodeValidite(java.time.LocalDate.now(ZoneId.systemDefault()), null),
                         new PeriodeConnaissance(now, null),
                         new Id(actorId),
                         reason,
@@ -78,7 +81,7 @@ public class EtablissementInputPort implements EtablissementUseCase {
     @Override
     public void modifierEtablissement(ModifierEtablissementCmd cmd) {
         Etablissement existant = etablissementOutputPort.findById(cmd.id())
-                .orElseThrow(() -> new IllegalArgumentException("Etablissement introuvable : " + cmd.id()));
+                .orElseThrow(() -> new IllegalArgumentException(ETABLISSEMENT_INTROUVABLE + cmd.id()));
 
         Etablissement modifie = new Etablissement(
                 existant.id(),
@@ -99,7 +102,7 @@ public class EtablissementInputPort implements EtablissementUseCase {
     @Override
     public void supprimerEtablissement(Id id) {
         if (!etablissementOutputPort.existsById(id)) {
-            throw new IllegalArgumentException("Etablissement introuvable : " + id);
+            throw new IllegalArgumentException(EtablissementInputPort.ETABLISSEMENT_INTROUVABLE + id);
         }
         etablissementOutputPort.deleteById(id);
     }
@@ -107,7 +110,7 @@ public class EtablissementInputPort implements EtablissementUseCase {
     @Override
     public void changerStatutEtablissement(ChangerStatutEtablissementCmd cmd) {
         Etablissement existant = etablissementOutputPort.findById(cmd.id())
-                .orElseThrow(() -> new IllegalArgumentException("Etablissement introuvable : " + cmd.id()));
+                .orElseThrow(() -> new IllegalArgumentException(ETABLISSEMENT_INTROUVABLE + cmd.id()));
 
         Etablissement modifie = new Etablissement(
                 existant.id(),
@@ -129,21 +132,25 @@ public class EtablissementInputPort implements EtablissementUseCase {
     public EtablissementDto getEtablissementParId(Id id) {
         return etablissementOutputPort.findById(id)
                 .map(this::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Etablissement introuvable : " + id));
+                .orElseThrow(() -> new IllegalArgumentException(ETABLISSEMENT_INTROUVABLE + id));
     }
 
     @Override
     public EtablissementDto getEtablissementParCode(String code) {
         return etablissementOutputPort.findByCode(code)
                 .map(this::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Etablissement introuvable avec le code : " + code));
+                .orElseThrow(() -> new IllegalArgumentException(ETABLISSEMENT_INTROUVABLE+  " avec le code : " + code));
     }
 
     @Override
-    public List<EtablissementDto> listerEtablissements() {
-        return etablissementOutputPort.findAll().stream()
-                .map(this::toDto)
-                .collect(Collectors.toList());
+    public PageResult<EtablissementDto> listerEtablissements(PageRequest pageRequest) {
+        var page = etablissementOutputPort.findAll(pageRequest);
+        return PageResult.of(
+                page.getContent().stream().map(this::toDto).toList(),
+                page.getTotal(),
+                page.getPage(),
+                page.getSize()
+        );
     }
 
     @Override
@@ -151,7 +158,7 @@ public class EtablissementInputPort implements EtablissementUseCase {
         StatutEtablissement s = StatutEtablissement.valueOf(statut);
         return etablissementOutputPort.findByStatut(s).stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private EtablissementDto toDto(Etablissement e) {

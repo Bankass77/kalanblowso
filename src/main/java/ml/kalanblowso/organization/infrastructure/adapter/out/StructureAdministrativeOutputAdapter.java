@@ -4,13 +4,15 @@ import ml.kalanblowso.organization.application.port.output.StructureAdministrati
 import ml.kalanblowso.organization.domain.model.StructureAdministrative;
 import ml.kalanblowso.organization.domain.model.StatutStructureAdministrative;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 import ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.repository.StructureAdministrativeJpaRepository;
 import ml.kalanblowso.organization.infrastructure.adapter.out.mapper.StructureAdministrativeMapper;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 public class StructureAdministrativeOutputAdapter implements StructureAdministrativeOutputPort {
@@ -35,10 +37,10 @@ public class StructureAdministrativeOutputAdapter implements StructureAdministra
     }
 
     @Override
-    public List<StructureAdministrative> findAll() {
-        return jpaRepository.findAll().stream()
-                .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+    public PageResult<StructureAdministrative> findAll(PageRequest pageRequest) {
+        Pageable pageable = org.springframework.data.domain.PageRequest.of(pageRequest.getPage(), pageRequest.getSize());
+        var page = jpaRepository.findAll(pageable).map(mapper::toDomaine);
+        return PageResult.of(page.getContent(), page.getTotalElements(), page.getNumber(), page.getSize());
     }
 
     @Override
@@ -46,7 +48,7 @@ public class StructureAdministrativeOutputAdapter implements StructureAdministra
         return jpaRepository.findAll().stream()
                 .filter(e -> e.getStatut() == statut)
                 .map(mapper::toDomaine)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override

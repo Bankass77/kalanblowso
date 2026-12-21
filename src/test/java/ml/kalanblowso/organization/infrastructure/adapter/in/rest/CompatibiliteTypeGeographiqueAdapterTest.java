@@ -50,7 +50,7 @@ class CompatibiliteTypeGeographiqueAdapterTest {
 
     @Test
     void estCompatibleShouldReturn200AndBoolean() {
-        when(compatibiliteTypeGeographiqueUseCase.estCompatible(eq(new Id(PARENT_ID)), eq(new Id(ENFANT_ID))))
+        when(compatibiliteTypeGeographiqueUseCase.estCompatible(new Id(PARENT_ID), new Id(ENFANT_ID)))
                 .thenReturn(true);
 
         ResponseEntity<Boolean> response = adapter.estCompatible(new Id(PARENT_ID), new Id(ENFANT_ID));
@@ -61,7 +61,7 @@ class CompatibiliteTypeGeographiqueAdapterTest {
 
     @Test
     void listerTypesParentsShouldReturn200AndList() {
-        when(compatibiliteTypeGeographiqueUseCase.listerTypesParents(eq(new Id(ENFANT_ID))))
+        when(compatibiliteTypeGeographiqueUseCase.listerTypesParents(new Id(ENFANT_ID)))
                 .thenReturn(List.of(new Id(PARENT_ID)));
 
         ResponseEntity<List<Id>> response = adapter.listerTypesParents(new Id(ENFANT_ID));
@@ -73,7 +73,7 @@ class CompatibiliteTypeGeographiqueAdapterTest {
 
     @Test
     void listerTypesEnfantsShouldReturn200AndList() {
-        when(compatibiliteTypeGeographiqueUseCase.listerTypesEnfants(eq(new Id(PARENT_ID))))
+        when(compatibiliteTypeGeographiqueUseCase.listerTypesEnfants(new Id(PARENT_ID)))
                 .thenReturn(List.of(new Id(ENFANT_ID)));
 
         ResponseEntity<List<Id>> response = adapter.listerTypesEnfants(new Id(PARENT_ID));

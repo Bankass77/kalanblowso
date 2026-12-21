@@ -55,6 +55,7 @@ public class GroupeScolaireVersionEntity {
     private String operation;
 
     public GroupeScolaireVersionEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public UUID getId() { return id; }

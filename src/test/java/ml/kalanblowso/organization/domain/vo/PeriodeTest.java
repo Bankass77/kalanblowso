@@ -19,21 +19,25 @@ class PeriodeTest {
 
     @Test
     void shouldRejectNullDateDebut() {
-        assertThatThrownBy(() -> Periode.of(null, LocalDate.of(2027, 6, 30)))
+        LocalDate dateFin = LocalDate.of(2027, 6, 30);
+        assertThatThrownBy(() -> Periode.of(null, dateFin))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("La date de début est obligatoire");
     }
 
     @Test
     void shouldRejectNullDateFin() {
-        assertThatThrownBy(() -> Periode.of(LocalDate.of(2026, 9, 1), null))
+        LocalDate dateDebut = LocalDate.of(2026, 9, 1);
+        assertThatThrownBy(() -> Periode.of(dateDebut, null))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("La date de fin est obligatoire");
     }
 
     @Test
     void shouldRejectDateFinBeforeDateDebut() {
-        assertThatThrownBy(() -> Periode.of(LocalDate.of(2027, 6, 30), LocalDate.of(2026, 9, 1)))
+        LocalDate dateFin = LocalDate.of(2027, 6, 30);
+        LocalDate dateDebut = LocalDate.of(2026, 9, 1);
+        assertThatThrownBy(() -> Periode.of(dateFin, dateDebut))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("La date de fin doit être postérieure ou égale à la date de début");
     }
@@ -135,6 +139,6 @@ class PeriodeTest {
     void toStringShouldShowDebutAndFin() {
         Periode periode = Periode.of(LocalDate.of(2026, 9, 1), LocalDate.of(2027, 6, 30));
 
-        assertThat(periode.toString()).isEqualTo("2026-09-01 - 2027-06-30");
+        assertThat(periode.toString()).hasToString("2026-09-01 - 2027-06-30");
     }
 }

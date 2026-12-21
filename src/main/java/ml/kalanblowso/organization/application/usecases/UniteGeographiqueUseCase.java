@@ -5,6 +5,8 @@ import ml.kalanblowso.organization.application.command.ModifierUniteGeographique
 import ml.kalanblowso.organization.application.command.ChangerStatutUniteGeographiqueCmd;
 import ml.kalanblowso.organization.domain.dto.UniteGeographiqueDto;
 import ml.kalanblowso.organization.domain.vo.Id;
+import ml.kalanblowso.organization.domain.vo.PageRequest;
+import ml.kalanblowso.organization.domain.vo.PageResult;
 
 import java.util.List;
 
@@ -21,7 +23,7 @@ public interface UniteGeographiqueUseCase {
 
     UniteGeographiqueDto getUniteGeographiqueParCode(String code);
 
-    List<UniteGeographiqueDto> listerUnitesGeographiques();
+    PageResult<UniteGeographiqueDto> listerUnitesGeographiques(PageRequest pageRequest);
 
     List<UniteGeographiqueDto> listerUnitesGeographiquesParType(Id typeUniteGeographiqueId);
 

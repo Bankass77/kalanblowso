@@ -29,6 +29,7 @@ public class StructureAdministrativeEntity {
     private StatutStructureAdministrative statut;
 
     public StructureAdministrativeEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public StructureAdministrativeEntity(UUID id, String code, String nom,

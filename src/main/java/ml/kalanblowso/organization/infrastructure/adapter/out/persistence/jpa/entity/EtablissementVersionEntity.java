@@ -70,6 +70,7 @@ public class EtablissementVersionEntity {
     private String operation;
 
     public EtablissementVersionEntity() {
+        // Constructeur par defaut requis par JPA
     }
 
     public UUID getId() { return id; }
