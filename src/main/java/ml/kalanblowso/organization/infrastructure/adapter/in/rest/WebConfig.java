@@ -2,7 +2,6 @@ package ml.kalanblowso.organization.infrastructure.adapter.in.rest;
 
 import ml.kalanblowso.organization.domain.vo.Id;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.convert.converter.Converter;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -18,14 +17,6 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addFormatters(FormatterRegistry registry) {
-        registry.addConverter(new Converter<String, Id>() {
-            @Override
-            public Id convert(String source) {
-                if (source.isBlank()) {
-                    return null;
-                }
-                return new Id(UUID.fromString(source));
-            }
-        });
+        registry.addConverter(String.class, Id.class, source -> source.isBlank() ? null : new Id(UUID.fromString(source)));
     }
 }
