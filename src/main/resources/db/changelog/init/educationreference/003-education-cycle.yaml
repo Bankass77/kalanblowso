@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-education-cycle
+      author: kalanblowso
+      comment: Creation de la table education_cycle
+      changes:
+        - createTable:
+            tableName: education_cycle
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: order_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: libelle
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: duree_annees
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actif
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_education_cycle_order
+            baseTableName: education_cycle
+            baseColumnNames: [order_id]
+            referencedTableName: education_order
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false

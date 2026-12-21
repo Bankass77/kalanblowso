@@ -6,6 +6,14 @@ databaseChangeLog:
   - include:
       file: classpath:/db/changelog/init/identityaccess/003-permission.yaml
   - include:
+      file: classpath:/db/changelog/init/educationreference/001-education-system.yaml
+  - include:
+      file: classpath:/db/changelog/init/educationreference/002-education-order.yaml
+  - include:
+      file: classpath:/db/changelog/init/educationreference/003-education-cycle.yaml
+  - include:
+      file: classpath:/db/changelog/init/educationreference/004-study-level.yaml
+  - include:
       file: classpath:/db/changelog/init/001-etablissement.yaml
   - include:
       file: classpath:/db/changelog/init/002-groupe-scolaire.yaml
