@@ -27,15 +27,20 @@ public class SchoolClassEntity {
     @Column(name = "actif", nullable = false)
     private boolean actif;
 
+    @Column(name = "annee_scolaire", nullable = false)
+    private String anneeScolaire;
+
     public SchoolClassEntity() {
     }
 
-    public SchoolClassEntity(UUID id, UUID etablissementId, String codeClasse, int niveauOrdre, boolean actif) {
+    public SchoolClassEntity(UUID id, UUID etablissementId, String codeClasse, int niveauOrdre,
+                             boolean actif, String anneeScolaire) {
         this.id = id;
         this.etablissementId = etablissementId;
         this.codeClasse = codeClasse;
         this.niveauOrdre = niveauOrdre;
         this.actif = actif;
+        this.anneeScolaire = anneeScolaire;
     }
 
     public UUID getId() { return id; }
@@ -48,11 +53,13 @@ public class SchoolClassEntity {
     public void setNiveauOrdre(int niveauOrdre) { this.niveauOrdre = niveauOrdre; }
     public boolean isActif() { return actif; }
     public void setActif(boolean actif) { this.actif = actif; }
+    public String getAnneeScolaire() { return anneeScolaire; }
+    public void setAnneeScolaire(String anneeScolaire) { this.anneeScolaire = anneeScolaire; }
 
     public SchoolClass toDomaine() {
         return new SchoolClass(
                 new ml.kalanblowso.academicstructure.domain.vo.SchoolClassId(id),
-                etablissementId, codeClasse, niveauOrdre, actif
+                etablissementId, codeClasse, niveauOrdre, actif, anneeScolaire
         );
     }
 }

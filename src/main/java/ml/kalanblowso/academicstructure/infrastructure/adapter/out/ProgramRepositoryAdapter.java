@@ -12,7 +12,9 @@ import ml.kalanblowso.academicstructure.infrastructure.adapter.out.persistence.j
 import ml.kalanblowso.academicstructure.infrastructure.adapter.out.persistence.jpa.repository.SchoolClassJpaRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 public class ProgramRepositoryAdapter implements ProgramRepository, SchoolClassRepository {
@@ -50,10 +52,18 @@ public class ProgramRepositoryAdapter implements ProgramRepository, SchoolClassR
     }
 
     @Override
+    public List<SchoolClass> findByEtablissementId(UUID etablissementId) {
+        return schoolClassJpaRepository.findByEtablissementId(etablissementId).stream()
+                .map(SchoolClassEntity::toDomaine)
+                .toList();
+    }
+
+    @Override
     public void save(SchoolClass schoolClass) {
         schoolClassJpaRepository.save(new SchoolClassEntity(
                 schoolClass.id().getId(), schoolClass.etablissementId(),
-                schoolClass.codeClasse(), schoolClass.niveauOrdre(), schoolClass.actif()
+                schoolClass.codeClasse(), schoolClass.niveauOrdre(), schoolClass.actif(),
+                schoolClass.anneeScolaire()
         ));
     }
 }

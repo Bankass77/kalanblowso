@@ -12,11 +12,13 @@ public record SchoolClass(
         UUID etablissementId,
         String codeClasse,
         int niveauOrdre,
-        boolean actif
+        boolean actif,
+        String anneeScolaire
 ) {
     public SchoolClass {
         ModelValidation.requiredId(id, "L'identifiant");
         etablissementId = ModelValidation.requiredId(etablissementId, "L'etablissement");
         codeClasse = ModelValidation.requiredText(codeClasse, "Le code classe");
+        anneeScolaire = ModelValidation.requiredText(anneeScolaire, "L'annee scolaire");
     }
 }
