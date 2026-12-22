@@ -36,7 +36,7 @@ class UserAdapterTest {
 
     @Test
     void getByIdShouldReturn200() {
-        UserView view = new UserView(ID_1, "alice", true);
+
         // UseCase returns UserId for now; facade would return view
         when(userUseCase.creerUtilisateur(any(CreateUserCmd.class)))
                 .thenReturn(new UserId(ID_1));

@@ -5,7 +5,6 @@ import ml.kalanblowso.identityaccess.application.command.CreateUserCmd;
 import ml.kalanblowso.identityaccess.application.port.output.RoleOutputPort;
 import ml.kalanblowso.identityaccess.application.port.output.UserOutputPort;
 import ml.kalanblowso.identityaccess.application.usecases.UserUseCase;
-import ml.kalanblowso.identityaccess.domain.model.UserScope;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

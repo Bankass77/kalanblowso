@@ -1,6 +1,5 @@
 package ml.kalanblowso.identityaccess.infrastructure.adapter.out.persistence.jpa.entity;
 
-import ml.kalanblowso.identityaccess.domain.model.Role;
 import jakarta.persistence.*;
 import java.util.UUID;
 

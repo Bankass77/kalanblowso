@@ -4,8 +4,6 @@ import ml.kalanblowso.studentregistry.application.command.LinkGuardianCmd;
 import ml.kalanblowso.studentregistry.application.port.input.StudentRegistryInputPort;
 import ml.kalanblowso.studentregistry.application.port.output.GuardianRepository;
 import ml.kalanblowso.studentregistry.application.port.output.LearnerRepository;
-import ml.kalanblowso.studentregistry.domain.model.Guardian;
-import ml.kalanblowso.studentregistry.domain.model.Learner;
 import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

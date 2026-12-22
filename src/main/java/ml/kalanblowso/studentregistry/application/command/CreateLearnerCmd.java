@@ -1,7 +1,5 @@
 package ml.kalanblowso.studentregistry.application.command;
 
-import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
-
 import java.util.UUID;
 
 /**

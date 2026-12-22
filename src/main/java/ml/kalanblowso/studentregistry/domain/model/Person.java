@@ -2,8 +2,6 @@ package ml.kalanblowso.studentregistry.domain.model;
 
 import java.util.Objects;
 
-import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
-
 /**
  * Personne civile (distincte d'un utilisateur applicatif).
  */

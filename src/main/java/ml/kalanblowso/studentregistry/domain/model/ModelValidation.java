@@ -1,7 +1,5 @@
 package ml.kalanblowso.studentregistry.domain.model;
 
-import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
-
 import java.text.Normalizer;
 import java.util.Objects;
 

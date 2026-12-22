@@ -147,16 +147,16 @@ L'ordre de construction suit les dépendances métier du cadrage : organisation 
 
 Ces points n'ont pas de réponse dans la demande ni dans le document ; le builder doit les trancher (marqués « appel du builder » dans le document final) :
 
-1. **Barème** : notation sur 20 partout ou exceptions selon niveau/parcours ? (impacte `assessment`, `educationreference`)
-2. **Périodes** : trimestres, semestres ou calendrier configurable ? (impacte `schoolyear`, `assessment`)
-3. **Passage / redoublement** : règles par niveau, cycle, programme et année ? (impacte `progression`, `enrollment`)
-4. **Transfert** : pièces, validations, délais et effets sur l'inscription ? (impacte `enrollment`, `studentregistry`)
-5. **Examens officiels** : gestion interne, import ou échanges avec les services officiels ? (impacte `examination`)
-6. **Authentification parents** : mode de connexion du portail web (compte distinct lié à l'élève, ou réutilisation du compte IAM existant) ? (impacte `identityaccess`, `communication`)
-7. **Durées de conservation / purge** des données personnelles (impacte tous les modules)
-8. **Identifiants élèves** : matricule national, local ou les deux ? Règles d'unicité ? (impacte `studentregistry`, `enrollment`)
-9. **Calendrier scolaire** : dates nationales communes ou calendrier propre à chaque établissement ? (impacte `schoolyear`)
-10. **Liquibase vs Flyway** : conserver Liquibase (existant) ou passer à Flyway (document) ? (impacte tout le socle de persistance)
+1. **Barème** : notation sur 20 partout ou exceptions selon niveau/parcours ? (impacte `assessment`, `educationreference`): oui la note est sur 20
+2. **Périodes** : trimestres, semestres ou calendrier configurable ? (impacte `schoolyear`, `assessment`): collège/Lycée la période est par trimestre, autres la période est par semestre
+3. **Passage / redoublement** : règles par niveau, cycle, programme et année ? (impacte `progression`, `enrollment`): toute moyenne de classe inférieure à 10/20 entrainne un redoublement
+4. **Transfert** : pièces, validations, délais et effets sur l'inscription ? (impacte `enrollment`, `studentregistry`): nécessite de fournir des pièces et une validation afin de valider ou non une inscription
+5. **Examens officiels** : gestion interne, import ou échanges avec les services officiels ? (impacte `examination`): gestion interne car les épreuves sont envoyées à chaque établissement sous plis scéllés.
+6. **Authentification parents** : mode de connexion du portail web (compte distinct lié à l'élève, ou réutilisation du compte IAM existant) ? (impacte `identityaccess`, `communication`): compte distinct lié à l'élève
+7. **Durées de conservation / purge** des données personnelles (impacte tous les modules): durée de conservation sur 6 ans
+8. **Identifiants élèves** : matricule national, local ou les deux ? Règles d'unicité ? (impacte `studentregistry`, `enrollment`): matricule national si établissemnt public, sinon local, voir cas transfert public vers privé ou l'inverse, création à nouveau
+9. **Calendrier scolaire** : dates nationales communes ou calendrier propre à chaque établissement ? (impacte `schoolyear`):dates nationales communes
+10. **Liquibase vs Flyway** : conserver Liquibase (existant) ou passer à Flyway (document) ? (impacte tout le socle de persistance): conserver Liquibase
 
 ---
 

@@ -2,8 +2,6 @@ package ml.kalanblowso.studentregistry.domain.model;
 
 import java.util.Objects;
 
-import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
-
 /**
  * Responsable legal d'un apprenant.
  */

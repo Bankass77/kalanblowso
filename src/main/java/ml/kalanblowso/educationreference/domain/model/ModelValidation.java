@@ -1,7 +1,5 @@
 package ml.kalanblowso.educationreference.domain.model;
 
-import ml.kalanblowso.educationreference.domain.vo.ReferenceId;
-
 import java.text.Normalizer;
 import java.util.Objects;
 
