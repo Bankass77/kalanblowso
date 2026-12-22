@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-fee-catalog
+      author: kalanblowso
+      comment: Creation de la table fee_catalog
+      changes:
+        - createTable:
+            tableName: fee_catalog
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: etablissement_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: libelle
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(19,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actif
+                  type: boolean
+                  constraints:
+                    nullable: false

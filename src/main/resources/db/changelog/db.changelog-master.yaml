@@ -50,6 +50,12 @@ databaseChangeLog:
   - include:
       file: classpath:/db/changelog/init/enrollment/003-transfer.yaml
   - include:
+      file: classpath:/db/changelog/init/finance/001-fee-catalog.yaml
+  - include:
+      file: classpath:/db/changelog/init/finance/002-invoice.yaml
+  - include:
+      file: classpath:/db/changelog/init/finance/003-payment.yaml
+  - include:
       file: classpath:/db/changelog/init/001-etablissement.yaml
   - include:
       file: classpath:/db/changelog/init/002-groupe-scolaire.yaml
