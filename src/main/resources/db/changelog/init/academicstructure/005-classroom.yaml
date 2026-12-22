@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-classroom
+      author: kalanblowso
+      comment: Creation de la table classroom
+      changes:
+        - createTable:
+            tableName: classroom
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: nom
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: capacite
+                  type: int
+              - column:
+                  name: actif
+                  type: boolean
+                  constraints:
+                    nullable: false

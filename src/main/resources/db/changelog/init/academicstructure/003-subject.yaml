@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-subject
+      author: kalanblowso
+      comment: Creation de la table subject
+      changes:
+        - createTable:
+            tableName: subject
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: libelle
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: obligatoire
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: coefficient
+                  type: double precision
