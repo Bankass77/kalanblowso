@@ -8,4 +8,5 @@ import java.util.UUID;
  */
 public interface SchoolYearPort {
     boolean schoolYearExiste(UUID schoolYearId);
+    boolean estCloturee(UUID schoolYearId);
 }
