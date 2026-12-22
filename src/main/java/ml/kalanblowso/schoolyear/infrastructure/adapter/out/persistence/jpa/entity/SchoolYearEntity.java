@@ -32,18 +32,25 @@ public class SchoolYearEntity {
     @Column(name = "actif", nullable = false)
     private boolean actif;
 
+    @Column(name = "cloturee", nullable = false)
+    private boolean cloturee;
+
     public SchoolYearEntity() {
     }
 
     public SchoolYearEntity(UUID id, UUID etablissementId, String libelle,
-                            LocalDate dateDebut, LocalDate dateFin, boolean actif) {
+                            LocalDate dateDebut, LocalDate dateFin, boolean actif, boolean cloturee) {
         this.id = id;
         this.etablissementId = etablissementId;
         this.libelle = libelle;
         this.dateDebut = dateDebut;
         this.dateFin = dateFin;
         this.actif = actif;
+        this.cloturee = cloturee;
     }
+
+    public boolean isCloturee() { return cloturee; }
+    public void setCloturee(boolean cloturee) { this.cloturee = cloturee; }
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
@@ -61,7 +68,7 @@ public class SchoolYearEntity {
     public SchoolYear toDomaine() {
         return new SchoolYear(
                 new ml.kalanblowso.schoolyear.domain.vo.SchoolYearId(id),
-                etablissementId, libelle, dateDebut, dateFin, actif, List.of()
+                etablissementId, libelle, dateDebut, dateFin, actif, cloturee, List.of()
         );
     }
 }

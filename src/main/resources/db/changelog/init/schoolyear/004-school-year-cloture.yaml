@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-school-year-cloture
+      author: kalanblowso
+      comment: Ajout de la colonne cloturee sur school_year
+      changes:
+        - addColumn:
+            tableName: school_year
+            columns:
+              - column:
+                  name: cloturee
+                  type: boolean
+                  constraints:
+                    nullable: false
+                  defaultValue: false

@@ -28,7 +28,8 @@ public class SchoolYearRepositoryAdapter implements SchoolYearRepository {
     public void save(SchoolYear schoolYear) {
         jpaRepository.save(new SchoolYearEntity(
                 schoolYear.id().getId(), schoolYear.etablissementId(),
-                schoolYear.libelle(), schoolYear.dateDebut(), schoolYear.dateFin(), schoolYear.actif()
+                schoolYear.libelle(), schoolYear.dateDebut(), schoolYear.dateFin(),
+                schoolYear.actif(), schoolYear.cloturee()
         ));
     }
 }

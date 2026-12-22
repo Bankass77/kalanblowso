@@ -18,7 +18,8 @@ class SchoolYearTest {
         // given une annee avec une periode existante 2024-09-01 .. 2024-12-20
         SchoolYear annee = new SchoolYear(
                 new SchoolYearId(UUID.randomUUID()), ETABLISSEMENT_ID,
-                "2024-2025", LocalDate.of(2024, 9, 1), LocalDate.of(2024, 12, 20), true, List.of()
+                "2024-2025", LocalDate.of(2024, 9, 1), LocalDate.of(2024, 12, 20),
+                true, false, List.of()
         ).ajouterPeriode(new SchoolPeriod(
                 UUID.randomUUID(), "Trimestre 1",
                 LocalDate.of(2024, 9, 1), LocalDate.of(2024, 12, 20), true

@@ -42,6 +42,8 @@ databaseChangeLog:
   - include:
       file: classpath:/db/changelog/init/schoolyear/003-school-calendar.yaml
   - include:
+      file: classpath:/db/changelog/init/schoolyear/004-school-year-cloture.yaml
+  - include:
       file: classpath:/db/changelog/init/001-etablissement.yaml
   - include:
       file: classpath:/db/changelog/init/002-groupe-scolaire.yaml

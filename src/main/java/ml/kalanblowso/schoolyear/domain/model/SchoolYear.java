@@ -17,6 +17,7 @@ public record SchoolYear(
         LocalDate dateDebut,
         LocalDate dateFin,
         boolean actif,
+        boolean cloturee,
         List<SchoolPeriod> periods
 ) {
     public SchoolYear {
@@ -38,9 +39,12 @@ public record SchoolYear(
     }
 
     /**
-     * Ajoute une periode a l'annee, immutablement. Rejette tout chevauchement.
+     * Ajoute une periode a l'annee, immutablement. Rejette tout chevauchement et toute edition sur annee fermee.
      */
     public SchoolYear ajouterPeriode(SchoolPeriod periode) {
+        if (cloturee) {
+            throw new IllegalArgumentException("Annee scolaire fermee, impossible d'ajouter une periode");
+        }
         ModelValidation.requiredId(periode.id(), "L'identifiant de la periode");
         for (SchoolPeriod existante : periods) {
             if (chevauchent(existante, periode)) {
@@ -48,9 +52,19 @@ public record SchoolYear(
             }
         }
         return new SchoolYear(
-                id, etablissementId, libelle, dateDebut, dateFin, actif,
+                id, etablissementId, libelle, dateDebut, dateFin, actif, cloturee,
                 Stream.concat(periods.stream(), Stream.of(periode)).toList()
         );
+    }
+
+    /** Cloture l'annee (immutablement). */
+    public SchoolYear cloturer() {
+        return new SchoolYear(id, etablissementId, libelle, dateDebut, dateFin, actif, true, periods);
+    }
+
+    /** Rouvre l'annee (immutablement). */
+    public SchoolYear rouvrir() {
+        return new SchoolYear(id, etablissementId, libelle, dateDebut, dateFin, actif, false, periods);
     }
 
     private static boolean chevauchent(SchoolPeriod a, SchoolPeriod b) {
