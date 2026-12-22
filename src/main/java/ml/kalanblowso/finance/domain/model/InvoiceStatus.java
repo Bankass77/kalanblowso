@@ -6,5 +6,6 @@ package ml.kalanblowso.finance.domain.model;
 public enum InvoiceStatus {
     EMIS,
     PAYE,
+    PARTIEL,
     ANNULE
 }
