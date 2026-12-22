@@ -36,7 +36,7 @@ public record Enrollment(
             if (existante.statut() == EnrollmentStatus.ACTIVE
                     && existante.learnerId().equals(candidate.learnerId())
                     && existante.schoolYearId().equals(candidate.schoolYearId())) {
-                throw new IllegalArgumentException(
+                throw new DuplicateActiveEnrollmentException(
                         "Une inscription active existe deja pour cet apprenant dans cette annee scolaire");
             }
         }

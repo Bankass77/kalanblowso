@@ -1,5 +1,7 @@
 package ml.kalanblowso.enrollment.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.enrollment.domain.model.Enrollment;
 import ml.kalanblowso.enrollment.domain.model.EnrollmentStatus;
 import jakarta.persistence.*;
@@ -9,6 +11,8 @@ import java.util.UUID;
 /**
  * Entite JPA pour Enrollment.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "enrollment")
 public class EnrollmentEntity {
@@ -41,17 +45,6 @@ public class EnrollmentEntity {
         this.statut = statut;
         this.dateInscription = dateInscription;
     }
-
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public UUID getLearnerId() { return learnerId; }
-    public void setLearnerId(UUID learnerId) { this.learnerId = learnerId; }
-    public UUID getSchoolYearId() { return schoolYearId; }
-    public void setSchoolYearId(UUID schoolYearId) { this.schoolYearId = schoolYearId; }
-    public EnrollmentStatus getStatut() { return statut; }
-    public void setStatut(EnrollmentStatus statut) { this.statut = statut; }
-    public LocalDate getDateInscription() { return dateInscription; }
-    public void setDateInscription(LocalDate dateInscription) { this.dateInscription = dateInscription; }
 
     public Enrollment toDomaine() {
         return new Enrollment(
