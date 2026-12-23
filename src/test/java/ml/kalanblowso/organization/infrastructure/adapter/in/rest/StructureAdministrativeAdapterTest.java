@@ -9,6 +9,9 @@ import ml.kalanblowso.organization.domain.model.StatutStructureAdministrative;
 import ml.kalanblowso.organization.domain.vo.Id;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.net.URI;
 import java.util.List;
@@ -39,11 +42,17 @@ class StructureAdministrativeAdapterTest {
         when(structureAdministrativeUseCase.creerStructureAdministrative(any(CreerStructureAdministrativeCmd.class)))
                 .thenReturn(new Id(ID_1));
 
-        ResponseEntity<Id> response = adapter.creer(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/structures-administratives")));
+        try {
+            ResponseEntity<Id> response = adapter.creer(cmd);
 
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new Id(ID_1));
-        assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("/api/structures-administratives/" + ID_1));
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/structures-administratives/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Test

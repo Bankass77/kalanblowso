@@ -7,6 +7,7 @@ import java.util.Optional;
 
 public interface LearnerRepository {
     Optional<Learner> findById(LearnerId id);
+    boolean existsById(LearnerId id);
     Optional<Learner> findByMatricule(String matricule);
     void save(Learner learner);
 }

@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Superpowers (outillage agent local — ne pas déployer) ###
+.superpowers/
+docs/superpowers/plans/
+builder-check-prompt.md

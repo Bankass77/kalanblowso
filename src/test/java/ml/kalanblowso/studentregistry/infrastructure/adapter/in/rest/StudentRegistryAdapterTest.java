@@ -4,7 +4,11 @@ import ml.kalanblowso.studentregistry.application.usecases.StudentRegistryUseCas
 import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.net.URI;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,10 +30,17 @@ class StudentRegistryAdapterTest {
         when(useCase.creerLearner(any(ml.kalanblowso.studentregistry.application.command.CreateLearnerCmd.class)))
                 .thenReturn(new LearnerId(ID_1));
 
-        ResponseEntity<LearnerId> response = adapter.creerLearner(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/learners")));
+        try {
+            ResponseEntity<LearnerId> response = adapter.creerLearner(cmd);
 
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new LearnerId(ID_1));
-        verify(useCase).creerLearner(any(ml.kalanblowso.studentregistry.application.command.CreateLearnerCmd.class));
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new LearnerId(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/learners/" + ID_1));
+            verify(useCase).creerLearner(any(ml.kalanblowso.studentregistry.application.command.CreateLearnerCmd.class));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 }

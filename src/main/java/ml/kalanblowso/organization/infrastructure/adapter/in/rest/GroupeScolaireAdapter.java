@@ -1,5 +1,6 @@
 package ml.kalanblowso.organization.infrastructure.adapter.in.rest;
 
+import jakarta.validation.Valid;
 import ml.kalanblowso.organization.application.usecases.GroupeScolaireUseCase;
 import ml.kalanblowso.organization.application.command.CreerGroupeScolaireCmd;
 import ml.kalanblowso.organization.application.command.ModifierGroupeScolaireCmd;
@@ -8,15 +9,17 @@ import ml.kalanblowso.organization.domain.dto.GroupeScolaireDto;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.domain.vo.PageRequest;
 import ml.kalanblowso.organization.domain.vo.PageResult;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/groupes-scolaires")
+@RequestMapping(value = "/api/{version}/groupes-scolaires", version = "1")
 public class GroupeScolaireAdapter {
 
     private final GroupeScolaireUseCase groupeScolaireUseCase;
@@ -26,13 +29,14 @@ public class GroupeScolaireAdapter {
     }
 
     @PostMapping
-    public ResponseEntity<Id> creer(@RequestBody CreerGroupeScolaireCmd cmd) {
+    public ResponseEntity<Id> creer(@RequestBody @Valid CreerGroupeScolaireCmd cmd) {
         Id id = groupeScolaireUseCase.creerGroupeScolaire(cmd);
-        return ResponseEntity.created(URI.create("/api/groupes-scolaires/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path("/{id}").buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> modifier(@PathVariable Id id, @RequestBody ModifierGroupeScolaireCmd cmd) {
+    public ResponseEntity<Void> modifier(@PathVariable Id id, @RequestBody @Valid ModifierGroupeScolaireCmd cmd) {
         ModifierGroupeScolaireCmd avecId = new ModifierGroupeScolaireCmd(
                 id, cmd.code(), cmd.nomOfficiel(), cmd.nomUsuel(), cmd.statut(),
                 UUID.randomUUID(), "Modification via API REST", "UPDATE"
@@ -48,7 +52,7 @@ public class GroupeScolaireAdapter {
     }
 
     @PatchMapping("/{id}/statut")
-    public ResponseEntity<Void> changerStatut(@PathVariable Id id, @RequestBody ChangerStatutGroupeScolaireCmd cmd) {
+    public ResponseEntity<Void> changerStatut(@PathVariable Id id, @RequestBody @Valid ChangerStatutGroupeScolaireCmd cmd) {
         ChangerStatutGroupeScolaireCmd avecId = new ChangerStatutGroupeScolaireCmd(
                 id, cmd.statut(), UUID.randomUUID(), "Changement de statut via API REST", "UPDATE_STATUS"
         );
@@ -62,7 +66,7 @@ public class GroupeScolaireAdapter {
     }
 
     @GetMapping("/code/{code}")
-    public ResponseEntity<GroupeScolaireDto> getByCode(@PathVariable String code) {
+    public ResponseEntity<GroupeScolaireDto> getByCode(@PathVariable @NonNull String code) {
         return ResponseEntity.ok(groupeScolaireUseCase.getGroupeScolaireParCode(code));
     }
 
@@ -74,7 +78,7 @@ public class GroupeScolaireAdapter {
     }
 
     @GetMapping("/statut/{statut}")
-    public ResponseEntity<List<GroupeScolaireDto>> listerParStatut(@PathVariable String statut) {
+    public ResponseEntity<List<GroupeScolaireDto>> listerParStatut(@PathVariable @NonNull String statut) {
         return ResponseEntity.ok(groupeScolaireUseCase.listerGroupesScolairesParStatut(statut));
     }
 }

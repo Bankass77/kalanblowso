@@ -2,6 +2,9 @@ package ml.kalanblowso.organization.infrastructure.adapter.in.rest;
 
 import ml.kalanblowso.organization.application.usecases.ReferentielUseCase;
 import ml.kalanblowso.organization.application.command.CreerTypeEtablissementCmd;
+import ml.kalanblowso.organization.application.command.CreerTypeStructureAdministrativeCmd;
+import ml.kalanblowso.organization.application.command.CreerTypeUniteGeographiqueCmd;
+import ml.kalanblowso.organization.application.command.CreerStatutJuridiqueCmd;
 import ml.kalanblowso.organization.application.command.ModifierTypeEtablissementCmd;
 import ml.kalanblowso.organization.application.command.ModifierTypeStructureAdministrativeCmd;
 import ml.kalanblowso.organization.domain.dto.ReferentielDto;
@@ -9,6 +12,9 @@ import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.vo.Id;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.net.URI;
 import java.util.List;
@@ -38,11 +44,86 @@ class ReferentielAdapterTest {
         when(referentielUseCase.creerTypeEtablissement(any(CreerTypeEtablissementCmd.class)))
                 .thenReturn(new Id(ID_1));
 
-        ResponseEntity<Id> response = adapter.creerTypeEtablissement(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/referentiels/types-etablissement")));
+        try {
+            ResponseEntity<Id> response = adapter.creerTypeEtablissement(cmd);
 
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new Id(ID_1));
-        assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("/api/referentiels/types-etablissement/" + ID_1));
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/referentiels/types-etablissement/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
+    }
+
+    @Test
+    void creerTypeStructureAdministrativeShouldReturn201AndId() {
+        CreerTypeStructureAdministrativeCmd cmd = new CreerTypeStructureAdministrativeCmd(
+                "DIR", "Direction", "Direction régionale",
+                StatutReference.ACTIVE,
+                UUID.randomUUID(), "creation", "CREATE"
+        );
+        when(referentielUseCase.creerTypeStructureAdministrative(any(CreerTypeStructureAdministrativeCmd.class)))
+                .thenReturn(new Id(ID_1));
+
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/referentiels/types-structure-administrative")));
+        try {
+            ResponseEntity<Id> response = adapter.creerTypeStructureAdministrative(cmd);
+
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/referentiels/types-structure-administrative/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
+    }
+
+    @Test
+    void creerTypeUniteGeographiqueShouldReturn201AndId() {
+        CreerTypeUniteGeographiqueCmd cmd = new CreerTypeUniteGeographiqueCmd(
+                "RUE", "Rue", "Rue principale",
+                StatutReference.ACTIVE,
+                UUID.randomUUID(), "creation", "CREATE"
+        );
+        when(referentielUseCase.creerTypeUniteGeographique(any(CreerTypeUniteGeographiqueCmd.class)))
+                .thenReturn(new Id(ID_1));
+
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/referentiels/types-unite-geographique")));
+        try {
+            ResponseEntity<Id> response = adapter.creerTypeUniteGeographique(cmd);
+
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/referentiels/types-unite-geographique/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
+    }
+
+    @Test
+    void creerStatutJuridiqueShouldReturn201AndId() {
+        CreerStatutJuridiqueCmd cmd = new CreerStatutJuridiqueCmd(
+                "SARL", "SARL", "Société à responsabilité limitée",
+                StatutReference.ACTIVE,
+                UUID.randomUUID(), "creation", "CREATE"
+        );
+        when(referentielUseCase.creerStatutJuridique(any(CreerStatutJuridiqueCmd.class)))
+                .thenReturn(new Id(ID_1));
+
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/referentiels/statuts-juridiques")));
+        try {
+            ResponseEntity<Id> response = adapter.creerStatutJuridique(cmd);
+
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/referentiels/statuts-juridiques/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Test

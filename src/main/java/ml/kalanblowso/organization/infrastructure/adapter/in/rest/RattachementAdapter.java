@@ -1,5 +1,6 @@
 package ml.kalanblowso.organization.infrastructure.adapter.in.rest;
 
+import jakarta.validation.Valid;
 import ml.kalanblowso.organization.application.usecases.RattachementUseCase;
 import ml.kalanblowso.organization.application.command.CreerRattachementAdministratifCmd;
 import ml.kalanblowso.organization.application.command.CreerRattachementAdministratifGroupeCmd;
@@ -15,15 +16,17 @@ import ml.kalanblowso.organization.domain.dto.RelationHierarchiqueGeographiqueDt
 import ml.kalanblowso.organization.domain.vo.Id;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/rattachements")
+@RequestMapping(value = "/api/{version}/rattachements", version = "1")
 public class RattachementAdapter {
 
+    private static final String ID_PATH = "/{id}";
     private final RattachementUseCase rattachementUseCase;
 
     public RattachementAdapter(RattachementUseCase rattachementUseCase) {
@@ -31,9 +34,10 @@ public class RattachementAdapter {
     }
 
     @PostMapping("/administratifs")
-    public ResponseEntity<Id> creerRattachementAdministratif(@RequestBody CreerRattachementAdministratifCmd cmd) {
+    public ResponseEntity<Id> creerRattachementAdministratif(@RequestBody @Valid CreerRattachementAdministratifCmd cmd) {
         Id id = rattachementUseCase.creerRattachementAdministratif(cmd);
-        return ResponseEntity.created(URI.create("/api/rattachements/administratifs/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @GetMapping("/administratifs/etablissement/{etablissementId}")
@@ -47,9 +51,10 @@ public class RattachementAdapter {
     }
 
     @PostMapping("/administratifs-groupes")
-    public ResponseEntity<Id> creerRattachementAdministratifGroupe(@RequestBody CreerRattachementAdministratifGroupeCmd cmd) {
+    public ResponseEntity<Id> creerRattachementAdministratifGroupe(@RequestBody @Valid CreerRattachementAdministratifGroupeCmd cmd) {
         Id id = rattachementUseCase.creerRattachementAdministratifGroupe(cmd);
-        return ResponseEntity.created(URI.create("/api/rattachements/administratifs-groupes/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @GetMapping("/administratifs-groupes/groupe-scolaire/{groupeScolaireId}")
@@ -58,9 +63,10 @@ public class RattachementAdapter {
     }
 
     @PostMapping("/groupes")
-    public ResponseEntity<Id> creerRattachementGroupe(@RequestBody CreerRattachementGroupeCmd cmd) {
+    public ResponseEntity<Id> creerRattachementGroupe(@RequestBody @Valid CreerRattachementGroupeCmd cmd) {
         Id id = rattachementUseCase.creerRattachementGroupe(cmd);
-        return ResponseEntity.created(URI.create("/api/rattachements/groupes/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @GetMapping("/groupes/etablissement/{etablissementId}")
@@ -74,9 +80,10 @@ public class RattachementAdapter {
     }
 
     @PostMapping("/geographiques")
-    public ResponseEntity<Id> creerRattachementGeographique(@RequestBody CreerRattachementGeographiqueEtablissementCmd cmd) {
+    public ResponseEntity<Id> creerRattachementGeographique(@RequestBody @Valid CreerRattachementGeographiqueEtablissementCmd cmd) {
         Id id = rattachementUseCase.creerRattachementGeographiqueEtablissement(cmd);
-        return ResponseEntity.created(URI.create("/api/rattachements/geographiques/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @GetMapping("/geographiques/etablissement/{etablissementId}")
@@ -90,9 +97,10 @@ public class RattachementAdapter {
     }
 
     @PostMapping("/relations-hierarchiques")
-    public ResponseEntity<Id> creerRelationHierarchique(@RequestBody CreerRelationHierarchiqueGeographiqueCmd cmd) {
+    public ResponseEntity<Id> creerRelationHierarchique(@RequestBody @Valid CreerRelationHierarchiqueGeographiqueCmd cmd) {
         Id id = rattachementUseCase.creerRelationHierarchiqueGeographique(cmd);
-        return ResponseEntity.created(URI.create("/api/rattachements/relations-hierarchiques/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @GetMapping("/relations-hierarchiques/parent/{uniteParentId}")

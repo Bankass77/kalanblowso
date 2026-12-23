@@ -10,6 +10,9 @@ import ml.kalanblowso.organization.domain.dto.RattachementAdministratifDto;
 import ml.kalanblowso.organization.domain.vo.Id;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -39,11 +42,17 @@ class RattachementAdapterTest {
         when(rattachementUseCase.creerRattachementAdministratif(any(CreerRattachementAdministratifCmd.class)))
                 .thenReturn(new Id(ID_1));
 
-        ResponseEntity<Id> response = adapter.creerRattachementAdministratif(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/rattachements/administratifs")));
+        try {
+            ResponseEntity<Id> response = adapter.creerRattachementAdministratif(cmd);
 
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new Id(ID_1));
-        assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("/api/rattachements/administratifs/" + ID_1));
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/rattachements/administratifs/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Test
@@ -56,10 +65,17 @@ class RattachementAdapterTest {
         when(rattachementUseCase.creerRattachementGroupe(any(CreerRattachementGroupeCmd.class)))
                 .thenReturn(new Id(ID_1));
 
-        ResponseEntity<Id> response = adapter.creerRattachementGroupe(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/rattachements/groupes")));
+        try {
+            ResponseEntity<Id> response = adapter.creerRattachementGroupe(cmd);
 
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/rattachements/groupes/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Test
@@ -72,10 +88,17 @@ class RattachementAdapterTest {
         when(rattachementUseCase.creerRattachementGeographiqueEtablissement(any(CreerRattachementGeographiqueEtablissementCmd.class)))
                 .thenReturn(new Id(ID_1));
 
-        ResponseEntity<Id> response = adapter.creerRattachementGeographique(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/rattachements/geographiques")));
+        try {
+            ResponseEntity<Id> response = adapter.creerRattachementGeographique(cmd);
 
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/rattachements/geographiques/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Test
@@ -88,10 +111,17 @@ class RattachementAdapterTest {
         when(rattachementUseCase.creerRelationHierarchiqueGeographique(any(CreerRelationHierarchiqueGeographiqueCmd.class)))
                 .thenReturn(new Id(ID_1));
 
-        ResponseEntity<Id> response = adapter.creerRelationHierarchique(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/rattachements/relations-hierarchiques")));
+        try {
+            ResponseEntity<Id> response = adapter.creerRelationHierarchique(cmd);
 
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/rattachements/relations-hierarchiques/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Test
@@ -104,10 +134,17 @@ class RattachementAdapterTest {
         when(rattachementUseCase.creerRattachementAdministratifGroupe(any(CreerRattachementAdministratifGroupeCmd.class)))
                 .thenReturn(new Id(ID_1));
 
-        ResponseEntity<Id> response = adapter.creerRattachementAdministratifGroupe(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/rattachements/administratifs-groupes")));
+        try {
+            ResponseEntity<Id> response = adapter.creerRattachementAdministratifGroupe(cmd);
 
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/rattachements/administratifs-groupes/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Test

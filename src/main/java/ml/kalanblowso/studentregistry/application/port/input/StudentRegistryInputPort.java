@@ -5,7 +5,9 @@ import ml.kalanblowso.studentregistry.application.command.LinkGuardianCmd;
 import ml.kalanblowso.studentregistry.application.port.output.GuardianRepository;
 import ml.kalanblowso.studentregistry.application.port.output.LearnerRepository;
 import ml.kalanblowso.studentregistry.application.usecases.StudentRegistryUseCase;
+import ml.kalanblowso.studentregistry.domain.model.Guardian;
 import ml.kalanblowso.studentregistry.domain.model.Learner;
+import ml.kalanblowso.studentregistry.domain.model.LearnerIntrouvableException;
 import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,15 +43,17 @@ public class StudentRegistryInputPort implements StudentRegistryUseCase {
 
     @Override
     public void associerResponsable(LinkGuardianCmd cmd) {
-        if (learnerRepository.findById(cmd.learnerId()).isEmpty()) {
-            throw new IllegalArgumentException("Learner introuvable : " + cmd.learnerId());
-        }
-        guardianRepository.findById(cmd.guardianId())
+        Learner learner = learnerRepository.findById(cmd.learnerId())
+                .orElseThrow(() -> new LearnerIntrouvableException(cmd.learnerId()));
+        Guardian guardian = guardianRepository.findById(cmd.guardianId())
                 .orElseGet(() -> {
-                    guardianRepository.save(new ml.kalanblowso.studentregistry.domain.model.Guardian(
-                            cmd.guardianId(), "", "", cmd.telephone(), cmd.email(), cmd.contactPrincipal()
-                    ));
-                    return null;
+                    Guardian nouveau = new Guardian(
+                            cmd.guardianId(), cmd.nom(), cmd.prenoms(),
+                            cmd.telephone(), cmd.email(), cmd.contactPrincipal()
+                    );
+                    guardianRepository.save(nouveau);
+                    return nouveau;
                 });
+        learnerRepository.save(learner.ajouterResponsable(guardian.id()));
     }
 }

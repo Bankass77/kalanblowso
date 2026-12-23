@@ -1,5 +1,6 @@
 package ml.kalanblowso.enrollment.infrastructure.adapter.in.rest;
 
+import jakarta.validation.Valid;
 import ml.kalanblowso.enrollment.api.EnrollmentFacade;
 import ml.kalanblowso.enrollment.api.EnrollmentView;
 import ml.kalanblowso.enrollment.application.command.CreateEnrollmentCmd;
@@ -10,15 +11,17 @@ import ml.kalanblowso.enrollment.application.usecases.ValidateEnrollmentUseCase;
 import ml.kalanblowso.enrollment.domain.model.DuplicateActiveEnrollmentException;
 import ml.kalanblowso.enrollment.domain.vo.EnrollmentId;
 import ml.kalanblowso.enrollment.infrastructure.adapter.out.mapper.EnrollmentMapper;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/enrollments")
+@RequestMapping(value = "/api/{version}/enrollments", version = "1")
 public class EnrollmentAdapter implements EnrollmentFacade {
 
     private final InscriptionInputPort inscriptionUseCase;
@@ -42,17 +45,18 @@ public class EnrollmentAdapter implements EnrollmentFacade {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EnrollmentView> getValidatedEnrollment(@PathVariable String id) {
+    public ResponseEntity<EnrollmentView> getValidatedEnrollment(@PathVariable @NonNull String id) {
         return findValidatedEnrollment(new EnrollmentId(UUID.fromString(id)))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Void> inscrire(@RequestBody CreateEnrollmentCmd cmd) {
+    public ResponseEntity<Void> inscrire(@RequestBody @Valid CreateEnrollmentCmd cmd) {
         try {
             EnrollmentId id = inscriptionUseCase.inscrire(cmd);
-            return ResponseEntity.created(URI.create("/api/enrollments/" + id)).build();
+            URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path("/{id}").buildAndExpand(id.getId().toString()).toUri();
+            return ResponseEntity.created(location).build();
         } catch (DuplicateActiveEnrollmentException e) {
             return ResponseEntity.status(org.springframework.http.HttpStatus.CONFLICT).build();
         }

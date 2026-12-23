@@ -32,6 +32,11 @@ public class LearnerRepositoryAdapter implements LearnerRepository, GuardianRepo
     }
 
     @Override
+    public boolean existsById(LearnerId id) {
+        return learnerJpaRepository.existsById(id.getId());
+    }
+
+    @Override
     public Optional<Learner> findByMatricule(String matricule) {
         return learnerJpaRepository.findByMatricule(matricule).map(LearnerEntity::toDomaine);
     }

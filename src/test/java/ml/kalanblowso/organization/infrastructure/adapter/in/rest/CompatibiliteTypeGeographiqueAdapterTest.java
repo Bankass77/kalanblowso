@@ -6,6 +6,9 @@ import ml.kalanblowso.organization.domain.model.StatutReference;
 import ml.kalanblowso.organization.domain.vo.Id;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 import java.util.UUID;
@@ -33,11 +36,17 @@ class CompatibiliteTypeGeographiqueAdapterTest {
         when(compatibiliteTypeGeographiqueUseCase.creerCompatibilite(any(CreerCompatibiliteTypeGeographiqueCmd.class)))
                 .thenReturn(new Id(ID_1));
 
-        ResponseEntity<Id> response = adapter.creer(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/compatibilites-types-geographiques")));
+        try {
+            ResponseEntity<Id> response = adapter.creer(cmd);
 
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new Id(ID_1));
-        assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("/api/compatibilites-types-geographiques/" + ID_1));
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/compatibilites-types-geographiques/" + ID_1));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Test

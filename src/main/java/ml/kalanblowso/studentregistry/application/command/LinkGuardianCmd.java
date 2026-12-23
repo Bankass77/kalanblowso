@@ -10,6 +10,8 @@ import java.util.UUID;
 public record LinkGuardianCmd(
         LearnerId learnerId,
         UUID guardianId,
+        String nom,
+        String prenoms,
         String lien,
         String telephone,
         String email,

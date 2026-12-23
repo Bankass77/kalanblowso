@@ -1,5 +1,6 @@
 package ml.kalanblowso.organization.infrastructure.adapter.in.rest;
 
+import jakarta.validation.Valid;
 import ml.kalanblowso.organization.application.usecases.UniteGeographiqueUseCase;
 import ml.kalanblowso.organization.application.command.CreerUniteGeographiqueCmd;
 import ml.kalanblowso.organization.application.command.ModifierUniteGeographiqueCmd;
@@ -8,15 +9,17 @@ import ml.kalanblowso.organization.domain.dto.UniteGeographiqueDto;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.domain.vo.PageRequest;
 import ml.kalanblowso.organization.domain.vo.PageResult;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/unites-geographiques")
+@RequestMapping(value = "/api/{version}/unites-geographiques", version = "1")
 public class UniteGeographiqueAdapter {
 
     private final UniteGeographiqueUseCase uniteGeographiqueUseCase;
@@ -26,13 +29,14 @@ public class UniteGeographiqueAdapter {
     }
 
     @PostMapping
-    public ResponseEntity<Id> creer(@RequestBody CreerUniteGeographiqueCmd cmd) {
+    public ResponseEntity<Id> creer(@RequestBody @Valid CreerUniteGeographiqueCmd cmd) {
         Id id = uniteGeographiqueUseCase.creerUniteGeographique(cmd);
-        return ResponseEntity.created(URI.create("/api/unites-geographiques/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path("/{id}").buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> modifier(@PathVariable Id id, @RequestBody ModifierUniteGeographiqueCmd cmd) {
+    public ResponseEntity<Void> modifier(@PathVariable Id id, @RequestBody @Valid ModifierUniteGeographiqueCmd cmd) {
         ModifierUniteGeographiqueCmd avecId = new ModifierUniteGeographiqueCmd(
                 id, cmd.code(), cmd.nom(), cmd.typeUniteGeographiqueId(), cmd.statut(),
                 UUID.randomUUID(), "Modification via API REST", "UPDATE"
@@ -48,7 +52,7 @@ public class UniteGeographiqueAdapter {
     }
 
     @PatchMapping("/{id}/statut")
-    public ResponseEntity<Void> changerStatut(@PathVariable Id id, @RequestBody ChangerStatutUniteGeographiqueCmd cmd) {
+    public ResponseEntity<Void> changerStatut(@PathVariable Id id, @RequestBody @Valid ChangerStatutUniteGeographiqueCmd cmd) {
         ChangerStatutUniteGeographiqueCmd avecId = new ChangerStatutUniteGeographiqueCmd(
                 id, cmd.statut(), UUID.randomUUID(), "Changement de statut via API REST", "UPDATE_STATUS"
         );
@@ -62,7 +66,7 @@ public class UniteGeographiqueAdapter {
     }
 
     @GetMapping("/code/{code}")
-    public ResponseEntity<UniteGeographiqueDto> getByCode(@PathVariable String code) {
+    public ResponseEntity<UniteGeographiqueDto> getByCode(@PathVariable @NonNull String code) {
         return ResponseEntity.ok(uniteGeographiqueUseCase.getUniteGeographiqueParCode(code));
     }
 
@@ -79,7 +83,7 @@ public class UniteGeographiqueAdapter {
     }
 
     @GetMapping("/statut/{statut}")
-    public ResponseEntity<List<UniteGeographiqueDto>> listerParStatut(@PathVariable String statut) {
+    public ResponseEntity<List<UniteGeographiqueDto>> listerParStatut(@PathVariable @NonNull String statut) {
         return ResponseEntity.ok(uniteGeographiqueUseCase.listerUnitesGeographiquesParStatut(statut));
     }
 }
