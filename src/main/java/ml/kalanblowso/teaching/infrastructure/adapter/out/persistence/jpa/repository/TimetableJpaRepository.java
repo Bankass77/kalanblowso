@@ -8,4 +8,5 @@ import java.util.UUID;
 
 @Repository
 public interface TimetableJpaRepository extends JpaRepository<TimetableJpaEntity, UUID> {
+    boolean existsByRoomIdAndPeriod(String roomId, String period);
 }

@@ -2,28 +2,34 @@ package ml.kalanblowso.teaching.infrastructure.adapter.out;
 
 import ml.kalanblowso.teaching.application.port.output.TeacherAssignmentRepository;
 import ml.kalanblowso.teaching.application.port.output.TeacherRepository;
+import ml.kalanblowso.teaching.application.port.output.TimetableRepository;
 import ml.kalanblowso.teaching.domain.model.Teacher;
 import ml.kalanblowso.teaching.domain.model.TeacherAssignment;
 import ml.kalanblowso.teaching.domain.vo.TeacherId;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.entity.TeacherAssignmentJpaEntity;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.entity.TeacherJpaEntity;
+import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.entity.TimetableJpaEntity;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.repository.TeacherAssignmentJpaRepository;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.repository.TeacherJpaRepository;
+import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.repository.TimetableJpaRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 import java.util.UUID;
 
 @Component
-public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssignmentRepository {
+public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssignmentRepository, TimetableRepository {
 
     private final TeacherJpaRepository teacherJpaRepository;
     private final TeacherAssignmentJpaRepository teacherAssignmentJpaRepository;
+    private final TimetableJpaRepository timetableJpaRepository;
 
     public TeacherRepositoryAdapter(TeacherJpaRepository teacherJpaRepository,
-                                    TeacherAssignmentJpaRepository teacherAssignmentJpaRepository) {
+                                    TeacherAssignmentJpaRepository teacherAssignmentJpaRepository,
+                                    TimetableJpaRepository timetableJpaRepository) {
         this.teacherJpaRepository = teacherJpaRepository;
         this.teacherAssignmentJpaRepository = teacherAssignmentJpaRepository;
+        this.timetableJpaRepository = timetableJpaRepository;
     }
 
     @Override
@@ -60,5 +66,10 @@ public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssig
                 assignment.period(),
                 assignment.subjectId()
         ));
+    }
+
+    @Override
+    public boolean existsByRoomAndPeriod(String roomId, String period) {
+        return timetableJpaRepository.existsByRoomIdAndPeriod(roomId, period);
     }
 }
