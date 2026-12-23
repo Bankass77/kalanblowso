@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-evaluation
+      author: kalanblowso
+      comment: Creation de la table evaluation
+      changes:
+        - createTable:
+            tableName: evaluation
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: class_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: subject_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: period_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

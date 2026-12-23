@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-grading-scale
+      author: kalanblowso
+      comment: Creation de la table grading_scale
+      changes:
+        - createTable:
+            tableName: grading_scale
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: min
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: max
+                  type: integer
+                  constraints:
+                    nullable: false
