@@ -1,5 +1,6 @@
 package ml.kalanblowso.attendance.adapter.in.web;
 
+import ml.kalanblowso.attendance.application.command.RecordPresenceCmd;
 import ml.kalanblowso.attendance.application.port.in.JustifyAbsenceUseCase;
 import ml.kalanblowso.attendance.application.port.in.RecordPresenceUseCase;
 import ml.kalanblowso.attendance.api.AttendanceFacade;
@@ -29,7 +30,7 @@ public class AttendanceController {
     @PostMapping
     public ResponseEntity<?> recordPresence(@RequestParam UUID enrollmentId,
                                             @RequestParam String status) {
-        recordPresenceUseCase.record(new ml.kalanblowso.attendance.application.command.RecordPresenceCmd(
+        recordPresenceUseCase.record(new RecordPresenceCmd(
                 enrollmentId, UUID.randomUUID(), status
         ));
         return ResponseEntity.ok().build();
@@ -38,6 +39,6 @@ public class AttendanceController {
     @GetMapping
     public ResponseEntity<List<AttendanceRecordView>> findAttendance(
             @RequestParam("session") String sessionId) {
-        return ResponseEntity.ok(java.util.List.of());
+        return ResponseEntity.ok(List.of());
     }
 }
