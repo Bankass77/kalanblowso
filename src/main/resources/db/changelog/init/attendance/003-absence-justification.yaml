@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-absence-justification
+      author: kalanblowso
+      comment: Creation de la table absence_justification
+      changes:
+        - createTable:
+            tableName: absence_justification
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: attendance_record_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: document
+                  type: varchar(255)
+              - column:
+                  name: decision
+                  type: varchar(20)
