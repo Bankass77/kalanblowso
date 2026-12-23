@@ -6,6 +6,7 @@ import ml.kalanblowso.identityaccess.application.port.input.UserInputPort;
 import ml.kalanblowso.identityaccess.application.port.output.RoleOutputPort;
 import ml.kalanblowso.identityaccess.application.port.output.UserOutputPort;
 import ml.kalanblowso.identityaccess.domain.model.User;
+import ml.kalanblowso.identityaccess.domain.model.Role;
 import ml.kalanblowso.identityaccess.domain.vo.RoleId;
 import ml.kalanblowso.identityaccess.domain.vo.UserId;
 import org.junit.jupiter.api.Test;
@@ -95,7 +96,7 @@ class CreateUserServiceTest {
         RoleId roleId = new RoleId(UUID.randomUUID());
         when(userOutputPort.findById(userId)).thenReturn(Optional.of(new User(userId, "alice", "hash", true)));
         when(roleOutputPort.findById(roleId)).thenReturn(Optional.of(
-                new ml.kalanblowso.identityaccess.domain.model.Role(roleId, "ENSEIGNANT", "Enseignant", false, true)
+                new Role(roleId, "ENSEIGNANT", "Enseignant", false, true)
         ));
 
         AssignRoleCmd cmd = new AssignRoleCmd(

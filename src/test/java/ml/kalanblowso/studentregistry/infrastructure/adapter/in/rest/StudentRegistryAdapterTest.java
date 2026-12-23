@@ -1,5 +1,6 @@
 package ml.kalanblowso.studentregistry.infrastructure.adapter.in.rest;
 
+import ml.kalanblowso.studentregistry.application.command.CreateLearnerCmd;
 import ml.kalanblowso.studentregistry.application.usecases.StudentRegistryUseCase;
 import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
 import org.junit.jupiter.api.Test;
@@ -23,11 +24,11 @@ class StudentRegistryAdapterTest {
 
     @Test
     void creerLearnerShouldReturn201AndId() {
-        ml.kalanblowso.studentregistry.application.command.CreateLearnerCmd cmd =
-                new ml.kalanblowso.studentregistry.application.command.CreateLearnerCmd(
+        CreateLearnerCmd cmd =
+                new CreateLearnerCmd(
                         UUID.randomUUID(), "MAT-001", true, UUID.randomUUID(), "creation", "CREATE"
                 );
-        when(useCase.creerLearner(any(ml.kalanblowso.studentregistry.application.command.CreateLearnerCmd.class)))
+        when(useCase.creerLearner(any(CreateLearnerCmd.class)))
                 .thenReturn(new LearnerId(ID_1));
 
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
@@ -38,7 +39,7 @@ class StudentRegistryAdapterTest {
             assertThat(response.getStatusCode().value()).isEqualTo(201);
             assertThat(response.getBody()).isEqualTo(new LearnerId(ID_1));
             assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/learners/" + ID_1));
-            verify(useCase).creerLearner(any(ml.kalanblowso.studentregistry.application.command.CreateLearnerCmd.class));
+            verify(useCase).creerLearner(any(CreateLearnerCmd.class));
         } finally {
             RequestContextHolder.resetRequestAttributes();
         }

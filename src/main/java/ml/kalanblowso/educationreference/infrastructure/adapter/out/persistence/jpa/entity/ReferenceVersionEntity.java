@@ -1,6 +1,9 @@
 package ml.kalanblowso.educationreference.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.educationreference.domain.model.ReferenceVersion;
+import ml.kalanblowso.educationreference.domain.vo.ReferenceId;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
@@ -8,6 +11,8 @@ import java.util.UUID;
 /**
  * Entite JPA pour ReferenceVersion.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "reference_version", uniqueConstraints = @UniqueConstraint(columnNames = "version"))
 public class ReferenceVersionEntity {
@@ -35,18 +40,9 @@ public class ReferenceVersionEntity {
         this.datePublication = datePublication;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getVersion() { return version; }
-    public void setVersion(String version) { this.version = version; }
-    public boolean isPubliee() { return publiee; }
-    public void setPubliee(boolean publiee) { this.publiee = publiee; }
-    public Instant getDatePublication() { return datePublication; }
-    public void setDatePublication(Instant datePublication) { this.datePublication = datePublication; }
-
     public ReferenceVersion toDomaine() {
         return new ReferenceVersion(
-                new ml.kalanblowso.educationreference.domain.vo.ReferenceId(id),
+                new ReferenceId(id),
                 version, publiee, datePublication
         );
     }

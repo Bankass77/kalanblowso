@@ -1,12 +1,17 @@
 package ml.kalanblowso.academicstructure.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.academicstructure.domain.model.SchoolClass;
+import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
 import jakarta.persistence.*;
 import java.util.UUID;
 
 /**
  * Entite JPA pour SchoolClass.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "school_class", uniqueConstraints = @UniqueConstraint(columnNames = "code_classe"))
 public class SchoolClassEntity {
@@ -43,22 +48,9 @@ public class SchoolClassEntity {
         this.anneeScolaire = anneeScolaire;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public UUID getEtablissementId() { return etablissementId; }
-    public void setEtablissementId(UUID etablissementId) { this.etablissementId = etablissementId; }
-    public String getCodeClasse() { return codeClasse; }
-    public void setCodeClasse(String codeClasse) { this.codeClasse = codeClasse; }
-    public int getNiveauOrdre() { return niveauOrdre; }
-    public void setNiveauOrdre(int niveauOrdre) { this.niveauOrdre = niveauOrdre; }
-    public boolean isActif() { return actif; }
-    public void setActif(boolean actif) { this.actif = actif; }
-    public String getAnneeScolaire() { return anneeScolaire; }
-    public void setAnneeScolaire(String anneeScolaire) { this.anneeScolaire = anneeScolaire; }
-
     public SchoolClass toDomaine() {
         return new SchoolClass(
-                new ml.kalanblowso.academicstructure.domain.vo.SchoolClassId(id),
+                new SchoolClassId(id),
                 etablissementId, codeClasse, niveauOrdre, actif, anneeScolaire
         );
     }

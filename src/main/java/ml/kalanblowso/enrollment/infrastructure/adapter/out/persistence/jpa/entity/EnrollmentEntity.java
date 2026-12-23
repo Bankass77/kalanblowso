@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import ml.kalanblowso.enrollment.domain.model.Enrollment;
 import ml.kalanblowso.enrollment.domain.model.EnrollmentStatus;
+import ml.kalanblowso.enrollment.domain.vo.EnrollmentId;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -48,7 +49,7 @@ public class EnrollmentEntity {
 
     public Enrollment toDomaine() {
         return new Enrollment(
-                new ml.kalanblowso.enrollment.domain.vo.EnrollmentId(id),
+                new EnrollmentId(id),
                 learnerId, schoolYearId, statut, dateInscription
         );
     }

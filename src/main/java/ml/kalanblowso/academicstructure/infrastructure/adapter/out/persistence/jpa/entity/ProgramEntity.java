@@ -1,12 +1,17 @@
 package ml.kalanblowso.academicstructure.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.academicstructure.domain.model.Program;
+import ml.kalanblowso.academicstructure.domain.vo.ProgramId;
 import jakarta.persistence.*;
 import java.util.UUID;
 
 /**
  * Entite JPA pour Program.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "program", uniqueConstraints = @UniqueConstraint(columnNames = "code"))
 public class ProgramEntity {
@@ -38,20 +43,9 @@ public class ProgramEntity {
         this.actif = actif;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
-    public String getEtablissementId() { return etablissementId; }
-    public void setEtablissementId(String etablissementId) { this.etablissementId = etablissementId; }
-    public boolean isActif() { return actif; }
-    public void setActif(boolean actif) { this.actif = actif; }
-
     public Program toDomaine() {
         return new Program(
-                new ml.kalanblowso.academicstructure.domain.vo.ProgramId(id),
+                new ProgramId(id),
                 code, nom, etablissementId, actif
         );
     }
