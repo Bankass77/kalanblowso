@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-notification-template
+      author: kalanblowso
+      comment: Creation de la table notification_template
+      changes:
+        - createTable:
+            tableName: notification_template
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: template
+                  type: text
+                  constraints:
+                    nullable: false
