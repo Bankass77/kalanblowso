@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-exam-result
+      author: kalanblowso
+      comment: Creation de la table exam_result
+      changes:
+        - createTable:
+            tableName: exam_result
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: campaign_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: candidate_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: exam_code
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: score
+                  type: double precision
+                  constraints:
+                    nullable: false

@@ -1,5 +1,7 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.organization.domain.model.StatutGroupeScolaire;
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -9,6 +11,8 @@ import java.util.UUID;
 /**
  * Entite JPA pour la version bitemporelle de GroupeScolaire.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "groupe_scolaire_version")
 public class GroupeScolaireVersionEntity {

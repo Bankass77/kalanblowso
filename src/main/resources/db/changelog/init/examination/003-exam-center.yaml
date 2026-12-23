@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-exam-center
+      author: kalanblowso
+      comment: Creation de la table exam_center
+      changes:
+        - createTable:
+            tableName: exam_center
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
