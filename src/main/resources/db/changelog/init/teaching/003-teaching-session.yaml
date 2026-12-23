@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-teaching-session
+      author: kalanblowso
+      comment: Creation de la table teaching_session
+      changes:
+        - createTable:
+            tableName: teaching_session
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: teacher_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: class_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: period
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: subject_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: room_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
