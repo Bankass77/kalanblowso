@@ -8,6 +8,7 @@ import ml.kalanblowso.studentregistry.application.usecases.StudentRegistryUseCas
 import ml.kalanblowso.studentregistry.domain.model.Guardian;
 import ml.kalanblowso.studentregistry.domain.model.Learner;
 import ml.kalanblowso.studentregistry.domain.model.LearnerIntrouvableException;
+import ml.kalanblowso.studentregistry.domain.model.Person;
 import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +32,7 @@ public class StudentRegistryInputPort implements StudentRegistryUseCase {
     public LearnerId creerLearner(CreateLearnerCmd cmd) {
         Learner learner = new Learner(
                 new LearnerId(UUID.randomUUID()),
-                new ml.kalanblowso.studentregistry.domain.model.Person(
+                new Person(
                         cmd.personneId(), "", ""
                 ),
                 cmd.matricule(),

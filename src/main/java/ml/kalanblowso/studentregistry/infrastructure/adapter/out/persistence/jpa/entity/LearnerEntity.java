@@ -1,12 +1,18 @@
 package ml.kalanblowso.studentregistry.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.studentregistry.domain.model.Learner;
+import ml.kalanblowso.studentregistry.domain.model.Person;
+import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
 import jakarta.persistence.*;
 import java.util.UUID;
 
 /**
  * Entite JPA pour l'aggregat Learner.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "learner", uniqueConstraints = @UniqueConstraint(columnNames = "matricule"))
 public class LearnerEntity {
@@ -34,19 +40,10 @@ public class LearnerEntity {
         this.statutActif = statutActif;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public UUID getPersonneId() { return personneId; }
-    public void setPersonneId(UUID personneId) { this.personneId = personneId; }
-    public String getMatricule() { return matricule; }
-    public void setMatricule(String matricule) { this.matricule = matricule; }
-    public boolean isStatutActif() { return statutActif; }
-    public void setStatutActif(boolean statutActif) { this.statutActif = statutActif; }
-
     public Learner toDomaine() {
         return new Learner(
-                new ml.kalanblowso.studentregistry.domain.vo.LearnerId(id),
-                new ml.kalanblowso.studentregistry.domain.model.Person(personneId, "", ""),
+                new LearnerId(id),
+                new Person(personneId, "", ""),
                 matricule, statutActif
         );
     }
