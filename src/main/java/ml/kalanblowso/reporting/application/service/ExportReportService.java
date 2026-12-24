@@ -23,8 +23,8 @@ public class ExportReportService implements ExportReportUseCase {
     }
 
     @Override
-    public String export(ExportReportCmd cmd) {
-        if (!cmd.requesterRoles().contains(REQUIRED_ROLE)) {
+    public String export(ExportReportCmd cmd, java.util.Set<String> requesterRoles) {
+        if (requesterRoles == null || !requesterRoles.contains(REQUIRED_ROLE)) {
             throw new UnauthorizedExportException(
                     "export refuse: le role " + REQUIRED_ROLE + " est requis");
         }
@@ -39,8 +39,8 @@ public class ExportReportService implements ExportReportUseCase {
                     .map(d -> d.indicators())
                     .orElseThrow(() -> new IllegalArgumentException("tableau de bord introuvable"));
         };
-        log.info("Export reporting {} pour perimetre {} par {} ({} indicateurs)",
-                cmd.kind(), cmd.scopeId(), cmd.requesterId(), indicators.size());
+        log.info("Export reporting {} pour perimetre {} ({} indicateurs)",
+                cmd.kind(), cmd.scopeId(), indicators.size());
         StringBuilder csv = new StringBuilder("indicateur;valeur\n");
         new TreeMap<>(indicators).forEach((key, value) ->
                 csv.append(key).append(';').append(value).append('\n'));

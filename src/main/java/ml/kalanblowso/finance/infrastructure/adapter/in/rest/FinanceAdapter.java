@@ -44,7 +44,10 @@ public class FinanceAdapter implements FinanceFacade {
 
     @Override
     public List<InvoiceView> findUnpaidInvoicesForLearner(UUID learnerId) {
-        return invoiceRepository.findByLearnerAndStatut(learnerId, InvoiceStatus.EMIS).stream()
+        // Non soldees = EMIS (emises) + PARTIEL (partiellement payees)
+        return java.util.stream.Stream.concat(
+                        invoiceRepository.findByLearnerAndStatut(learnerId, InvoiceStatus.EMIS).stream(),
+                        invoiceRepository.findByLearnerAndStatut(learnerId, InvoiceStatus.PARTIEL).stream())
                 .map(InvoiceMapper.INSTANCE::toView)
                 .collect(Collectors.toList());
     }
@@ -60,16 +63,19 @@ public class FinanceAdapter implements FinanceFacade {
     public ResponseEntity<List<InvoiceView>> listInvoices(
             @RequestParam(required = false) UUID learner,
             @RequestParam(required = false) String status) {
-        if (learner != null && "UNPAID".equalsIgnoreCase(status)) {
-            return ResponseEntity.ok(findUnpaidInvoicesForLearner(learner));
+        if (learner == null) {
+            return ResponseEntity.badRequest().build();
         }
-        return ResponseEntity.ok(List.of());
+        if (status != null && !"UNPAID".equalsIgnoreCase(status)) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(findUnpaidInvoicesForLearner(learner));
     }
 
     @PostMapping
     public ResponseEntity<Void> facturer(@RequestBody @Valid CreateInvoiceCmd cmd) {
         InvoiceId id = billEnrollmentUseCase.bill(cmd);
-        return ResponseEntity.created(URI.create("/api/invoices/" + id)).build();
+        return ResponseEntity.created(URI.create("/api/v1/invoices/" + id)).build();
     }
 
     @PostMapping("/{id}/paiements")

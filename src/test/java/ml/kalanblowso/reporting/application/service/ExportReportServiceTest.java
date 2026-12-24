@@ -28,16 +28,13 @@ class ExportReportServiceTest {
                 new EstablishmentDashboard(new ReportId(UUID.randomUUID()), establishmentId,
                         Map.of("nbClasses", 12.0))));
 
-        // Non autorise : aucun role REPORT_AUDITOR
-        ExportReportCmd unauthorized = new ExportReportCmd(
-                DashboardKind.ESTABLISHMENT, establishmentId, "user-1", Set.of("TEACHER"));
-        assertThatThrownBy(() -> service.export(unauthorized))
+        // Non autorise : aucun role REPORT_AUDITOR (roles fournis par le contexte de securite, pas par le corps)
+        ExportReportCmd cmd = new ExportReportCmd(DashboardKind.ESTABLISHMENT, establishmentId);
+        assertThatThrownBy(() -> service.export(cmd, Set.of("TEACHER")))
                 .isInstanceOf(UnauthorizedExportException.class);
 
         // Autorise : CSV produit
-        ExportReportCmd authorized = new ExportReportCmd(
-                DashboardKind.ESTABLISHMENT, establishmentId, "auditor-1", Set.of("REPORT_AUDITOR"));
-        String csv = service.export(authorized);
+        String csv = service.export(cmd, Set.of("REPORT_AUDITOR"));
 
         assertThat(csv).contains("indicateur;valeur");
         assertThat(csv).contains("nbClasses;12.0");

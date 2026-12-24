@@ -30,6 +30,8 @@ public class ProgressionController {
     public ResponseEntity<List<ProgressionDecisionView>> listDecisions(
             @RequestParam UUID campaign,
             @RequestParam String learner) {
-        return ResponseEntity.ok(progressionFacade.findDecisions(campaign).orElse(List.of()));
+        return ResponseEntity.ok(progressionFacade.findDecisions(campaign).orElse(List.of()).stream()
+                .filter(view -> view.learnerId().equals(learner))
+                .toList());
     }
 }

@@ -57,6 +57,13 @@ public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssig
     }
 
     @Override
+    public java.util.List<TeacherAssignment> findByTeacherIdAndPeriod(TeacherId teacherId, String period) {
+        return teacherAssignmentJpaRepository.findByTeacherIdAndPeriod(teacherId.getId(), period).stream()
+                .map(TeacherAssignmentJpaEntity::toDomaine)
+                .toList();
+    }
+
+    @Override
     public void save(TeacherAssignment assignment) {
         teacherAssignmentJpaRepository.save(new TeacherAssignmentJpaEntity(
                 UUID.randomUUID(),

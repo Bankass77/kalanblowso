@@ -33,6 +33,8 @@ public class ExaminationController {
             @RequestParam String learner) {
         return ResponseEntity.ok(examinationFacade.findResults(
                 new ExamCampaignId(campaign)
-        ).orElse(List.of()));
+        ).orElse(List.of()).stream()
+                .filter(view -> view.candidateId().equals(learner))
+                .toList());
     }
 }

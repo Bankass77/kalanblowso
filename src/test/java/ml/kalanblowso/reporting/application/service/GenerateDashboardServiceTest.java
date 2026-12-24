@@ -42,4 +42,16 @@ class GenerateDashboardServiceTest {
         assertThat(captor.getValue().establishmentId()).isEqualTo(establishmentId.toString());
         assertThat(captor.getValue().indicators()).containsEntry("nbClasses", 2.0);
     }
+
+    @Test
+    void shouldRejectGroupGenerationUntilAggregationApiExists() {
+        AcademicStructureFacade academicStructureFacade = mock(AcademicStructureFacade.class);
+        ReportReadModelRepository repository = mock(ReportReadModelRepository.class);
+        GenerateDashboardService service = new GenerateDashboardService(academicStructureFacade, repository);
+
+        // Aucune API d'agregation groupe n'existe : echec explicite, pas de dashboard vide fabrique
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                service.generate(new GenerateDashboardCmd(DashboardKind.GROUP, "GROUPE-1", null)))
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
 }

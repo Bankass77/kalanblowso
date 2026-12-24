@@ -49,13 +49,19 @@ public class ReportingController {
 
     @PostMapping("/generate")
     public ResponseEntity<ReportId> generate(@RequestBody GenerateDashboardCmd cmd) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(generateDashboardUseCase.generate(cmd));
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(generateDashboardUseCase.generate(cmd));
+        } catch (UnsupportedOperationException e) {
+            return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        }
     }
 
     @PostMapping(value = "/export", produces = MediaType.TEXT_PLAIN_VALUE)
     public ResponseEntity<String> export(@RequestBody ExportReportCmd cmd) {
         try {
-            return ResponseEntity.ok(exportReportUseCase.export(cmd));
+            // Aucun contexte de securite n'existe encore (serie I1-I6 en attente) :
+            // les roles ne sont jamais lus depuis le corps de requete.
+            return ResponseEntity.ok(exportReportUseCase.export(cmd, java.util.Set.of()));
         } catch (UnauthorizedExportException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }

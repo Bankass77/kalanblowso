@@ -18,6 +18,12 @@ public class AssignTeacherService implements AssignTeacherUseCase {
 
     @Override
     public void assign(CreateTeacherAssignmentCmd cmd) {
+        boolean conflict = repository.findByTeacherIdAndPeriod(cmd.teacherId(), cmd.period()).stream()
+                .anyMatch(existing -> !existing.classId().equals(cmd.classId()));
+        if (conflict) {
+            throw new IllegalStateException("conflit d'affectation : l'enseignant " + cmd.teacherId()
+                    + " est deja affecte a une autre classe sur la periode " + cmd.period());
+        }
         repository.save(new TeacherAssignment(
                 cmd.teacherId(),
                 cmd.classId(),

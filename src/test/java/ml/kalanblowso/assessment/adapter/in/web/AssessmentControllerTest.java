@@ -33,7 +33,8 @@ class AssessmentControllerTest {
         try {
             ResponseEntity<?> response = controller.publish(UUID.randomUUID());
 
-            assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
+            // Publication non implementee : 501 explicite plutot qu'un faux succes 200
+            assertThat(response.getStatusCode().value()).isEqualTo(501);
         } finally {
             RequestContextHolder.resetRequestAttributes();
         }

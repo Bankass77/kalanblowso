@@ -64,12 +64,23 @@ class ReportingControllerTest {
 
     @Test
     void shouldMapUnauthorizedExportTo403() {
-        ExportReportCmd cmd = new ExportReportCmd(
-                DashboardKind.ESTABLISHMENT, "ETAB-A", "user-1", Set.of("TEACHER"));
-        when(exportUseCase.export(cmd)).thenThrow(new UnauthorizedExportException("refuse"));
+        ExportReportCmd cmd = new ExportReportCmd(DashboardKind.ESTABLISHMENT, "ETAB-A");
+        when(exportUseCase.export(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anySet()))
+                .thenThrow(new UnauthorizedExportException("refuse"));
 
         ResponseEntity<String> response = controller.export(cmd);
 
         assertThat(response.getStatusCode().value()).isEqualTo(403);
+    }
+
+    @Test
+    void shouldMapUnsupportedGenerationTo501() {
+        when(generateUseCase.generate(org.mockito.ArgumentMatchers.any()))
+                .thenThrow(new UnsupportedOperationException("non disponible"));
+
+        ResponseEntity<ReportId> response = controller.generate(
+                new GenerateDashboardCmd(DashboardKind.GROUP, "GROUPE-1", null));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(501);
     }
 }

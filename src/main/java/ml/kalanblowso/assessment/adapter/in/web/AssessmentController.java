@@ -29,7 +29,9 @@ public class AssessmentController {
 
     @PostMapping("/report-cards/{id}/publish")
     public ResponseEntity<Object> publish(@PathVariable UUID id) {
-        return ResponseEntity.ok().build();
+        // Publication/immutabilite du bulletin non implementees (pas de statut publie sur ReportCard) :
+        // 501 explicite plutot qu'un faux succes.
+        return ResponseEntity.status(org.springframework.http.HttpStatus.NOT_IMPLEMENTED).build();
     }
 
     @GetMapping("/report-cards/{id}")

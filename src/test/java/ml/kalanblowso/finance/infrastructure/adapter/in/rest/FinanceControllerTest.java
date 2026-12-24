@@ -37,15 +37,21 @@ class FinanceControllerTest {
                 new InvoiceId(INVOICE_ID), LEARNER_ID, BigDecimal.valueOf(50000),
                 InvoiceStatus.EMIS, LocalDate.of(2025, 9, 1)
         );
+        Invoice invoicePartielle = new Invoice(
+                new InvoiceId(UUID.randomUUID()), LEARNER_ID, BigDecimal.valueOf(20000),
+                InvoiceStatus.PARTIEL, LocalDate.of(2025, 9, 2)
+        );
         when(repository.findByLearnerAndStatut(LEARNER_ID, InvoiceStatus.EMIS))
                 .thenReturn(List.of(invoice));
+        when(repository.findByLearnerAndStatut(LEARNER_ID, InvoiceStatus.PARTIEL))
+                .thenReturn(List.of(invoicePartielle));
 
-        // when GET /api/invoices?learner=X&status=UNPAID
+        // when GET /api/invoices?learner=X&status=UNPAID (EMIS + PARTIEL = non soldees)
         var response = adapter.listInvoices(LEARNER_ID, "UNPAID");
 
-        // then 200 avec la liste
+        // then 200 avec la liste complete des factures non soldees
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(response.getBody()).hasSize(1);
+        assertThat(response.getBody()).hasSize(2);
         assertThat(response.getBody().get(0).id()).isEqualTo(new InvoiceId(INVOICE_ID));
     }
 
@@ -85,6 +91,13 @@ class FinanceControllerTest {
         // then 201 avec Location
         assertThat(response.getStatusCode().value()).isEqualTo(201);
         assertThat(response.getHeaders().getLocation())
-                .isEqualTo(java.net.URI.create("/api/invoices/" + INVOICE_ID));
+                .isEqualTo(java.net.URI.create("/api/v1/invoices/" + INVOICE_ID));
+    }
+
+    @Test
+    void shouldReturn400WhenLearnerMissing() {
+        var response = adapter.listInvoices(null, "UNPAID");
+
+        assertThat(response.getStatusCode().value()).isEqualTo(400);
     }
 }

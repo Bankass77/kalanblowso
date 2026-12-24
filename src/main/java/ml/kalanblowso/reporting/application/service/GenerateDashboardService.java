@@ -4,9 +4,7 @@ import ml.kalanblowso.academicstructure.api.AcademicStructureFacade;
 import ml.kalanblowso.reporting.application.command.GenerateDashboardCmd;
 import ml.kalanblowso.reporting.application.port.in.GenerateDashboardUseCase;
 import ml.kalanblowso.reporting.application.port.output.ReportReadModelRepository;
-import ml.kalanblowso.reporting.domain.model.AuthorityDashboard;
 import ml.kalanblowso.reporting.domain.model.EstablishmentDashboard;
-import ml.kalanblowso.reporting.domain.model.GroupDashboard;
 import ml.kalanblowso.reporting.domain.vo.ReportId;
 import org.springframework.stereotype.Service;
 
@@ -44,10 +42,8 @@ public class GenerateDashboardService implements GenerateDashboardUseCase {
                 reportReadModelRepository.saveEstablishmentDashboard(new EstablishmentDashboard(
                         id, cmd.scopeId(), Map.of("nbClasses", nbClasses)));
             }
-            case GROUP -> reportReadModelRepository.saveGroupDashboard(
-                    new GroupDashboard(id, cmd.scopeId(), Map.of()));
-            case AUTHORITY -> reportReadModelRepository.saveAuthorityDashboard(
-                    new AuthorityDashboard(id, cmd.scopeId(), Map.of()));
+            case GROUP, AUTHORITY -> throw new UnsupportedOperationException(
+                    "generation " + cmd.kind() + " non disponible : aucune API d'agregation groupe/autorite n'existe encore");
         }
         return id;
     }
