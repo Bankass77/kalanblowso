@@ -32,3 +32,6 @@ app:
   security:
     issuer-uri: ${ISSUER_URI:http://localhost:8080}
     audience: kalanblowso-api
+    totp:
+      # Cle AES-256 des secrets TOTP, hors base : definir TOTP_ENCRYPTION_KEY en production
+      encryption-key: ${TOTP_ENCRYPTION_KEY:}

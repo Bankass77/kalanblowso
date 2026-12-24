@@ -21,3 +21,9 @@ spring:
 
 server:
   forward-headers-strategy: framework  # Derrière un reverse proxy ou un gateway, ceci permet à l'URL absolue de prendre le bon hôte et le bon schéma
+
+app:
+  security:
+    totp:
+      # TEST ONLY - cle de chiffrement TOTP de test (32 octets), ne jamais reutiliser en production
+      encryption-key: NjOLBdG4aG8uLGrVjqOWs1gwc9BZPZcNuQ/XZPAoF18=
