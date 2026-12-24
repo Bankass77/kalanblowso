@@ -27,3 +27,8 @@ spring:
 api:
   paths:
     id: /{id}
+
+app:
+  security:
+    issuer-uri: ${ISSUER_URI:http://localhost:8080}
+    audience: kalanblowso-api
