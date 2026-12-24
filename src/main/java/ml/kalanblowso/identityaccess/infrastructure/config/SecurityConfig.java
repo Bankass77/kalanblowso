@@ -6,6 +6,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import ml.kalanblowso.identityaccess.application.port.output.TotpCredentialRepository;
+import ml.kalanblowso.identityaccess.application.usecases.AuthenticateAccountUseCase;
+import ml.kalanblowso.identityaccess.application.usecases.VerifyTotpUseCase;
+import ml.kalanblowso.identityaccess.infrastructure.config.security.AccountPasswordAuthenticationProvider;
+import ml.kalanblowso.identityaccess.infrastructure.config.security.TotpAuthenticationProvider;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.annotation.authorization.EnableMultiFactorAuthentication;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -34,9 +41,23 @@ import java.net.URI;
  */
 @Configuration
 @EnableWebSecurity
+@EnableMultiFactorAuthentication(authorities = {})
 public class SecurityConfig {
 
     public static final String API_AUDIENCE = "kalanblowso-api";
+
+    /** Premier facteur (mot de passe, I2) : emet FACTOR_PASSWORD. */
+    @Bean
+    public AuthenticationProvider accountPasswordAuthenticationProvider(AuthenticateAccountUseCase authenticateUseCase) {
+        return new AccountPasswordAuthenticationProvider(authenticateUseCase);
+    }
+
+    /** Second facteur TOTP (I3/I4) : emet FACTOR_TOTP, refuse le rejeu. */
+    @Bean
+    public AuthenticationProvider totpAuthenticationProvider(VerifyTotpUseCase verifyTotpUseCase,
+                                                             TotpCredentialRepository totpCredentialRepository) {
+        return new TotpAuthenticationProvider(verifyTotpUseCase, totpCredentialRepository);
+    }
 
     @Bean
     public JwtDecoder jwtDecoder(
