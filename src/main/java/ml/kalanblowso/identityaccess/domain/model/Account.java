@@ -27,4 +27,8 @@ public record Account(
     public Account withPersonRef(PersonRef newPersonRef) {
         return new Account(id, login, status, newPersonRef);
     }
+
+    public Account withStatus(AccountStatus newStatus) {
+        return new Account(id, login, newStatus, personRef);
+    }
 }
