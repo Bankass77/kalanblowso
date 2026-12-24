@@ -3,7 +3,6 @@ package ml.kalanblowso.assessment.domain.model;
 import ml.kalanblowso.assessment.domain.vo.EvaluationId;
 
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * Evaluation portee par une classe/groupe sur une matiere et une periode.

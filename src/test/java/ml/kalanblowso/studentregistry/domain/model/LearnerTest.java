@@ -12,9 +12,12 @@ class LearnerTest {
 
     @Test
     void devraitRejeterPersonneNulle() {
-        assertThatThrownBy(() -> new Learner(
-                new LearnerId(UUID.randomUUID()), null, "MAT-001", true
-        ))
+        LearnerId learnerId = new LearnerId(UUID.randomUUID());
+        assertThatThrownBy(() -> {
+            new Learner(
+                    learnerId, null, "MAT-001", true
+            );
+        })
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("La personne");
     }

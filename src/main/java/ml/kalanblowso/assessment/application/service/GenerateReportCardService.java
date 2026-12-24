@@ -1,8 +1,11 @@
 package ml.kalanblowso.assessment.application.service;
 
+import org.springframework.stereotype.Service;
+
 import ml.kalanblowso.assessment.application.command.GenerateReportCardCmd;
 import ml.kalanblowso.assessment.application.port.in.GenerateReportCardUseCase;
 import ml.kalanblowso.assessment.application.port.output.GradeRepository;
+import ml.kalanblowso.assessment.application.port.output.ReportCardRepository;
 import ml.kalanblowso.assessment.domain.model.Grade;
 import ml.kalanblowso.assessment.domain.model.ReportCard;
 import ml.kalanblowso.assessment.domain.model.ReportCardDetail;
@@ -11,12 +14,15 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Service
 public class GenerateReportCardService implements GenerateReportCardUseCase {
 
     private final GradeRepository gradeRepository;
+    private final ReportCardRepository reportCardRepository;
 
-    public GenerateReportCardService(GradeRepository gradeRepository) {
+    public GenerateReportCardService(GradeRepository gradeRepository, ReportCardRepository reportCardRepository) {
         this.gradeRepository = gradeRepository;
+        this.reportCardRepository = reportCardRepository;
     }
 
     @Override
@@ -40,12 +46,14 @@ public class GenerateReportCardService implements GenerateReportCardUseCase {
                 .average();
         Double average = avg.isPresent() ? avg.getAsDouble() : null;
 
-        return new ReportCard(
+        ReportCard reportCard = new ReportCard(
                 UUID.randomUUID(),
                 cmd.learnerId(),
                 cmd.periodId(),
                 details,
                 average
         );
+        reportCardRepository.save(reportCard);
+        return reportCard;
     }
 }

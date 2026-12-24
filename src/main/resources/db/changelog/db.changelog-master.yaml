@@ -56,6 +56,52 @@ databaseChangeLog:
   - include:
       file: classpath:/db/changelog/init/finance/003-payment.yaml
   - include:
+      file: classpath:/db/changelog/init/teaching/001-teacher.yaml
+  - include:
+      file: classpath:/db/changelog/init/teaching/002-teacher-assignment.yaml
+  - include:
+      file: classpath:/db/changelog/init/teaching/003-teaching-session.yaml
+  - include:
+      file: classpath:/db/changelog/init/teaching/004-timetable.yaml
+  - include:
+      file: classpath:/db/changelog/init/assessment/001-evaluation.yaml
+  - include:
+      file: classpath:/db/changelog/init/assessment/002-grade.yaml
+  - include:
+      file: classpath:/db/changelog/init/assessment/003-grading-scale.yaml
+  - include:
+      file: classpath:/db/changelog/init/assessment/004-report-card.yaml
+  - include:
+      file: classpath:/db/changelog/init/progression/001-class-council.yaml
+  - include:
+      file: classpath:/db/changelog/init/progression/002-progression-decision.yaml
+  - include:
+      file: classpath:/db/changelog/init/progression/003-progression-campaign.yaml
+  - include:
+      file: classpath:/db/changelog/init/progression/004-class-council-campaign.yaml
+  - include:
+      file: classpath:/db/changelog/init/attendance/001-attendance-session.yaml
+  - include:
+      file: classpath:/db/changelog/init/attendance/002-attendance-record.yaml
+  - include:
+      file: classpath:/db/changelog/init/attendance/003-absence-justification.yaml
+  - include:
+      file: classpath:/db/changelog/init/examination/001-exam-campaign.yaml
+  - include:
+      file: classpath:/db/changelog/init/examination/002-exam-registration.yaml
+  - include:
+      file: classpath:/db/changelog/init/examination/003-exam-center.yaml
+  - include:
+      file: classpath:/db/changelog/init/examination/004-exam-result.yaml
+  - include:
+      file: classpath:/db/changelog/init/examination/005-diploma-award.yaml
+  - include:
+      file: classpath:/db/changelog/init/communication/001-notification.yaml
+  - include:
+      file: classpath:/db/changelog/init/communication/002-notification-template.yaml
+  - include:
+      file: classpath:/db/changelog/init/communication/003-notification-delivery.yaml
+  - include:
       file: classpath:/db/changelog/init/001-etablissement.yaml
   - include:
       file: classpath:/db/changelog/init/002-groupe-scolaire.yaml

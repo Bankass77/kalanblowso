@@ -2,13 +2,12 @@ package ml.kalanblowso.teaching.domain.model;
 
 import ml.kalanblowso.teaching.domain.vo.TeacherId;
 
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * Affectation d'un enseignant a une classe sur une periode donnee.
- * Verifie l'absence de conflit (meme enseignant, meme periode, classe differente).
+ * La detection de conflit (meme enseignant, meme periode, classe differente)
+ * requiert le repository et releve du service applicatif, pas du record domaine.
  */
 public record TeacherAssignment(
         TeacherId teacherId,
@@ -16,19 +15,10 @@ public record TeacherAssignment(
         String period,
         String subjectId
 ) {
-    private static final Set<TeacherAssignment> ALL = new HashSet<>();
-
     public TeacherAssignment {
         Objects.requireNonNull(teacherId, "L'identifiant enseignant est obligatoire");
-        for (TeacherAssignment existing : ALL) {
-            if (existing.teacherId().equals(teacherId)
-                    && existing.period().equals(period)
-                    && !existing.classId().equals(classId)) {
-                throw new IllegalStateException("conflit d'affectation : l'enseignant " + teacherId
-                        + " est deja affecte a la classe " + existing.classId()
-                        + " sur la periode " + period);
-            }
-        }
-        ALL.add(this);
+        Objects.requireNonNull(classId, "La classe est obligatoire");
+        Objects.requireNonNull(period, "La periode est obligatoire");
+        Objects.requireNonNull(subjectId, "La matiere est obligatoire");
     }
 }

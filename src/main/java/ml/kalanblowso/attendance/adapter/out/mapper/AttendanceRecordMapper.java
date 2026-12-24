@@ -2,7 +2,7 @@ package ml.kalanblowso.attendance.adapter.out.mapper;
 
 import ml.kalanblowso.attendance.api.AttendanceRecordView;
 import ml.kalanblowso.attendance.domain.dto.AttendanceRecordDto;
-import ml.kalanblowso.attendance.domain.vo.AttendanceSessionId;
+import ml.kalanblowso.attendance.domain.model.AttendanceRecord;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -11,7 +11,7 @@ public interface AttendanceRecordMapper {
 
     AttendanceRecordMapper INSTANCE = Mappers.getMapper(AttendanceRecordMapper.class);
 
-    AttendanceRecordDto toDto(ml.kalanblowso.attendance.domain.model.AttendanceRecord record);
+    AttendanceRecordDto toDto(AttendanceRecord attendanceRecord);
 
     AttendanceRecordView toView(AttendanceRecordDto dto);
 }

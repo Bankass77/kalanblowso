@@ -4,7 +4,6 @@ import ml.kalanblowso.enrollment.application.port.output.EnrollmentRepository;
 import ml.kalanblowso.enrollment.application.port.output.SchoolYearPort;
 import ml.kalanblowso.enrollment.application.port.output.StudentRegistryPort;
 import ml.kalanblowso.enrollment.application.port.input.ValidateEnrollmentInputPort;
-import ml.kalanblowso.enrollment.application.usecases.ValidateEnrollmentUseCase;
 import ml.kalanblowso.enrollment.domain.model.Enrollment;
 import ml.kalanblowso.enrollment.domain.model.EnrollmentStatus;
 import ml.kalanblowso.enrollment.domain.vo.EnrollmentId;
@@ -15,7 +14,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -51,13 +49,16 @@ class ValidateEnrollmentServiceTest {
                 new EnrollmentId(ENROLLMENT_ID), LEARNER_ID, YEAR_ID,
                 EnrollmentStatus.ACTIVE, LocalDate.of(2025, 9, 1)
         );
+        EnrollmentId enrollmentId = new EnrollmentId(ENROLLMENT_ID);
         when(repository.findById(new EnrollmentId(ENROLLMENT_ID))).thenReturn(Optional.of(inscription));
         when(studentRegistryPort.learnerExiste(LEARNER_ID)).thenReturn(true);
         when(schoolYearPort.estCloturee(YEAR_ID)).thenReturn(true);
 
         // when valider l'inscription
         // then refus (annee fermee, editions bloquees), aucune modification persistee
-        assertThatThrownBy(() -> service.valider(new EnrollmentId(ENROLLMENT_ID)))
+        assertThatThrownBy(() -> {
+            service.valider(enrollmentId);
+        })
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("fermee");
 

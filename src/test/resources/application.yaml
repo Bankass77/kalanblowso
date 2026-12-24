@@ -1,4 +1,8 @@
 spring:
+  mvc:
+    apiversion:
+      use:
+        path-segment: 1
   docker:
     compose:
       enabled: false  # Pas de Docker en tests, on utilise H2 en memoire
@@ -14,3 +18,6 @@ spring:
     database-platform: org.hibernate.dialect.H2Dialect
   liquibase:
     enabled: false
+
+server:
+  forward-headers-strategy: framework  # Derrière un reverse proxy ou un gateway, ceci permet à l'URL absolue de prendre le bon hôte et le bon schéma

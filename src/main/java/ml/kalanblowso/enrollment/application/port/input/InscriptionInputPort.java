@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -48,7 +49,7 @@ public class InscriptionInputPort implements InscriptionUseCase {
                 cmd.learnerId(), cmd.schoolYearId());
         Enrollment candidat = new Enrollment(
                 new EnrollmentId(UUID.randomUUID()), cmd.learnerId(), cmd.schoolYearId(),
-                EnrollmentStatus.ACTIVE, LocalDate.now()
+                EnrollmentStatus.ACTIVE, LocalDate.now(ZoneId.systemDefault())
         );
         Enrollment.verifierPasDeDoublon(existantes, candidat);
 

@@ -6,7 +6,7 @@ import java.util.UUID;
  * Commande de creation d'un apprenant.
  */
 public record CreateLearnerCmd(
-        java.util.UUID personneId,
+        UUID personneId,
         String matricule,
         boolean statutActif,
         UUID actorId,

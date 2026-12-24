@@ -3,7 +3,6 @@ package ml.kalanblowso.communication.domain.model;
 import ml.kalanblowso.communication.domain.vo.NotificationId;
 
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * Notification envoyee a un destinataire via un canal donne.

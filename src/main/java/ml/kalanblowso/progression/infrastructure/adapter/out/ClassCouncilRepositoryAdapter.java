@@ -33,7 +33,15 @@ public class ClassCouncilRepositoryAdapter implements ClassCouncilRepository {
         classCouncilJpaRepository.save(new ClassCouncilJpaEntity(
                 council.id(),
                 council.classId(),
-                council.periodId()
+                council.periodId(),
+                council.campaignId()
         ));
+    }
+
+    @Override
+    public java.util.List<ClassCouncil> findByCampaignId(java.util.UUID campaignId) {
+        return classCouncilJpaRepository.findByCampaignId(campaignId).stream()
+                .map(ClassCouncilJpaEntity::toDomaine)
+                .toList();
     }
 }

@@ -1,11 +1,14 @@
 package ml.kalanblowso.teaching.application.service;
 
+import org.springframework.stereotype.Service;
+
 import ml.kalanblowso.teaching.application.command.CreateTimetableCmd;
 import ml.kalanblowso.teaching.application.port.in.CreateTimetableUseCase;
 import ml.kalanblowso.teaching.application.port.output.TimetableRepository;
 
 import java.util.UUID;
 
+@Service
 public class CreateTimetableService implements CreateTimetableUseCase {
 
     private final TimetableRepository timetableRepository;

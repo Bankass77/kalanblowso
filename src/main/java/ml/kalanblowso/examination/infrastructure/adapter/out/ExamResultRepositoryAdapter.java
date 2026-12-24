@@ -29,6 +29,13 @@ public class ExamResultRepositoryAdapter implements ExamResultRepository {
     }
 
     @Override
+    public java.util.List<ExamResult> findByCampaignId(UUID campaignId) {
+        return resultJpaRepository.findByCampaignId(campaignId).stream()
+                .map(ExamResultJpaEntity::toDomaine)
+                .toList();
+    }
+
+    @Override
     public void save(ExamResult result) {
         resultJpaRepository.save(new ExamResultJpaEntity(
                 UUID.randomUUID(),

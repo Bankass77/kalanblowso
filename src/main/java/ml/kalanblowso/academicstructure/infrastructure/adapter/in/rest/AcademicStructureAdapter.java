@@ -5,6 +5,7 @@ import ml.kalanblowso.academicstructure.api.SchoolClassView;
 import ml.kalanblowso.academicstructure.application.port.output.SchoolClassRepository;
 import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
 import ml.kalanblowso.academicstructure.infrastructure.adapter.out.mapper.SchoolClassMapper;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,7 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/school-classes")
+@RequestMapping(value = "/api/{version}/school-classes", version = "1")
 public class AcademicStructureAdapter implements AcademicStructureFacade {
 
     private final SchoolClassRepository schoolClassRepository;
@@ -23,19 +24,17 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     }
 
     @Override
-    public Optional<SchoolClassView> findSchoolClass(SchoolClassId id) {
+    public Optional<SchoolClassView> findSchoolClass(@NonNull SchoolClassId id) {
         return schoolClassRepository.findById(id).map(SchoolClassMapper.INSTANCE::toView);
     }
 
     @Override
-    public List<SchoolClassView> findClassesByEtablissement(UUID etablissementId, String anneeScolaire) {
+    public List<SchoolClassView> findClassesByEtablissement(@NonNull UUID etablissementId,@NonNull String anneeScolaire) {
         List<ml.kalanblowso.academicstructure.domain.model.SchoolClass> classes =
                 schoolClassRepository.findByEtablissementId(etablissementId);
-        if (anneeScolaire != null) {
-            classes = classes.stream()
-                    .filter(c -> c.anneeScolaire().equals(anneeScolaire))
-                    .toList();
-        }
+        classes = classes.stream()
+                .filter(c -> c.anneeScolaire().equals(anneeScolaire))
+                .toList();
         return classes.stream().map(SchoolClassMapper.INSTANCE::toView).toList();
     }
 
@@ -47,7 +46,7 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SchoolClassView> getSchoolClass(@PathVariable String id) {
+    public ResponseEntity<SchoolClassView> getSchoolClass(@PathVariable @NonNull String id) {
         return findSchoolClass(new SchoolClassId(UUID.fromString(id)))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

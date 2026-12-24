@@ -30,6 +30,13 @@ public class NotificationRepositoryAdapter implements NotificationRepository {
     }
 
     @Override
+    public java.util.List<Notification> findByRecipientId(String recipientId) {
+        return notificationJpaRepository.findByRecipientId(recipientId).stream()
+                .map(NotificationJpaEntity::toDomaine)
+                .toList();
+    }
+
+    @Override
     public void save(Notification notification) {
         notificationJpaRepository.save(new NotificationJpaEntity(
                 notification.id().getId(),

@@ -14,15 +14,19 @@ class GradeTest {
     @Test
     void shouldRejectGradeOutsideScaleBounds() {
         GradingScale scale = new GradingScale(UUID.randomUUID(), 0, 20);
-
-        assertThatThrownBy(() -> new Grade(
-                new GradeId(UUID.randomUUID()),
-                new EvaluationId(UUID.randomUUID()),
-                UUID.randomUUID(),
-                25,
-                GradeStatus.NORMAL,
-                scale
-        ))
+        GradeId gradeId = new GradeId(UUID.randomUUID());
+        EvaluationId evaluationId = new EvaluationId(UUID.randomUUID());
+        UUID learnerId = UUID.randomUUID();
+        assertThatThrownBy(() -> {
+            new Grade(
+                    gradeId,
+                    evaluationId,
+                    learnerId,
+                    25,
+                    GradeStatus.NORMAL,
+                    scale
+            );
+        })
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("hors echelle");
     }

@@ -1,5 +1,7 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.organization.domain.model.StatutReference;
 import jakarta.persistence.*;
 import java.util.UUID;
@@ -7,6 +9,8 @@ import java.util.UUID;
 /**
  * Entite JPA pour le referentiel TypeStructureAdministrative.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "type_structure_administrative")
 public class TypeStructureAdministrativeEntity {
@@ -40,14 +44,4 @@ public class TypeStructureAdministrativeEntity {
         this.statut = statut;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
-    public String getLibelle() { return libelle; }
-    public void setLibelle(String libelle) { this.libelle = libelle; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public StatutReference getStatut() { return statut; }
-    public void setStatut(StatutReference statut) { this.statut = statut; }
 }

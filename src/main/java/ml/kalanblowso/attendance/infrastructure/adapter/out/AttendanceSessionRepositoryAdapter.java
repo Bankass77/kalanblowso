@@ -2,11 +2,9 @@ package ml.kalanblowso.attendance.infrastructure.adapter.out;
 
 import ml.kalanblowso.attendance.application.port.output.AttendanceRecordRepository;
 import ml.kalanblowso.attendance.application.port.output.AttendanceSessionRepository;
-import ml.kalanblowso.attendance.domain.model.AbsenceJustification;
 import ml.kalanblowso.attendance.domain.model.AttendanceRecord;
 import ml.kalanblowso.attendance.domain.model.AttendanceSession;
 import ml.kalanblowso.attendance.domain.vo.AttendanceSessionId;
-import ml.kalanblowso.attendance.infrastructure.adapter.out.persistence.jpa.entity.AbsenceJustificationJpaEntity;
 import ml.kalanblowso.attendance.infrastructure.adapter.out.persistence.jpa.entity.AttendanceRecordJpaEntity;
 import ml.kalanblowso.attendance.infrastructure.adapter.out.persistence.jpa.entity.AttendanceSessionJpaEntity;
 import ml.kalanblowso.attendance.infrastructure.adapter.out.persistence.jpa.repository.AbsenceJustificationJpaRepository;
@@ -57,12 +55,19 @@ public class AttendanceSessionRepositoryAdapter implements AttendanceSessionRepo
     }
 
     @Override
-    public void save(AttendanceRecord record) {
+    public java.util.List<AttendanceRecord> findBySessionId(AttendanceSessionId sessionId) {
+        return recordJpaRepository.findBySessionId(sessionId.getId()).stream()
+                .map(AttendanceRecordJpaEntity::toDomaine)
+                .toList();
+    }
+
+    @Override
+    public void save(AttendanceRecord attendanceRecord) {
         recordJpaRepository.save(new AttendanceRecordJpaEntity(
                 UUID.randomUUID(),
-                record.enrollmentId(),
-                record.sessionId().getId(),
-                record.status()
+                attendanceRecord.enrollmentId(),
+                attendanceRecord.sessionId().getId(),
+                attendanceRecord.status()
         ));
     }
 }

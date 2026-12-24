@@ -1,11 +1,16 @@
 package ml.kalanblowso.identityaccess.infrastructure.adapter.out.persistence.jpa.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.UUID;
 
 /**
  * Entite JPA pour l'aggregat Role.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "role", uniqueConstraints = @UniqueConstraint(columnNames = "code"))
 public class RoleEntity {
@@ -37,14 +42,4 @@ public class RoleEntity {
         this.actif = actif;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
-    public String getLibelle() { return libelle; }
-    public void setLibelle(String libelle) { this.libelle = libelle; }
-    public boolean isSysteme() { return systeme; }
-    public void setSysteme(boolean systeme) { this.systeme = systeme; }
-    public boolean isActif() { return actif; }
-    public void setActif(boolean actif) { this.actif = actif; }
 }

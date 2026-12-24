@@ -8,7 +8,6 @@ import ml.kalanblowso.schoolyear.infrastructure.adapter.out.persistence.jpa.repo
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
-import java.util.List;
 
 @Component
 public class SchoolYearRepositoryAdapter implements SchoolYearRepository {

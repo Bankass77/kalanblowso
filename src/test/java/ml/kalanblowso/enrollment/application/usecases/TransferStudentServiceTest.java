@@ -3,7 +3,6 @@ package ml.kalanblowso.enrollment.application.usecases;
 import ml.kalanblowso.enrollment.application.command.TransferStudentCmd;
 import ml.kalanblowso.enrollment.application.port.output.EnrollmentRepository;
 import ml.kalanblowso.enrollment.application.port.input.TransferStudentInputPort;
-import ml.kalanblowso.enrollment.application.usecases.TransferStudentUseCase;
 import ml.kalanblowso.enrollment.domain.model.Enrollment;
 import ml.kalanblowso.enrollment.domain.model.EnrollmentStatus;
 import ml.kalanblowso.enrollment.domain.vo.EnrollmentId;

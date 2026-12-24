@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 class RattachementAdapterTest {
 
     private final RattachementUseCase rattachementUseCase = mock(RattachementUseCase.class);
-    private final RattachementAdapter adapter = new RattachementAdapter(rattachementUseCase);
+    private final RattachementAdapter adapter = new RattachementAdapter(rattachementUseCase, "/{id}");
 
     private static final UUID ID_1 = UUID.fromString("11111111-1111-1111-1111-111111111111");
     private static final UUID ETABLISSEMENT_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");

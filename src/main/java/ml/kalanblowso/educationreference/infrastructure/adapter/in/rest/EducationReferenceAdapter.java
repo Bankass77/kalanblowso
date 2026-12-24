@@ -3,11 +3,12 @@ package ml.kalanblowso.educationreference.infrastructure.adapter.in.rest;
 import ml.kalanblowso.educationreference.application.usecases.EducationReferenceUseCase;
 import ml.kalanblowso.educationreference.api.StudyLevelView;
 import ml.kalanblowso.educationreference.domain.vo.ReferenceId;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/study-levels")
+@RequestMapping(value = "/api/{version}/study-levels", version = "1")
 public class EducationReferenceAdapter {
 
     private final EducationReferenceUseCase useCase;
@@ -17,7 +18,7 @@ public class EducationReferenceAdapter {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<StudyLevelView> getStudyLevel(@PathVariable ReferenceId id) {
+    public ResponseEntity<StudyLevelView> getStudyLevel(@PathVariable @NonNull ReferenceId id) {
         StudyLevelView view = useCase.findStudyLevel(id);
         return ResponseEntity.ok(view);
     }

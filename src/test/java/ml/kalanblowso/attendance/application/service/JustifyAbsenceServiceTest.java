@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 class JustifyAbsenceServiceTest {
@@ -23,13 +22,13 @@ class JustifyAbsenceServiceTest {
         UUID attendanceRecordId = UUID.randomUUID();
         UUID deciderId = UUID.randomUUID();
 
-        AttendanceRecord record = new AttendanceRecord(
+        AttendanceRecord attendanceRecord = new AttendanceRecord(
                 UUID.randomUUID(),
                 new AttendanceSessionId(UUID.randomUUID()),
                 "ABSENT"
         );
 
-        when(recordRepository.findById(attendanceRecordId)).thenReturn(Optional.of(record));
+        when(recordRepository.findById(attendanceRecordId)).thenReturn(Optional.of(attendanceRecord));
 
         JustifyAbsenceCmd cmd = new JustifyAbsenceCmd(
                 attendanceRecordId,

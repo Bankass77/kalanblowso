@@ -1,5 +1,7 @@
 package ml.kalanblowso.communication.application.service;
 
+import org.springframework.stereotype.Service;
+
 import ml.kalanblowso.communication.application.command.SendNotificationCmd;
 import ml.kalanblowso.communication.application.port.in.SendNotificationUseCase;
 import ml.kalanblowso.communication.application.port.output.NotificationProviderPort;
@@ -7,8 +9,7 @@ import ml.kalanblowso.communication.application.port.output.NotificationReposito
 import ml.kalanblowso.communication.domain.model.Notification;
 import ml.kalanblowso.communication.domain.vo.NotificationId;
 
-import java.util.UUID;
-
+@Service
 public class SendNotificationService implements SendNotificationUseCase {
 
     private final NotificationRepository repository;

@@ -4,7 +4,6 @@ import ml.kalanblowso.attendance.infrastructure.adapter.out.persistence.jpa.enti
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Repository

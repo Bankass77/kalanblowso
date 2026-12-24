@@ -12,9 +12,13 @@ class StudyLevelTest {
 
     @Test
     void devraitRejeterCycleNul() {
-        assertThatThrownBy(() -> new StudyLevel(
-                new ReferenceId(UUID.randomUUID()), null, "6e annee", 6, true
-        ))
+        ReferenceId referenceId = new ReferenceId(UUID.randomUUID());
+        assertThatThrownBy(() -> {
+
+            new StudyLevel(
+                    referenceId, null, "6e annee", 6, true
+            );
+        })
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("Le cycle");
     }

@@ -3,7 +3,6 @@ package ml.kalanblowso.attendance.domain.model;
 import ml.kalanblowso.attendance.domain.vo.AttendanceSessionId;
 
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * Seance d'appel pour une classe donnee.

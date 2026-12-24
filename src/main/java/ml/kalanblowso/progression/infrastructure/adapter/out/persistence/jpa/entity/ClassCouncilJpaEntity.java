@@ -22,15 +22,23 @@ public class ClassCouncilJpaEntity {
     @Column(name = "period_id", nullable = false)
     private String periodId;
 
+    @Column(name = "campaign_id", columnDefinition = "UUID")
+    private UUID campaignId;
+
     public ClassCouncilJpaEntity() {}
 
     public ClassCouncilJpaEntity(UUID id, String classId, String periodId) {
+        this(id, classId, periodId, null);
+    }
+
+    public ClassCouncilJpaEntity(UUID id, String classId, String periodId, UUID campaignId) {
         this.id = id;
         this.classId = classId;
         this.periodId = periodId;
+        this.campaignId = campaignId;
     }
 
     public ClassCouncil toDomaine() {
-        return new ClassCouncil(id, classId, periodId);
+        return new ClassCouncil(id, classId, periodId, campaignId);
     }
 }

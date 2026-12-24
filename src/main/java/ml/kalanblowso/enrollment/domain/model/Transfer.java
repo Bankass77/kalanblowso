@@ -1,7 +1,5 @@
 package ml.kalanblowso.enrollment.domain.model;
 
-import ml.kalanblowso.enrollment.domain.model.ModelValidation;
-
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;

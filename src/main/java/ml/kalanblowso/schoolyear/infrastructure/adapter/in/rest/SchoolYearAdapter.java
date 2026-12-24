@@ -9,6 +9,7 @@ import ml.kalanblowso.schoolyear.application.usecases.OpenSchoolYearUseCase;
 import ml.kalanblowso.schoolyear.application.command.OpenSchoolYearCmd;
 import ml.kalanblowso.schoolyear.domain.vo.SchoolYearId;
 import ml.kalanblowso.schoolyear.infrastructure.adapter.out.mapper.SchoolYearMapper;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,7 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/school-years")
+@RequestMapping(value = "/api/{version}/school-years", version = "1")
 public class SchoolYearAdapter implements SchoolYearFacade {
 
     private final OpenSchoolYearUseCase openUseCase;
@@ -37,20 +38,20 @@ public class SchoolYearAdapter implements SchoolYearFacade {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SchoolYearView> getSchoolYear(@PathVariable String id) {
+    public ResponseEntity<SchoolYearView> getSchoolYear(@PathVariable @NonNull String id) {
         return findSchoolYear(new SchoolYearId(UUID.fromString(id)))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/{id}/open")
-    public ResponseEntity<Void> open(@PathVariable String id) {
+    public ResponseEntity<Void> open(@PathVariable @NonNull String id) {
         openUseCase.ouvrir(new OpenSchoolYearCmd(new SchoolYearId(UUID.fromString(id))));
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/close")
-    public ResponseEntity<Void> close(@PathVariable String id) {
+    public ResponseEntity<Void> close(@PathVariable @NonNull String id) {
         closeUseCase.fermer(new CloseSchoolYearCmd(new SchoolYearId(UUID.fromString(id)), "cloture via API"));
         return ResponseEntity.ok().build();
     }

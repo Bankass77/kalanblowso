@@ -25,7 +25,7 @@ public class GradeJpaEntity {
     @Column(name = "learner_id", columnDefinition = "UUID", nullable = false)
     private UUID learnerId;
 
-    @Column(name = "value")
+    @Column(name = "\"value\"")
     private Integer value;
 
     @Enumerated(EnumType.STRING)

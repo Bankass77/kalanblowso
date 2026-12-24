@@ -11,8 +11,9 @@ class NotificationTest {
 
     @Test
     void shouldRequireRecipientAndChannelAndContent() {
+        NotificationId notificationId = new NotificationId(UUID.randomUUID());
         assertThatThrownBy(() -> new Notification(
-                new NotificationId(UUID.randomUUID()),
+                notificationId,
                 null,
                 "email",
                 "Bonjour {{prenom}}"
@@ -20,21 +21,26 @@ class NotificationTest {
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("destinataire");
 
+        String string = UUID.randomUUID().toString();
         assertThatThrownBy(() -> new Notification(
-                new NotificationId(UUID.randomUUID()),
-                UUID.randomUUID().toString(),
+                notificationId,
+                string,
                 null,
                 "Bonjour {{prenom}}"
         ))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("canal");
 
-        assertThatThrownBy(() -> new Notification(
-                new NotificationId(UUID.randomUUID()),
-                UUID.randomUUID().toString(),
-                "email",
-                null
-        ))
+
+        assertThatThrownBy(() -> {
+
+            new Notification(
+                    notificationId,
+                    string,
+                    "email",
+                    null
+            );
+        })
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("contenu");
     }

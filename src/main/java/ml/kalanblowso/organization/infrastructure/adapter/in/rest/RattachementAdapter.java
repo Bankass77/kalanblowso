@@ -14,6 +14,7 @@ import ml.kalanblowso.organization.domain.dto.RattachementGroupeDto;
 import ml.kalanblowso.organization.domain.dto.RattachementGeographiqueEtablissementDto;
 import ml.kalanblowso.organization.domain.dto.RelationHierarchiqueGeographiqueDto;
 import ml.kalanblowso.organization.domain.vo.Id;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -26,17 +27,19 @@ import java.util.UUID;
 @RequestMapping(value = "/api/{version}/rattachements", version = "1")
 public class RattachementAdapter {
 
-    private static final String ID_PATH = "/{id}";
+    @Value("${api.paths.id:/{id}}")
+    private final String idPath ;
     private final RattachementUseCase rattachementUseCase;
 
-    public RattachementAdapter(RattachementUseCase rattachementUseCase) {
+    public RattachementAdapter(RattachementUseCase rattachementUseCase, @Value("${api.paths.id:/{id}}") String idPath) {
         this.rattachementUseCase = rattachementUseCase;
+        this.idPath = idPath;
     }
 
     @PostMapping("/administratifs")
     public ResponseEntity<Id> creerRattachementAdministratif(@RequestBody @Valid CreerRattachementAdministratifCmd cmd) {
         Id id = rattachementUseCase.creerRattachementAdministratif(cmd);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(idPath).buildAndExpand(id.getId().toString()).toUri();
         return ResponseEntity.created(location).body(id);
     }
 
@@ -53,7 +56,7 @@ public class RattachementAdapter {
     @PostMapping("/administratifs-groupes")
     public ResponseEntity<Id> creerRattachementAdministratifGroupe(@RequestBody @Valid CreerRattachementAdministratifGroupeCmd cmd) {
         Id id = rattachementUseCase.creerRattachementAdministratifGroupe(cmd);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(idPath).buildAndExpand(id.getId().toString()).toUri();
         return ResponseEntity.created(location).body(id);
     }
 
@@ -65,7 +68,7 @@ public class RattachementAdapter {
     @PostMapping("/groupes")
     public ResponseEntity<Id> creerRattachementGroupe(@RequestBody @Valid CreerRattachementGroupeCmd cmd) {
         Id id = rattachementUseCase.creerRattachementGroupe(cmd);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(idPath).buildAndExpand(id.getId().toString()).toUri();
         return ResponseEntity.created(location).body(id);
     }
 
@@ -82,7 +85,7 @@ public class RattachementAdapter {
     @PostMapping("/geographiques")
     public ResponseEntity<Id> creerRattachementGeographique(@RequestBody @Valid CreerRattachementGeographiqueEtablissementCmd cmd) {
         Id id = rattachementUseCase.creerRattachementGeographiqueEtablissement(cmd);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(idPath).buildAndExpand(id.getId().toString()).toUri();
         return ResponseEntity.created(location).body(id);
     }
 
@@ -99,7 +102,7 @@ public class RattachementAdapter {
     @PostMapping("/relations-hierarchiques")
     public ResponseEntity<Id> creerRelationHierarchique(@RequestBody @Valid CreerRelationHierarchiqueGeographiqueCmd cmd) {
         Id id = rattachementUseCase.creerRelationHierarchiqueGeographique(cmd);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(idPath).buildAndExpand(id.getId().toString()).toUri();
         return ResponseEntity.created(location).body(id);
     }
 

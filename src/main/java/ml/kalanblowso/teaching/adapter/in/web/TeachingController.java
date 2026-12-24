@@ -27,7 +27,7 @@ public class TeachingController {
     }
 
     @GetMapping("/timetables")
-    public ResponseEntity<?> timetablesForClass(@RequestParam String className) {
+    public ResponseEntity<Object> timetablesForClass(@RequestParam String className) {
         return ResponseEntity.ok().build();
     }
 

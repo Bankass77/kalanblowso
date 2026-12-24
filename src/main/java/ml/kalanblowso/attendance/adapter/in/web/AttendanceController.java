@@ -28,9 +28,9 @@ public class AttendanceController {
     }
 
     @PostMapping
-    public ResponseEntity<?> recordPresence(@RequestParam UUID enrollmentId,
+    public ResponseEntity<Object> recordPresence(@RequestParam UUID enrollmentId,
                                             @RequestParam String status) {
-        recordPresenceUseCase.record(new RecordPresenceCmd(
+        recordPresenceUseCase.recordPresence(new RecordPresenceCmd(
                 enrollmentId, UUID.randomUUID(), status
         ));
         return ResponseEntity.ok().build();

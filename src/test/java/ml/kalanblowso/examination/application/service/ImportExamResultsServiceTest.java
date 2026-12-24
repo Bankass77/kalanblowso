@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
@@ -40,8 +39,9 @@ class ImportExamResultsServiceTest {
         String candidateId = "CAND-001";
         String examCode = "MATH-001";
 
-        // Create existing result
-        new ExamResult(campaignId, candidateId, examCode, 14.5);
+        // Existing result already persisted for this campaign
+        when(repository.findByCampaignId(campaignId)).thenReturn(java.util.List.of(
+                new ExamResult(campaignId, candidateId, examCode, 14.5)));
 
         ImportExamResultsCmd cmd = new ImportExamResultsCmd(
                 campaignId,

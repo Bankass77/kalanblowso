@@ -1,11 +1,16 @@
 package ml.kalanblowso.identityaccess.infrastructure.adapter.out.persistence.jpa.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.UUID;
 
 /**
  * Entite JPA pour l'aggregat User.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "app_user", uniqueConstraints = @UniqueConstraint(columnNames = "login"))
 public class UserEntity {
@@ -33,12 +38,4 @@ public class UserEntity {
         this.actif = actif;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getLogin() { return login; }
-    public void setLogin(String login) { this.login = login; }
-    public String getPasswordHash() { return passwordHash; }
-    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
-    public boolean isActif() { return actif; }
-    public void setActif(boolean actif) { this.actif = actif; }
 }

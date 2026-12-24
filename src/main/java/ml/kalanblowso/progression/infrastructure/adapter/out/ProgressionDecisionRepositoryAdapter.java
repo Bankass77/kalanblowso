@@ -29,6 +29,13 @@ public class ProgressionDecisionRepositoryAdapter implements ProgressionDecision
     }
 
     @Override
+    public java.util.List<ProgressionDecision> findByClassCouncilId(java.util.UUID classCouncilId) {
+        return progressionDecisionJpaRepository.findByClassCouncilId(classCouncilId).stream()
+                .map(ProgressionDecisionJpaEntity::toDomaine)
+                .toList();
+    }
+
+    @Override
     public void save(ProgressionDecision decision) {
         progressionDecisionJpaRepository.save(new ProgressionDecisionJpaEntity(
                 decision.id(),

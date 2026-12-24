@@ -1,12 +1,17 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.UUID;
 
 /**
  * Entite JPA pour le rattachement administratif groupe scolaire <-> structure administrative.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "rattachement_administratif_groupe")
 public class RattachementAdministratifGroupeEntity {
@@ -40,14 +45,4 @@ public class RattachementAdministratifGroupeEntity {
         this.validiteFin = validiteFin;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public UUID getGroupeScolaireId() { return groupeScolaireId; }
-    public void setGroupeScolaireId(UUID groupeScolaireId) { this.groupeScolaireId = groupeScolaireId; }
-    public UUID getStructureAdministrativeId() { return structureAdministrativeId; }
-    public void setStructureAdministrativeId(UUID structureAdministrativeId) { this.structureAdministrativeId = structureAdministrativeId; }
-    public LocalDate getValiditeDebut() { return validiteDebut; }
-    public void setValiditeDebut(LocalDate validiteDebut) { this.validiteDebut = validiteDebut; }
-    public LocalDate getValiditeFin() { return validiteFin; }
-    public void setValiditeFin(LocalDate validiteFin) { this.validiteFin = validiteFin; }
 }

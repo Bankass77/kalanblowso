@@ -19,7 +19,11 @@ class UserTest {
 
     @Test
     void devraitRejeterLoginVide() {
-        assertThatThrownBy(() -> new User(new UserId(UUID.randomUUID()), "", "password", true))
+        UserId userId = new UserId(UUID.randomUUID());
+        assertThatThrownBy(() -> {
+
+            new User(userId, "", "password", true);
+        })
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Le login est obligatoire");
     }

@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-class-council-campaign
+      author: kalanblowso
+      comment: Ajout de campaign_id a class_council (rattachement campagne de progression)
+      changes:
+        - addColumn:
+            tableName: class_council
+            columns:
+              - column:
+                  name: campaign_id
+                  type: uuid

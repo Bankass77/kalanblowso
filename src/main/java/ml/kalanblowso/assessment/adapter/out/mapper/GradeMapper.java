@@ -4,6 +4,7 @@ import ml.kalanblowso.assessment.api.GradeView;
 import ml.kalanblowso.assessment.api.ReportCardView;
 import ml.kalanblowso.assessment.domain.dto.GradeDto;
 import ml.kalanblowso.assessment.domain.dto.ReportCardDto;
+import ml.kalanblowso.assessment.domain.model.Grade;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -12,7 +13,7 @@ public interface GradeMapper {
 
     GradeMapper INSTANCE = Mappers.getMapper(GradeMapper.class);
 
-    GradeDto toDto(ml.kalanblowso.assessment.domain.model.Grade grade);
+    GradeDto toDto(Grade grade);
 
     GradeView toView(GradeDto dto);
 

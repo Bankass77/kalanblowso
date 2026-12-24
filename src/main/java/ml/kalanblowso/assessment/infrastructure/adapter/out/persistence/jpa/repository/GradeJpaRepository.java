@@ -1,8 +1,6 @@
 package ml.kalanblowso.assessment.infrastructure.adapter.out.persistence.jpa.repository;
 
 import ml.kalanblowso.assessment.infrastructure.adapter.out.persistence.jpa.entity.GradeJpaEntity;
-import ml.kalanblowso.assessment.domain.vo.EvaluationId;
-import ml.kalanblowso.assessment.domain.vo.GradeId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

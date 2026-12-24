@@ -1,7 +1,5 @@
 package ml.kalanblowso.assessment.domain.model;
 
-import ml.kalanblowso.assessment.domain.vo.EvaluationId;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;

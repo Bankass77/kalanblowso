@@ -35,7 +35,7 @@ public class TimetableJpaEntity {
     }
 
     public Timetable toDomaine() {
-        return new ml.kalanblowso.teaching.domain.model.Timetable(
+        return new Timetable(
                 id, classId, period, roomId
         );
     }

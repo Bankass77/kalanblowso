@@ -1,5 +1,7 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.organization.domain.model.StatutGroupeScolaire;
 import jakarta.persistence.*;
 import java.util.UUID;
@@ -7,6 +9,8 @@ import java.util.UUID;
 /**
  * Entite JPA pour l'aggregat GroupeScolaire.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "groupe_scolaire")
 public class GroupeScolaireEntity {
@@ -41,14 +45,4 @@ public class GroupeScolaireEntity {
         this.statut = statut;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
-    public String getNomOfficiel() { return nomOfficiel; }
-    public void setNomOfficiel(String nomOfficiel) { this.nomOfficiel = nomOfficiel; }
-    public String getNomUsuel() { return nomUsuel; }
-    public void setNomUsuel(String nomUsuel) { this.nomUsuel = nomUsuel; }
-    public StatutGroupeScolaire getStatut() { return statut; }
-    public void setStatut(StatutGroupeScolaire statut) { this.statut = statut; }
 }

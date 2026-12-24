@@ -4,6 +4,8 @@ import lombok.Getter;
 import lombok.Setter;
 import ml.kalanblowso.teaching.domain.model.TeachingSession;
 import jakarta.persistence.*;
+import ml.kalanblowso.teaching.domain.vo.TeacherId;
+
 import java.util.UUID;
 
 @Setter
@@ -43,8 +45,8 @@ public class TeachingSessionJpaEntity {
     }
 
     public TeachingSession toDomaine() {
-        return new ml.kalanblowso.teaching.domain.model.TeachingSession(
-                new ml.kalanblowso.teaching.domain.vo.TeacherId(teacherId),
+        return new TeachingSession(
+                new TeacherId(teacherId),
                 classId, period, subjectId, roomId
         );
     }

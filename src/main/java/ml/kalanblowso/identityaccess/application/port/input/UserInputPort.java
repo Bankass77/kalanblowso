@@ -5,8 +5,12 @@ import ml.kalanblowso.identityaccess.application.command.CreateUserCmd;
 import ml.kalanblowso.identityaccess.application.port.output.RoleOutputPort;
 import ml.kalanblowso.identityaccess.application.port.output.UserOutputPort;
 import ml.kalanblowso.identityaccess.application.usecases.UserUseCase;
+import ml.kalanblowso.identityaccess.domain.model.User;
+import ml.kalanblowso.identityaccess.domain.vo.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import static java.util.UUID.randomUUID;
 
 @Transactional
 @Service
@@ -31,13 +35,13 @@ public class UserInputPort implements UserUseCase {
     }
 
     @Override
-    public ml.kalanblowso.identityaccess.domain.vo.UserId creerUtilisateur(CreateUserCmd cmd) {
+    public UserId creerUtilisateur(CreateUserCmd cmd) {
         if (userOutputPort.existsByLogin(cmd.login())) {
             throw new IllegalArgumentException("Le login existe deja");
         }
 
-        ml.kalanblowso.identityaccess.domain.model.User user = new ml.kalanblowso.identityaccess.domain.model.User(
-                new ml.kalanblowso.identityaccess.domain.vo.UserId(java.util.UUID.randomUUID()),
+        User user = new User(
+                new UserId(randomUUID()),
                 cmd.login(),
                 cmd.passwordHash(),
                 true

@@ -62,7 +62,6 @@ class AcademicStructureControllerTest {
 
         // when GET /api/school-classes/{id}
         var response = adapter.getSchoolClass(classe.id().getId().toString());
-
         // then 200 avec la vue
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody().id()).isEqualTo(classe.id());

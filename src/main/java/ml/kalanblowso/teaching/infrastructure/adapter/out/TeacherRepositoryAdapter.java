@@ -8,7 +8,6 @@ import ml.kalanblowso.teaching.domain.model.TeacherAssignment;
 import ml.kalanblowso.teaching.domain.vo.TeacherId;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.entity.TeacherAssignmentJpaEntity;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.entity.TeacherJpaEntity;
-import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.entity.TimetableJpaEntity;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.repository.TeacherAssignmentJpaRepository;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.repository.TeacherJpaRepository;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.repository.TimetableJpaRepository;

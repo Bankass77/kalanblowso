@@ -14,13 +14,13 @@ class AttendanceRecordTest {
         UUID enrollmentId = UUID.randomUUID();
         AttendanceSessionId sessionId = new AttendanceSessionId(UUID.randomUUID());
 
-        AttendanceRecord record = new AttendanceRecord(
+        AttendanceRecord attendanceRecord = new AttendanceRecord(
                 enrollmentId,
                 sessionId,
                 "PRESENT"
         );
 
-        assertThat(record.enrollmentId()).isEqualTo(enrollmentId);
-        assertThat(record.sessionId()).isEqualTo(sessionId);
+        assertThat(attendanceRecord.enrollmentId()).isEqualTo(enrollmentId);
+        assertThat(attendanceRecord.sessionId()).isEqualTo(sessionId);
     }
 }

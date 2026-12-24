@@ -4,11 +4,9 @@ import ml.kalanblowso.progression.application.command.RecordProgressionDecisionC
 import ml.kalanblowso.progression.application.port.in.RecordProgressionDecisionUseCase;
 import ml.kalanblowso.progression.application.port.output.ClassCouncilRepository;
 import ml.kalanblowso.progression.application.port.output.ProgressionDecisionRepository;
-import ml.kalanblowso.progression.domain.model.ProgressionDecision;
 import ml.kalanblowso.progression.domain.model.ProgressionDecisionStatus;
 import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -36,7 +34,7 @@ class RecordProgressionDecisionServiceTest {
         when(decisionRepository.existsById(any())).thenReturn(false);
 
         // Should require complete data - missing learner results/attendance
-        assertThatThrownBy(() -> service.record(cmd))
+        assertThatThrownBy(() -> service.recordProgressionOfStudent(cmd))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("données incomplètes");
     }

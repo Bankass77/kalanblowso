@@ -4,9 +4,10 @@ import ml.kalanblowso.progression.infrastructure.adapter.out.persistence.jpa.ent
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 @Repository
 public interface ClassCouncilJpaRepository extends JpaRepository<ClassCouncilJpaEntity, UUID> {
+    List<ClassCouncilJpaEntity> findByCampaignId(UUID campaignId);
 }

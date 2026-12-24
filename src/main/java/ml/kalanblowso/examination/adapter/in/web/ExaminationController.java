@@ -4,6 +4,7 @@ import ml.kalanblowso.examination.application.port.in.CreateExamCampaignUseCase;
 import ml.kalanblowso.examination.application.port.in.ImportExamResultsUseCase;
 import ml.kalanblowso.examination.api.ExaminationFacade;
 import ml.kalanblowso.examination.api.ExamResultView;
+import ml.kalanblowso.examination.domain.vo.ExamCampaignId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,7 +32,7 @@ public class ExaminationController {
             @RequestParam UUID campaign,
             @RequestParam String learner) {
         return ResponseEntity.ok(examinationFacade.findResults(
-                new ml.kalanblowso.examination.domain.vo.ExamCampaignId(campaign)
+                new ExamCampaignId(campaign)
         ).orElse(List.of()));
     }
 }

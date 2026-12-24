@@ -12,6 +12,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class SchoolYearTest {
 
     private static final UUID ETABLISSEMENT_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+    public static final LocalDate DATE_DEBUT = LocalDate.of(2024, 11, 1);
+    public static final LocalDate DATE_FIN = LocalDate.of(2025, 1, 31);
+    public static final UUID RANDOM_UUID = UUID.randomUUID();
+    public static final SchoolPeriod SCHOOL_PERIOD_CHEVAUCHANTE = new SchoolPeriod(
+            RANDOM_UUID, "Trimestre 2",
+            DATE_DEBUT, DATE_FIN, true
+    );
 
     @Test
     void shouldRejectOverlappingPeriods() {
@@ -27,10 +34,7 @@ class SchoolYearTest {
 
         // when ajouter une periode chevauchante 2024-11-01 .. 2025-01-31
         // then IllegalArgumentException (chevauchement interdit)
-        assertThatThrownBy(() -> annee.ajouterPeriode(new SchoolPeriod(
-                UUID.randomUUID(), "Trimestre 2",
-                LocalDate.of(2024, 11, 1), LocalDate.of(2025, 1, 31), true
-        )))
+        assertThatThrownBy(() -> annee.ajouterPeriode(SCHOOL_PERIOD_CHEVAUCHANTE))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("chevauch");
     }

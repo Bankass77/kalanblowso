@@ -1,11 +1,16 @@
 package ml.kalanblowso.studentregistry.infrastructure.adapter.out.persistence.jpa.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.UUID;
 
 /**
  * Entite JPA pour Person.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "person")
 public class PersonEntity {
@@ -29,10 +34,4 @@ public class PersonEntity {
         this.prenoms = prenoms;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
-    public String getPrenoms() { return prenoms; }
-    public void setPrenoms(String prenoms) { this.prenoms = prenoms; }
 }

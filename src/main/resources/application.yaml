@@ -1,7 +1,10 @@
 spring:
   application:
     name: kalanblowso
-
+  mvc:
+    apiversion:
+      use:
+        path-segment: 1
   docker:
     compose:
       enabled: true  # Docker compose est désactivé pour l'instant
@@ -20,3 +23,7 @@ spring:
     enabled: true
     change-log: classpath:/db/changelog/db.changelog-master.yaml
     drop-first: true  # Développement : recrée le schéma à chaque démarrage. À désactiver en production.
+
+api:
+  paths:
+    id: /{id}

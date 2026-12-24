@@ -1,6 +1,5 @@
 package ml.kalanblowso.schoolyear.domain.model;
 
-import java.text.Normalizer;
 import java.util.Objects;
 
 public final class ModelValidation {

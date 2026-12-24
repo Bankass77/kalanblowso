@@ -3,6 +3,7 @@ package ml.kalanblowso.assessment.application.service;
 import ml.kalanblowso.assessment.application.command.GenerateReportCardCmd;
 import ml.kalanblowso.assessment.application.port.in.GenerateReportCardUseCase;
 import ml.kalanblowso.assessment.application.port.output.GradeRepository;
+import ml.kalanblowso.assessment.application.port.output.ReportCardRepository;
 import ml.kalanblowso.assessment.domain.model.Grade;
 import ml.kalanblowso.assessment.domain.model.GradeStatus;
 import ml.kalanblowso.assessment.domain.model.GradingScale;
@@ -21,8 +22,9 @@ class GenerateReportCardServiceTest {
     @Test
     void shouldProduceReproducibleSnapshotWithCalculationVersion() {
         GradeRepository gradeRepository = mock(GradeRepository.class);
+        ReportCardRepository reportCardRepository = mock(ReportCardRepository.class);
 
-        GenerateReportCardUseCase service = new GenerateReportCardService(gradeRepository);
+        GenerateReportCardUseCase service = new GenerateReportCardService(gradeRepository, reportCardRepository);
 
         GenerateReportCardCmd cmd = new GenerateReportCardCmd(
                 UUID.randomUUID(),
@@ -46,5 +48,6 @@ class GenerateReportCardServiceTest {
         assertThat(reportCard.learnerId()).isEqualTo(cmd.learnerId());
         assertThat(reportCard.periodId()).isEqualTo(cmd.periodId());
         assertThat(reportCard.details()).hasSize(1);
+        verify(reportCardRepository).save(reportCard);
     }
 }
