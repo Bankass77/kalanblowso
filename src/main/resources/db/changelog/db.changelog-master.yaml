@@ -6,6 +6,10 @@ databaseChangeLog:
   - include:
       file: classpath:/db/changelog/init/identityaccess/003-permission.yaml
   - include:
+      file: classpath:/db/changelog/init/identityaccess/004-account.yaml
+  - include:
+      file: classpath:/db/changelog/init/identityaccess/005-role-assignment.yaml
+  - include:
       file: classpath:/db/changelog/init/educationreference/001-education-system.yaml
   - include:
       file: classpath:/db/changelog/init/educationreference/002-education-order.yaml

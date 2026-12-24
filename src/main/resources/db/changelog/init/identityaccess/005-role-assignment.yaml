@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-role-assignment
+      author: kalanblowso
+      comment: Creation de la table role_assignment (roles scopes par perimetre et dates)
+      changes:
+        - createTable:
+            tableName: role_assignment
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: account_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scope_type
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scope_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_from
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_to
+                  type: date
