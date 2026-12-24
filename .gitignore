@@ -36,3 +36,6 @@ build/
 .superpowers/
 docs/superpowers/plans/
 builder-check-prompt.md
+
+# Fichier spec local - ne doit jamais etre pousse
+docs/superpowers/specs/2026-12-21-gestion-scolaire-modulith-modules-restants-design.md
