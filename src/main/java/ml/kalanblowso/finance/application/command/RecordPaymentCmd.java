@@ -1,6 +1,5 @@
 package ml.kalanblowso.finance.application.command;
 
-import ml.kalanblowso.finance.domain.model.InvoiceStatus;
 import ml.kalanblowso.finance.domain.model.PaymentChannel;
 import ml.kalanblowso.finance.domain.vo.InvoiceId;
 

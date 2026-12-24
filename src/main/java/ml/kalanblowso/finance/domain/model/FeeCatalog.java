@@ -1,9 +1,6 @@
 package ml.kalanblowso.finance.domain.model;
 
-import ml.kalanblowso.finance.domain.model.ModelValidation;
-
 import java.math.BigDecimal;
-import java.util.Objects;
 import java.util.UUID;
 
 /**

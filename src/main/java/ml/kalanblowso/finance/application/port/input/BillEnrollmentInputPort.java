@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 @Service
@@ -26,7 +27,7 @@ public class BillEnrollmentInputPort implements BillEnrollmentUseCase {
     public InvoiceId bill(CreateInvoiceCmd cmd) {
         Invoice invoice = new Invoice(
                 new InvoiceId(UUID.randomUUID()), cmd.learnerId(), cmd.amount(),
-                InvoiceStatus.EMIS, LocalDate.now()
+                InvoiceStatus.EMIS, LocalDate.now(ZoneId.systemDefault())
         );
         invoiceRepository.save(invoice);
         return invoice.id();
