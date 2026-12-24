@@ -1,0 +1,42 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-report-read-models
+      author: kalanblowso
+      comment: Creation de la table report_read_model (read models de reporting)
+      changes:
+        - createTable:
+            tableName: report_read_model
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: dashboard_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kind
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scope_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: indicator_key
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: indicator_value
+                  type: double precision
+        - addUniqueConstraint:
+            columnNames: kind, scope_id, indicator_key
+            constraintName: uk_report_read_model_kind_scope_indicator
+            tableName: report_read_model

@@ -86,6 +86,8 @@ databaseChangeLog:
   - include:
       file: classpath:/db/changelog/init/attendance/003-absence-justification.yaml
   - include:
+      file: classpath:/db/changelog/init/reporting/001-report-read-models.yaml
+  - include:
       file: classpath:/db/changelog/init/examination/001-exam-campaign.yaml
   - include:
       file: classpath:/db/changelog/init/examination/002-exam-registration.yaml
