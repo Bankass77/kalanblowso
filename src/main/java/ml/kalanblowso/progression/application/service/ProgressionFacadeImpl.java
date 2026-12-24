@@ -4,7 +4,6 @@ import ml.kalanblowso.progression.api.ProgressionDecisionView;
 import ml.kalanblowso.progression.api.ProgressionFacade;
 import ml.kalanblowso.progression.application.port.output.ClassCouncilRepository;
 import ml.kalanblowso.progression.application.port.output.ProgressionDecisionRepository;
-import ml.kalanblowso.progression.domain.model.ClassCouncil;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

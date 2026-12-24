@@ -8,7 +8,6 @@ import ml.kalanblowso.communication.infrastructure.adapter.out.persistence.jpa.r
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Component
 public class NotificationRepositoryAdapter implements NotificationRepository {

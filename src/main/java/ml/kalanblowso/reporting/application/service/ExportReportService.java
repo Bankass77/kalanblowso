@@ -15,6 +15,7 @@ public class ExportReportService implements ExportReportUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(ExportReportService.class);
     private static final String REQUIRED_ROLE = "REPORT_AUDITOR";
+    public static final String TABLEAU_DE_BORD_INTROUVABLE = "tableau de bord introuvable";
 
     private final ReportReadModelRepository reportReadModelRepository;
 
@@ -31,13 +32,13 @@ public class ExportReportService implements ExportReportUseCase {
         Map<String, Double> indicators = switch (cmd.kind()) {
             case ESTABLISHMENT -> reportReadModelRepository.findEstablishmentDashboard(cmd.scopeId())
                     .map(d -> d.indicators())
-                    .orElseThrow(() -> new IllegalArgumentException("tableau de bord introuvable"));
+                    .orElseThrow(() -> new IllegalArgumentException(TABLEAU_DE_BORD_INTROUVABLE));
             case GROUP -> reportReadModelRepository.findGroupDashboard(cmd.scopeId())
                     .map(d -> d.indicators())
-                    .orElseThrow(() -> new IllegalArgumentException("tableau de bord introuvable"));
+                    .orElseThrow(() -> new IllegalArgumentException(TABLEAU_DE_BORD_INTROUVABLE));
             case AUTHORITY -> reportReadModelRepository.findAuthorityDashboard(cmd.scopeId())
                     .map(d -> d.indicators())
-                    .orElseThrow(() -> new IllegalArgumentException("tableau de bord introuvable"));
+                    .orElseThrow(() -> new IllegalArgumentException(TABLEAU_DE_BORD_INTROUVABLE));
         };
         log.info("Export reporting {} pour perimetre {} ({} indicateurs)",
                 cmd.kind(), cmd.scopeId(), indicators.size());
