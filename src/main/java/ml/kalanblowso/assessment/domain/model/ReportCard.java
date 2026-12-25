@@ -19,5 +19,6 @@ public record ReportCard(
         Objects.requireNonNull(learnerId, "L'identifiant apprenant est obligatoire");
         Objects.requireNonNull(periodId, "L'identifiant periode est obligatoire");
         Objects.requireNonNull(details, "Les details sont obligatoires");
+        details = List.copyOf(details);
     }
 }

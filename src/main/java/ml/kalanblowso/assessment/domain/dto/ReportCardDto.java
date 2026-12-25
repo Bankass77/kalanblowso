@@ -9,4 +9,7 @@ public record ReportCardDto(
         List<GradeDto> grades,
         Double average
 ) {
+    public ReportCardDto {
+        grades = grades == null ? List.of() : List.copyOf(grades);
+    }
 }
