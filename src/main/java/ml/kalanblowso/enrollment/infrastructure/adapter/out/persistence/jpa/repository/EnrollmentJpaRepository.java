@@ -12,4 +12,5 @@ import java.util.UUID;
 public interface EnrollmentJpaRepository extends JpaRepository<EnrollmentEntity, UUID> {
     List<EnrollmentEntity> findByLearnerIdAndSchoolYearIdAndStatut(
             UUID learnerId, UUID schoolYearId, EnrollmentStatus statut);
+    List<EnrollmentEntity> findByLearnerIdAndStatut(UUID learnerId, EnrollmentStatus statut);
 }

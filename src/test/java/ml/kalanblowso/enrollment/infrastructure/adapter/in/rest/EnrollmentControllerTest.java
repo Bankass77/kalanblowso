@@ -1,6 +1,7 @@
 package ml.kalanblowso.enrollment.infrastructure.adapter.in.rest;
 
 import ml.kalanblowso.enrollment.application.command.CreateEnrollmentCmd;
+import ml.kalanblowso.enrollment.application.port.input.EnrollmentQueryUseCase;
 import ml.kalanblowso.enrollment.application.port.input.InscriptionInputPort;
 import ml.kalanblowso.enrollment.application.port.output.EnrollmentRepository;
 import ml.kalanblowso.enrollment.application.usecases.ValidateEnrollmentUseCase;
@@ -34,8 +35,9 @@ class EnrollmentControllerTest {
     private final ValidateEnrollmentUseCase validateUseCase = mock(ValidateEnrollmentUseCase.class);
     private final TransferStudentUseCase transferUseCase = mock(TransferStudentUseCase.class);
     private final EnrollmentRepository repository = mock(EnrollmentRepository.class);
+    private final EnrollmentQueryUseCase enrollmentQueryUseCase = mock(EnrollmentQueryUseCase.class);
     private final EnrollmentAdapter adapter = new EnrollmentAdapter(
-            inscriptionUseCase, validateUseCase, transferUseCase, repository);
+            inscriptionUseCase, validateUseCase, transferUseCase, repository, enrollmentQueryUseCase);
 
     @Test
     void shouldRejectSecondActiveEnrollmentForSameLearner() {
