@@ -1,6 +1,7 @@
 package ml.kalanblowso.teaching.application.service;
 
 import ml.kalanblowso.teaching.api.TeacherView;
+import ml.kalanblowso.teaching.application.port.input.GetDayScheduleUseCase;
 import ml.kalanblowso.teaching.application.port.output.TeacherRepository;
 import ml.kalanblowso.teaching.domain.model.Teacher;
 import ml.kalanblowso.teaching.domain.vo.TeacherId;
@@ -18,7 +19,8 @@ class TeachingFacadeImplTest {
     @Test
     void shouldFindTeacherById() {
         TeacherRepository repository = mock(TeacherRepository.class);
-        TeachingFacadeImpl facade = new TeachingFacadeImpl(repository);
+        GetDayScheduleUseCase schedule = mock(GetDayScheduleUseCase.class);
+        TeachingFacadeImpl facade = new TeachingFacadeImpl(repository, schedule);
         TeacherId id = new TeacherId(UUID.randomUUID());
         when(repository.findById(id)).thenReturn(Optional.of(
                 new Teacher(id, "Diallo", "Aminata", "a.diallo@example.ml")));
@@ -35,7 +37,8 @@ class TeachingFacadeImplTest {
     @Test
     void shouldReturnEmptyForUnknownTeacher() {
         TeacherRepository repository = mock(TeacherRepository.class);
-        TeachingFacadeImpl facade = new TeachingFacadeImpl(repository);
+        GetDayScheduleUseCase schedule = mock(GetDayScheduleUseCase.class);
+        TeachingFacadeImpl facade = new TeachingFacadeImpl(repository, schedule);
         TeacherId id = new TeacherId(UUID.randomUUID());
         when(repository.findById(id)).thenReturn(Optional.empty());
 
