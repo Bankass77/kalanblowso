@@ -1,6 +1,5 @@
 package ml.kalanblowso.identityaccess.infrastructure.config;
 
-import com.nimbusds.jose.jwk.source.RemoteJWKSet;
 import com.nimbusds.jose.proc.SecurityContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -27,8 +26,6 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
-
-import java.net.URI;
 
 
 
@@ -61,20 +58,14 @@ public class SecurityConfig {
 
     @Bean
     public JwtDecoder jwtDecoder(
+            com.nimbusds.jose.jwk.source.JWKSource<SecurityContext> jwkSource,
             @Value("${app.security.issuer-uri:http://localhost:8080}") String issuerUri,
             @Value("${app.security.audience:" + API_AUDIENCE + "}") String audience) {
-        // RemoteJWKSet ne telecharge le JWKS qu'au premier usage (pas de discovery
-        // bloquante au demarrage, l'AS est embarque dans la meme application).
-        // Le chemin /oauth2/jwks est le defaut Spring Authorization Server (verifie en I5).
-        try {
-            RemoteJWKSet<SecurityContext> remoteJwkSet = new RemoteJWKSet<>(
-                    URI.create(issuerUri).resolve("/oauth2/jwks").toURL());
-            NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSource(remoteJwkSet).build();
-            decoder.setJwtValidator(jwtValidator(issuerUri, audience));
-            return decoder;
-        } catch (Exception e) {
-            throw new IllegalStateException("URL JWKS invalide pour l'issuer " + issuerUri, e);
-        }
+        // L'AS est embarque (IA-05) : le resource server lit les cles depuis le
+        // meme JWKSource que l'AS signe avec. Aucun appel reseau au demarrage.
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSource(jwkSource).build();
+        decoder.setJwtValidator(jwtValidator(issuerUri, audience));
+        return decoder;
     }
 
     /** Validateur issuer (framework) + audience applicative explicite (D-S1). */

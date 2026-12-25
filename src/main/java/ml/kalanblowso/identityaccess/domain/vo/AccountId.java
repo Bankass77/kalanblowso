@@ -10,13 +10,12 @@ import java.util.UUID;
  * Identifiant immuable d'un compte. C'est lui qui devient le `sub` des tokens
  * (jamais un email, un numero national ou un matricule — IA-03).
  */
-public record AccountId(UUID id) {
+public record AccountId(@JsonValue UUID id) {
 
     public AccountId {
         Objects.requireNonNull(id, "L'identifiant ne peut pas être null");
     }
 
-    @JsonValue
     public UUID getId() {
         return id;
     }

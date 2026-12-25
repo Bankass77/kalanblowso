@@ -3,8 +3,12 @@ spring:
     name: kalanblowso
   mvc:
     apiversion:
+      # Pas de path-segment : il rejetait tout chemin non /api/v1/* (dont /login,
+      # pages de l'AS). Version par defaut 1, non requise pour les chemins sans version.
+      required: false
+      default-version: "1"
       use:
-        path-segment: 1
+        header: X-API-Version
   docker:
     compose:
       enabled: true  # Docker compose est désactivé pour l'instant
@@ -29,9 +33,19 @@ api:
     id: /{id}
 
 app:
+  bff:
+    client-id: ${BFF_CLIENT_ID:kalanblowso-bff}
+    client-secret: ${BFF_CLIENT_SECRET:}
+    redirect-uris: ${BFF_REDIRECT_URIS:}
   security:
     issuer-uri: ${ISSUER_URI:http://localhost:8080}
     audience: kalanblowso-api
+    signing:
+      # Cle privee RSA (PKCS8 base64) de signature des JWT, hors base :
+      # definir SIGNING_KEY_PKCS8 en production (rotation : voir ConfigSigningKeyRing)
+      private-key-pkcs8: ${SIGNING_KEY_PKCS8:}
+      key-id: ${SIGNING_KEY_ID:kalanblowso-1}
+      previous-public-keys: ${SIGNING_PREVIOUS_PUBLIC_KEYS:}
     totp:
       # Cle AES-256 des secrets TOTP, hors base : definir TOTP_ENCRYPTION_KEY en production
       encryption-key: ${TOTP_ENCRYPTION_KEY:}

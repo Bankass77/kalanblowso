@@ -36,15 +36,21 @@ class AccountTest {
 
     @Test
     void shouldRejectBlankLogin() {
-        assertThatThrownBy(() -> new Account(
-                new AccountId(UUID.randomUUID()), "  ", AccountStatus.INVITED, null))
+        AccountId id = new AccountId(UUID.randomUUID());
+        assertThatThrownBy(() -> {
+            new Account(
+                    id, "  ", AccountStatus.INVITED, null);
+        })
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void shouldRejectNullStatus() {
-        assertThatThrownBy(() -> new Account(
-                new AccountId(UUID.randomUUID()), "a@b.ml", null, null))
+        AccountId id = new AccountId(UUID.randomUUID());
+        assertThatThrownBy(() -> {
+            new Account(
+                    id, "a@b.ml", null, null);
+        })
                 .isInstanceOf(NullPointerException.class);
     }
 }

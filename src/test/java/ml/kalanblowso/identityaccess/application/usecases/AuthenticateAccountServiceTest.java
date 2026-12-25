@@ -78,14 +78,18 @@ class AuthenticateAccountServiceTest {
     void shouldFailIdenticallyForUnknownLoginAndWrongPassword() {
         Fixture f = fixture(Clock.fixed(NOW, ZoneOffset.UTC));
         AuthenticateAccountInputPort service = service(f, Clock.fixed(NOW, ZoneOffset.UTC));
-
+        AuthenticateCmd authenticateCmd = new AuthenticateCmd("inconnu@example.ml", "x", "10.0.0.1");
+        AuthenticateCmd authenticateCmd1 = new AuthenticateCmd("directeur@example.ml", "mauvais", "10.0.0.1");
         BadCredentialsException unknown = catchThrowableOfType(
-                () -> service.authenticate(new AuthenticateCmd("inconnu@example.ml", "x", "10.0.0.1")),
+                () -> {
+                    service.authenticate(authenticateCmd);
+                },
                 BadCredentialsException.class);
         BadCredentialsException wrong = catchThrowableOfType(
-                () -> service.authenticate(new AuthenticateCmd("directeur@example.ml", "mauvais", "10.0.0.1")),
+                () -> {
+                    service.authenticate(authenticateCmd1);
+                },
                 BadCredentialsException.class);
-
         assertThat(unknown).isNotNull();
         assertThat(wrong).isNotNull();
         assertThat(unknown.getMessage()).isEqualTo(wrong.getMessage());

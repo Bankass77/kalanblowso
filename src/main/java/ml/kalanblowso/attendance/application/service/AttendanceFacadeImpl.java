@@ -28,10 +28,10 @@ public class AttendanceFacadeImpl implements AttendanceFacade {
             return Optional.empty();
         }
         List<AttendanceRecordView> views = attendanceRecordRepository.findBySessionId(sessionId).stream()
-                .map(record -> new AttendanceRecordView(
-                        record.enrollmentId().toString(),
-                        record.sessionId(),
-                        record.status()))
+                .map(attendanceRecord -> new AttendanceRecordView(
+                        attendanceRecord.enrollmentId().toString(),
+                        attendanceRecord.sessionId(),
+                        attendanceRecord.status()))
                 .toList();
         return Optional.of(views);
     }

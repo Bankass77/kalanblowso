@@ -18,6 +18,12 @@ databaseChangeLog:
   - include:
       file: classpath:/db/changelog/init/identityaccess/009-totp-recovery-code.yaml
   - include:
+      file: classpath:/db/changelog/init/identityaccess/010-oauth2-registered-client.yaml
+  - include:
+      file: classpath:/db/changelog/init/identityaccess/011-oauth2-authorization.yaml
+  - include:
+      file: classpath:/db/changelog/init/identityaccess/012-oauth2-authorization-consent.yaml
+  - include:
       file: classpath:/db/changelog/init/educationreference/001-education-system.yaml
   - include:
       file: classpath:/db/changelog/init/educationreference/002-education-order.yaml

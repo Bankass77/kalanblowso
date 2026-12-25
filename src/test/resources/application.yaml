@@ -1,8 +1,12 @@
 spring:
   mvc:
     apiversion:
+      # Pas de path-segment : il rejetait tout chemin non /api/v1/* (dont /login,
+      # pages de l'AS). Version par defaut 1, non requise pour les chemins sans version.
+      required: false
+      default-version: "1"
       use:
-        path-segment: 1
+        header: X-API-Version
   docker:
     compose:
       enabled: false  # Pas de Docker en tests, on utilise H2 en memoire
@@ -23,7 +27,13 @@ server:
   forward-headers-strategy: framework  # Derrière un reverse proxy ou un gateway, ceci permet à l'URL absolue de prendre le bon hôte et le bon schéma
 
 app:
+  bff:
+    # TEST ONLY - client BFF confidentiel de test (AuthorizationServerFlowTest)
+    client-id: kalanblowso-bff
+    client-secret: test-bff-secret
+    redirect-uris: http://localhost:8080/login/oauth2/code/kalanblowso-bff
   security:
+    issuer-uri: http://localhost:8080
     totp:
       # TEST ONLY - cle de chiffrement TOTP de test (32 octets), ne jamais reutiliser en production
       encryption-key: NjOLBdG4aG8uLGrVjqOWs1gwc9BZPZcNuQ/XZPAoF18=

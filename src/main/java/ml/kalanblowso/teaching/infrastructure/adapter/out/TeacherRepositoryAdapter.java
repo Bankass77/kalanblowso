@@ -13,6 +13,7 @@ import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.reposi
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.repository.TimetableJpaRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -57,7 +58,7 @@ public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssig
     }
 
     @Override
-    public java.util.List<TeacherAssignment> findByTeacherIdAndPeriod(TeacherId teacherId, String period) {
+    public List<TeacherAssignment> findByTeacherIdAndPeriod(TeacherId teacherId, String period) {
         return teacherAssignmentJpaRepository.findByTeacherIdAndPeriod(teacherId.getId(), period).stream()
                 .map(TeacherAssignmentJpaEntity::toDomaine)
                 .toList();

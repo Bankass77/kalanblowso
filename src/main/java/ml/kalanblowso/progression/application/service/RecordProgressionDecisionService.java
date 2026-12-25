@@ -7,7 +7,6 @@ import ml.kalanblowso.progression.application.port.in.RecordProgressionDecisionU
 import ml.kalanblowso.progression.application.port.output.ClassCouncilRepository;
 import ml.kalanblowso.progression.application.port.output.ProgressionDecisionRepository;
 import ml.kalanblowso.progression.domain.model.ProgressionDecision;
-import ml.kalanblowso.progression.domain.model.ProgressionDecisionStatus;
 
 import java.util.UUID;
 

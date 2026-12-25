@@ -2,6 +2,7 @@ package ml.kalanblowso.assessment.infrastructure.adapter.out;
 
 import ml.kalanblowso.assessment.application.port.output.GradeRepository;
 import ml.kalanblowso.assessment.domain.model.Grade;
+import ml.kalanblowso.assessment.domain.model.GradingScale;
 import ml.kalanblowso.assessment.domain.vo.EvaluationId;
 import ml.kalanblowso.assessment.domain.vo.GradeId;
 import ml.kalanblowso.assessment.infrastructure.adapter.out.persistence.jpa.entity.GradeJpaEntity;
@@ -66,7 +67,7 @@ public class GradeRepositoryAdapter implements GradeRepository {
                 entity.getLearnerId(),
                 entity.getValue(),
                 entity.getStatus(),
-                new ml.kalanblowso.assessment.domain.model.GradingScale(
+                new GradingScale(
                         UUID.randomUUID(),
                         entity.getScaleMin(),
                         entity.getScaleMax()

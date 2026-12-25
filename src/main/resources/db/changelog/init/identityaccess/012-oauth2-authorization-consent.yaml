@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-oauth2-authorization-consent
+      author: kalanblowso
+      comment: Table oauth2_authorization_consent du authorization server (schema Spring Authorization Server 7.2)
+      changes:
+        - createTable:
+            tableName: oauth2_authorization_consent
+            columns:
+              - column:
+                  name: registered_client_id
+                  type: varchar(100)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: principal_name
+                  type: varchar(200)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: authorities
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false
