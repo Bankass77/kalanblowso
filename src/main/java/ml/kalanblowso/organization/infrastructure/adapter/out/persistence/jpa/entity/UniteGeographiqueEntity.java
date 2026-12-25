@@ -1,5 +1,7 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.organization.domain.model.StatutUniteGeographique;
 import jakarta.persistence.*;
 import java.util.UUID;
@@ -7,6 +9,8 @@ import java.util.UUID;
 /**
  * Entite JPA pour l'aggregat UniteGeographique.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "unite_geographique")
 public class UniteGeographiqueEntity {
@@ -41,14 +45,4 @@ public class UniteGeographiqueEntity {
         this.statut = statut;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
-    public String getNom() { return nom; }
-    public void setNom(String nom) { this.nom = nom; }
-    public UUID getTypeUniteGeographiqueId() { return typeUniteGeographiqueId; }
-    public void setTypeUniteGeographiqueId(UUID typeUniteGeographiqueId) { this.typeUniteGeographiqueId = typeUniteGeographiqueId; }
-    public StatutUniteGeographique getStatut() { return statut; }
-    public void setStatut(StatutUniteGeographique statut) { this.statut = statut; }
 }

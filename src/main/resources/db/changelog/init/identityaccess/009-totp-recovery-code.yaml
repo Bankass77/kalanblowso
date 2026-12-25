@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-totp-recovery-code
+      author: kalanblowso
+      comment: Creation de la table totp_recovery_code (hashes de codes de secours, usage unique)
+      changes:
+        - createTable:
+            tableName: totp_recovery_code
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: account_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: code_hash
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: used_at
+                  type: timestamp

@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-diploma-award
+      author: kalanblowso
+      comment: Creation de la table diploma_award
+      changes:
+        - createTable:
+            tableName: diploma_award
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: candidate_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: diploma_type
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: exam_result_id
+                  type: uuid
+                  constraints:
+                    nullable: false

@@ -1,12 +1,17 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDate;
 import java.util.UUID;
 
 /**
  * Entite JPA pour la relation hierarchique entre unites geographiques.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "relation_hierarchique_geographique")
 public class RelationHierarchiqueGeographiqueEntity {
@@ -40,14 +45,4 @@ public class RelationHierarchiqueGeographiqueEntity {
         this.validiteFin = validiteFin;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public UUID getUniteParentId() { return uniteParentId; }
-    public void setUniteParentId(UUID uniteParentId) { this.uniteParentId = uniteParentId; }
-    public UUID getUniteEnfantId() { return uniteEnfantId; }
-    public void setUniteEnfantId(UUID uniteEnfantId) { this.uniteEnfantId = uniteEnfantId; }
-    public LocalDate getValiditeDebut() { return validiteDebut; }
-    public void setValiditeDebut(LocalDate validiteDebut) { this.validiteDebut = validiteDebut; }
-    public LocalDate getValiditeFin() { return validiteFin; }
-    public void setValiditeFin(LocalDate validiteFin) { this.validiteFin = validiteFin; }
 }

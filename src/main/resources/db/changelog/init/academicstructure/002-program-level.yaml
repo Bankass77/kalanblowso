@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-program-level
+      author: kalanblowso
+      comment: Creation de la table program_level
+      changes:
+        - createTable:
+            tableName: program_level
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: program_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: libelle
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ordre
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actif
+                  type: boolean
+                  constraints:
+                    nullable: false

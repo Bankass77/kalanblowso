@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-grade
+      author: kalanblowso
+      comment: Creation de la table grade
+      changes:
+        - createTable:
+            tableName: grade
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: evaluation_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: learner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value
+                  type: integer
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scale_min
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scale_max
+                  type: integer
+                  constraints:
+                    nullable: false

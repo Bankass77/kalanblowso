@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-account
+      author: kalanblowso
+      comment: Creation de la table account (comptes d'acces, login unique)
+      changes:
+        - createTable:
+            tableName: account
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: login
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: status
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: person_ref_type
+                  type: varchar(255)
+              - column:
+                  name: person_ref_id
+                  type: uuid

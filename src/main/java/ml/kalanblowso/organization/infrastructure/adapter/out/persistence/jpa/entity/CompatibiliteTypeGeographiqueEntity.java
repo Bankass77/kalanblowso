@@ -1,5 +1,7 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.organization.domain.model.StatutReference;
 import jakarta.persistence.*;
 import java.util.UUID;
@@ -7,6 +9,8 @@ import java.util.UUID;
 /**
  * Entite JPA pour la regle de compatibilite entre types geographiques.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "compatibilite_type_geographique")
 public class CompatibiliteTypeGeographiqueEntity {
@@ -36,12 +40,4 @@ public class CompatibiliteTypeGeographiqueEntity {
         this.statut = statut;
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public UUID getTypeParentId() { return typeParentId; }
-    public void setTypeParentId(UUID typeParentId) { this.typeParentId = typeParentId; }
-    public UUID getTypeEnfantId() { return typeEnfantId; }
-    public void setTypeEnfantId(UUID typeEnfantId) { this.typeEnfantId = typeEnfantId; }
-    public StatutReference getStatut() { return statut; }
-    public void setStatut(StatutReference statut) { this.statut = statut; }
 }

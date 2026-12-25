@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-class-assignment
+      author: kalanblowso
+      comment: Creation de la table class_assignment
+      changes:
+        - createTable:
+            tableName: class_assignment
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: enrollment_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: school_class_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_fin
+                  type: date
+              - column:
+                  name: actif
+                  type: boolean
+                  constraints:
+                    nullable: false

@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-exam-registration
+      author: kalanblowso
+      comment: Creation de la table exam_registration
+      changes:
+        - createTable:
+            tableName: exam_registration
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: campaign_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: candidate_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

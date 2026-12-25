@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-notification
+      author: kalanblowso
+      comment: Creation de la table notification
+      changes:
+        - createTable:
+            tableName: notification
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: recipient_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content
+                  type: text
+                  constraints:
+                    nullable: false

@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-person
+      author: kalanblowso
+      comment: Creation de la table person
+      changes:
+        - createTable:
+            tableName: person
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: nom
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prenoms
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

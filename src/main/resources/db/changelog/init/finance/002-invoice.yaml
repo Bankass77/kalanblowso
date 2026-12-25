@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-invoice
+      author: kalanblowso
+      comment: Creation de la table invoice
+      changes:
+        - createTable:
+            tableName: invoice
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: learner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(19,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: statut
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_emission
+                  type: date
+                  constraints:
+                    nullable: false

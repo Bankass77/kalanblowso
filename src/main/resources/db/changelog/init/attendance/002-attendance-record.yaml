@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-attendance-record
+      author: kalanblowso
+      comment: Creation de la table attendance_record
+      changes:
+        - createTable:
+            tableName: attendance_record
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: enrollment_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: session_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false

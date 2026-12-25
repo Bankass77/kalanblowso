@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-school-period
+      author: kalanblowso
+      comment: Creation de la table school_period
+      changes:
+        - createTable:
+            tableName: school_period
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: school_year_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: libelle
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_fin
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actif
+                  type: boolean
+                  constraints:
+                    nullable: false

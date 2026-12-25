@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-school-class-annee
+      author: kalanblowso
+      comment: Ajout de la colonne annee_scolaire sur school_class
+      changes:
+        - addColumn:
+            tableName: school_class
+            columns:
+              - column:
+                  name: annee_scolaire
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

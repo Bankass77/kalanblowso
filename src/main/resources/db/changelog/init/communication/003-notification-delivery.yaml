@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-notification-delivery
+      author: kalanblowso
+      comment: Creation de la table notification_delivery
+      changes:
+        - createTable:
+            tableName: notification_delivery
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: notification_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: error_message
+                  type: text

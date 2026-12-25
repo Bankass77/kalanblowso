@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-study-level
+      author: kalanblowso
+      comment: Creation de la table study_level
+      changes:
+        - createTable:
+            tableName: study_level
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cycle_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: libelle
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ordre
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actif
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_study_level_cycle
+            baseTableName: study_level
+            baseColumnNames: [cycle_id]
+            referencedTableName: education_cycle
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false

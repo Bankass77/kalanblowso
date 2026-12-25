@@ -1,7 +1,14 @@
 spring:
   application:
     name: kalanblowso
-
+  mvc:
+    apiversion:
+      # Pas de path-segment : il rejetait tout chemin non /api/v1/* (dont /login,
+      # pages de l'AS). Version par defaut 1, non requise pour les chemins sans version.
+      required: false
+      default-version: "1"
+      use:
+        header: X-API-Version
   docker:
     compose:
       enabled: true  # Docker compose est désactivé pour l'instant
@@ -19,4 +26,38 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:/db/changelog/db.changelog-master.yaml
-    drop-first: true  # Développement : recrée le schéma à chaque démarrage. À désactiver en production.
+    drop-first: false  # Ne jamais recreer le schema au demarrage : les migrations Liquibase gerent l'evolution.
+
+api:
+  paths:
+    id: /{id}
+
+server:
+  servlet:
+    session:
+      cookie:
+        # Session navigateur (BFF/AS embarque) : jamais de token cote navigateur (D-S3)
+        secure: true
+        http-only: true
+        path: /
+        same-site: lax
+
+app:
+  bff:
+    base-url: ${BFF_BASE_URL:http://localhost:8080}
+    client-id: ${BFF_CLIENT_ID:kalanblowso-bff}
+    client-secret: ${BFF_CLIENT_SECRET:}
+    redirect-uris: ${BFF_REDIRECT_URIS:}
+    post-logout-redirect-uris: ${BFF_POST_LOGOUT_REDIRECT_URIS:}
+  security:
+    issuer-uri: ${ISSUER_URI:http://localhost:8080}
+    audience: kalanblowso-api
+    signing:
+      # Cle privee RSA (PKCS8 base64) de signature des JWT, hors base :
+      # definir SIGNING_KEY_PKCS8 en production (rotation : voir ConfigSigningKeyRing)
+      private-key-pkcs8: ${SIGNING_KEY_PKCS8:}
+      key-id: ${SIGNING_KEY_ID:kalanblowso-1}
+      previous-public-keys: ${SIGNING_PREVIOUS_PUBLIC_KEYS:}
+    totp:
+      # Cle AES-256 des secrets TOTP, hors base : definir TOTP_ENCRYPTION_KEY en production
+      encryption-key: ${TOTP_ENCRYPTION_KEY:}

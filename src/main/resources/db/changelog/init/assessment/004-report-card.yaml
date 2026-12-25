@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-report-card
+      author: kalanblowso
+      comment: Creation de la table report_card
+      changes:
+        - createTable:
+            tableName: report_card
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: learner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: period_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: average
+                  type: double precision
+
+        - createTable:
+            tableName: report_card_detail
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: report_card_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: grade_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: evaluation_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: subject_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value
+                  type: integer
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false

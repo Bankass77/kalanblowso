@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-school-class
+      author: kalanblowso
+      comment: Creation de la table school_class
+      changes:
+        - createTable:
+            tableName: school_class
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: etablissement_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: code_classe
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: niveau_ordre
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actif
+                  type: boolean
+                  constraints:
+                    nullable: false

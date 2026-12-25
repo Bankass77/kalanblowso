@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-progression-campaign
+      author: kalanblowso
+      comment: Creation de la table progression_campaign
+      changes:
+        - createTable:
+            tableName: progression_campaign
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: period_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: establishment_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

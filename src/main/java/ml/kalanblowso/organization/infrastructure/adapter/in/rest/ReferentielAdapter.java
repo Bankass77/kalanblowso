@@ -1,5 +1,6 @@
 package ml.kalanblowso.organization.infrastructure.adapter.in.rest;
 
+import jakarta.validation.Valid;
 import ml.kalanblowso.organization.application.usecases.ReferentielUseCase;
 import ml.kalanblowso.organization.application.command.CreerTypeEtablissementCmd;
 import ml.kalanblowso.organization.application.command.ModifierTypeEtablissementCmd;
@@ -14,18 +15,21 @@ import ml.kalanblowso.organization.domain.dto.ReferentielDto;
 import ml.kalanblowso.organization.domain.vo.Id;
 import ml.kalanblowso.organization.domain.vo.PageRequest;
 import ml.kalanblowso.organization.domain.vo.PageResult;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/referentiels")
+@RequestMapping(value = "/api/{version}/referentiels", version = "1")
 public class ReferentielAdapter {
 
     public static final String MODIFICATION_VIA_API_REST = "Modification via API REST";
     public static final String UPDATE = "UPDATE";
+    private static final String ID_PATH = "/{id}";
     private final ReferentielUseCase referentielUseCase;
 
     public ReferentielAdapter(ReferentielUseCase referentielUseCase) {
@@ -33,13 +37,14 @@ public class ReferentielAdapter {
     }
 
     @PostMapping("/types-etablissement")
-    public ResponseEntity<Id> creerTypeEtablissement(@RequestBody CreerTypeEtablissementCmd cmd) {
+    public ResponseEntity<Id> creerTypeEtablissement(@RequestBody @Valid CreerTypeEtablissementCmd cmd) {
         Id id = referentielUseCase.creerTypeEtablissement(cmd);
-        return ResponseEntity.created(URI.create("/api/referentiels/types-etablissement/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @PutMapping("/types-etablissement/{id}")
-    public ResponseEntity<Void> modifierTypeEtablissement(@PathVariable Id id, @RequestBody ModifierTypeEtablissementCmd cmd) {
+    public ResponseEntity<Void> modifierTypeEtablissement(@PathVariable Id id, @RequestBody @Valid ModifierTypeEtablissementCmd cmd) {
         ModifierTypeEtablissementCmd avecId = new ModifierTypeEtablissementCmd(
                 id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
                 UUID.randomUUID(), MODIFICATION_VIA_API_REST, UPDATE
@@ -49,13 +54,14 @@ public class ReferentielAdapter {
     }
 
     @PostMapping("/types-structure-administrative")
-    public ResponseEntity<Id> creerTypeStructureAdministrative(@RequestBody CreerTypeStructureAdministrativeCmd cmd) {
+    public ResponseEntity<Id> creerTypeStructureAdministrative(@RequestBody @Valid CreerTypeStructureAdministrativeCmd cmd) {
         Id id = referentielUseCase.creerTypeStructureAdministrative(cmd);
-        return ResponseEntity.created(URI.create("/api/referentiels/types-structure-administrative/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @PutMapping("/types-structure-administrative/{id}")
-    public ResponseEntity<Void> modifierTypeStructureAdministrative(@PathVariable Id id, @RequestBody ModifierTypeStructureAdministrativeCmd cmd) {
+    public ResponseEntity<Void> modifierTypeStructureAdministrative(@PathVariable Id id, @RequestBody @Valid ModifierTypeStructureAdministrativeCmd cmd) {
         ModifierTypeStructureAdministrativeCmd avecId = new ModifierTypeStructureAdministrativeCmd(
                 id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
                 UUID.randomUUID(), MODIFICATION_VIA_API_REST, UPDATE
@@ -65,13 +71,14 @@ public class ReferentielAdapter {
     }
 
     @PostMapping("/types-unite-geographique")
-    public ResponseEntity<Id> creerTypeUniteGeographique(@RequestBody CreerTypeUniteGeographiqueCmd cmd) {
+    public ResponseEntity<Id> creerTypeUniteGeographique(@RequestBody @Valid CreerTypeUniteGeographiqueCmd cmd) {
         Id id = referentielUseCase.creerTypeUniteGeographique(cmd);
-        return ResponseEntity.created(URI.create("/api/referentiels/types-unite-geographique/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @PutMapping("/types-unite-geographique/{id}")
-    public ResponseEntity<Void> modifierTypeUniteGeographique(@PathVariable Id id, @RequestBody ModifierTypeUniteGeographiqueCmd cmd) {
+    public ResponseEntity<Void> modifierTypeUniteGeographique(@PathVariable Id id, @RequestBody @Valid ModifierTypeUniteGeographiqueCmd cmd) {
         ModifierTypeUniteGeographiqueCmd avecId = new ModifierTypeUniteGeographiqueCmd(
                 id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
                 UUID.randomUUID(), MODIFICATION_VIA_API_REST, UPDATE
@@ -81,13 +88,14 @@ public class ReferentielAdapter {
     }
 
     @PostMapping("/statuts-juridiques")
-    public ResponseEntity<Id> creerStatutJuridique(@RequestBody CreerStatutJuridiqueCmd cmd) {
+    public ResponseEntity<Id> creerStatutJuridique(@RequestBody @Valid CreerStatutJuridiqueCmd cmd) {
         Id id = referentielUseCase.creerStatutJuridique(cmd);
-        return ResponseEntity.created(URI.create("/api/referentiels/statuts-juridiques/" + id)).body(id);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path(ID_PATH).buildAndExpand(id.getId().toString()).toUri();
+        return ResponseEntity.created(location).body(id);
     }
 
     @PutMapping("/statuts-juridiques/{id}")
-    public ResponseEntity<Void> modifierStatutJuridique(@PathVariable Id id, @RequestBody ModifierStatutJuridiqueCmd cmd) {
+    public ResponseEntity<Void> modifierStatutJuridique(@PathVariable Id id, @RequestBody @Valid ModifierStatutJuridiqueCmd cmd) {
         ModifierStatutJuridiqueCmd avecId = new ModifierStatutJuridiqueCmd(
                 id, cmd.code(), cmd.libelle(), cmd.description(), cmd.statut(),
                 UUID.randomUUID(), MODIFICATION_VIA_API_REST, UPDATE
@@ -102,7 +110,7 @@ public class ReferentielAdapter {
     }
 
     @GetMapping("/{typeReferentiel}/code/{code}")
-    public ResponseEntity<ReferentielDto> getByCode(@PathVariable String typeReferentiel, @PathVariable String code) {
+    public ResponseEntity<ReferentielDto> getByCode(@PathVariable @NonNull String typeReferentiel, @PathVariable @NonNull String code) {
         return ResponseEntity.ok(referentielUseCase.getReferentielParCode(code, typeReferentiel));
     }
 

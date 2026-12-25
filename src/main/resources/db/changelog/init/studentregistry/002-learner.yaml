@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-learner
+      author: kalanblowso
+      comment: Creation de la table learner
+      changes:
+        - createTable:
+            tableName: learner
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: personne_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: matricule
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: statut_actif
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_learner_person
+            baseTableName: learner
+            baseColumnNames: [personne_id]
+            referencedTableName: person
+            referencedColumnNames: [id]
+            constraints:
+              nullable: false

@@ -1,5 +1,7 @@
 package ml.kalanblowso.organization.infrastructure.adapter.out.persistence.jpa.entity;
 
+import lombok.Getter;
+import lombok.Setter;
 import ml.kalanblowso.organization.domain.model.StatutEtablissement;
 import jakarta.persistence.*;
 import java.util.UUID;
@@ -7,6 +9,8 @@ import java.util.UUID;
 /**
  * Entite JPA pour l'aggregat Etablissement.
  */
+@Setter
+@Getter
 @Entity
 @Table(name = "etablissement")
 public class EtablissementEntity {
@@ -47,24 +51,4 @@ public class EtablissementEntity {
         // Constructeur par defaut requis par JPA
     }
 
-    public UUID getId() { return id; }
-    public void setId(UUID id) { this.id = id; }
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
-    public String getNomOfficiel() { return nomOfficiel; }
-    public void setNomOfficiel(String nomOfficiel) { this.nomOfficiel = nomOfficiel; }
-    public String getNomUsuel() { return nomUsuel; }
-    public void setNomUsuel(String nomUsuel) { this.nomUsuel = nomUsuel; }
-    public String getAdresse() { return adresse; }
-    public void setAdresse(String adresse) { this.adresse = adresse; }
-    public Double getLatitude() { return latitude; }
-    public void setLatitude(Double latitude) { this.latitude = latitude; }
-    public Double getLongitude() { return longitude; }
-    public void setLongitude(Double longitude) { this.longitude = longitude; }
-    public UUID getTypeEtablissementId() { return typeEtablissementId; }
-    public void setTypeEtablissementId(UUID typeEtablissementId) { this.typeEtablissementId = typeEtablissementId; }
-    public UUID getStatutJuridiqueId() { return statutJuridiqueId; }
-    public void setStatutJuridiqueId(UUID statutJuridiqueId) { this.statutJuridiqueId = statutJuridiqueId; }
-    public StatutEtablissement getStatut() { return statut; }
-    public void setStatut(StatutEtablissement statut) { this.statut = statut; }
 }

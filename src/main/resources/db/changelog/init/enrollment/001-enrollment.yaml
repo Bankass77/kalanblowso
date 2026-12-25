@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-enrollment
+      author: kalanblowso
+      comment: Creation de la table enrollment
+      changes:
+        - createTable:
+            tableName: enrollment
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: learner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: school_year_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: statut
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_inscription
+                  type: date
+                  constraints:
+                    nullable: false

@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-progression-decision
+      author: kalanblowso
+      comment: Creation de la table progression_decision
+      changes:
+        - createTable:
+            tableName: progression_decision
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: class_council_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: learner_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false

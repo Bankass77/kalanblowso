@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-role
+      author: kalanblowso
+      comment: Creation de la table role
+      changes:
+        - createTable:
+            tableName: role
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: libelle
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: systeme
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actif
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - createIndex:
+            indexName: idx_role_code
+            tableName: role
+            columns:
+              - column:
+                  name: code
+            unique: true

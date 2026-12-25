@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-payment
+      author: kalanblowso
+      comment: Creation de la table payment
+      changes:
+        - createTable:
+            tableName: payment
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: invoice_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(19,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_paiement
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reference
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-transfer
+      author: kalanblowso
+      comment: Creation de la table transfer
+      changes:
+        - createTable:
+            tableName: transfer
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: enrollment_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: etablissement_origine_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: etablissement_destination_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_transfert
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: motif
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

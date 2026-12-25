@@ -9,6 +9,9 @@ import ml.kalanblowso.organization.domain.model.StatutEtablissement;
 import ml.kalanblowso.organization.domain.vo.Id;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.net.URI;
 import java.util.List;
@@ -41,13 +44,19 @@ class EtablissementAdapterTest {
         when(etablissementUseCase.creerEtablissement(any(CreerEtablissementCmd.class)))
                 .thenReturn(new Id(ID_1));
 
-        ResponseEntity<Id> response = adapter.creer(cmd);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
+                new MockHttpServletRequest("POST", "/api/1/etablissements")));
+        try {
+            ResponseEntity<Id> response = adapter.creer(cmd);
 
-        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        assertThat(response.getBody()).isEqualTo(new Id(ID_1));
-        assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("/api/etablissements/" + ID_1));
-        verify(etablissementUseCase).creerEtablissement(any(CreerEtablissementCmd.class));
+            assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
+            assertThat(response.getStatusCode().value()).isEqualTo(201);
+            assertThat(response.getBody()).isEqualTo(new Id(ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/etablissements/" + ID_1));
+            verify(etablissementUseCase).creerEtablissement(any(CreerEtablissementCmd.class));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Test
