@@ -247,4 +247,12 @@ class BffFlowTest {
         assertThat(callback.statusCode()).isEqualTo(400);
         assertThat(browser.get(BASE + "/bff/session").statusCode()).isEqualTo(401);
     }
+
+    @Test
+    void shouldReturn401OnBffMeWithoutSession() throws Exception {
+        Browser browser = new Browser();
+        HttpResponse<String> me = browser.get(BASE + "/bff/me");
+        assertThat(me.statusCode()).isEqualTo(401);
+        assertThat(me.body()).contains("\"authenticated\":false");
+    }
 }

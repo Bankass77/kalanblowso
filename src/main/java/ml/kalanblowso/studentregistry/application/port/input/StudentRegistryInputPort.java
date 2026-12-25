@@ -18,7 +18,7 @@ import java.util.UUID;
 
 @Transactional
 @Service
-public class StudentRegistryInputPort implements StudentRegistryUseCase {
+public class StudentRegistryInputPort implements StudentRegistryUseCase, ml.kalanblowso.studentregistry.api.StudentRegistryFacade {
 
     private final LearnerRepository learnerRepository;
     private final GuardianRepository guardianRepository;
