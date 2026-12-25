@@ -1,12 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DashboardCardComponent } from '../../shared/dashboard-card.component';
+import { TimetableCardComponent } from './timetable-card.component';
 import { LearnerContextService } from '../../core/learner-context.service';
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [CommonModule, DashboardCardComponent],
+  imports: [CommonModule, DashboardCardComponent, TimetableCardComponent],
   template: `
     <section class="home">
       <div class="home__top">
@@ -22,7 +23,7 @@ import { LearnerContextService } from '../../core/learner-context.service';
       <p class="home__context" *ngIf="selectedLearnerId()">Apprenant sélectionné : {{ selectedLearnerId() }}</p>
 
       <div class="home__grid" aria-label="Cartes du tableau de bord">
-        <app-dashboard-card title="Emploi du temps" [empty]="true" emptyMessage="Pas de cours ce jour"></app-dashboard-card>
+        <app-timetable-card [learnerId]="selectedLearnerId()"></app-timetable-card>
         <app-dashboard-card title="Prochains DS" [empty]="true" emptyMessage="Aucun DS prévu"></app-dashboard-card>
         <app-dashboard-card title="Travail à faire" [empty]="true" emptyMessage="Rien à faire, profite"></app-dashboard-card>
         <app-dashboard-card title="Absences et punitions" [empty]="true" emptyMessage="Rien à signaler"></app-dashboard-card>

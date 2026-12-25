@@ -1,17 +1,22 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { HomePage } from './home.page';
 import { LearnerContextService } from '../../core/learner-context.service';
+import { TimetableApi } from './timetable.api';
 
 describe('HomePage', () => {
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [HomePage],
-      providers: [LearnerContextService],
+      providers: [
+        LearnerContextService,
+        { provide: TimetableApi, useValue: { getDay: () => of([]) } },
+      ],
     }).compileComponents();
   });
 
-  it('renders 10 dashboard cards and day/period toggle', () => {
+  it('renders dashboard cards and day/period toggle', () => {
     const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
