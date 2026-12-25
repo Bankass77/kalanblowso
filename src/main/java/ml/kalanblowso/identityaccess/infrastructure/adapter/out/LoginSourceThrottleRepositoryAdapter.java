@@ -5,6 +5,7 @@ import ml.kalanblowso.identityaccess.domain.model.LoginSourceThrottle;
 import ml.kalanblowso.identityaccess.infrastructure.adapter.out.persistence.jpa.entity.LoginSourceThrottleJpaEntity;
 import ml.kalanblowso.identityaccess.infrastructure.adapter.out.persistence.jpa.repository.LoginSourceThrottleJpaRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -23,6 +24,7 @@ public class LoginSourceThrottleRepositoryAdapter implements LoginSourceThrottle
     }
 
     @Override
+    @Transactional
     public void save(LoginSourceThrottle throttle) {
         LoginSourceThrottleJpaEntity entity = throttleJpaRepository.findById(throttle.sourceKey())
                 .orElseGet(LoginSourceThrottleJpaEntity::new);

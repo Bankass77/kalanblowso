@@ -60,19 +60,21 @@ public class AccountActivationInputPort implements AccountActivationUseCase {
 
     @Override
     public void activate(ActivateAccountCmd cmd) {
-        if (cmd.newPassword() == null || cmd.newPassword().isBlank()) {
+        String newPassword = cmd.newPassword();
+        String invitationToken = cmd.invitationToken();
+        if (newPassword == null || newPassword.isBlank()) {
             throw new IllegalArgumentException("Le mot de passe est obligatoire");
         }
-        if (cmd.invitationToken() == null || cmd.invitationToken().isBlank()) {
+        if (invitationToken == null || invitationToken.isBlank()) {
             throw new IllegalArgumentException(INVALID_INVITATION);
         }
         AccountCredential credential = credentialRepository
-                .findByInvitationTokenHash(hash(cmd.invitationToken()))
+                .findByInvitationTokenHash(hash(invitationToken))
                 .orElseThrow(() -> new IllegalArgumentException(INVALID_INVITATION));
         if (credential.invitationExpiresAt() == null || !clock.instant().isBefore(credential.invitationExpiresAt())) {
             throw new IllegalArgumentException(INVALID_INVITATION);
         }
-        credentialRepository.save(credential.withPasswordHash(passwordEncoder.encode(cmd.newPassword())));
+        credentialRepository.save(credential.withPasswordHash(passwordEncoder.encode(newPassword)));
         accountRepository.findById(credential.accountId())
                 .ifPresent(account -> accountRepository.save(account.withStatus(AccountStatus.ACTIVE)));
     }

@@ -40,6 +40,7 @@ public class TotpRecoveryCodeRepositoryAdapter implements TotpRecoveryCodeReposi
     }
 
     @Override
+    @Transactional
     public void save(TotpRecoveryCode code) {
         TotpRecoveryCodeJpaEntity existing = recoveryCodeJpaRepository
                 .findByAccountIdAndCodeHash(code.accountId().getId(), code.codeHash())

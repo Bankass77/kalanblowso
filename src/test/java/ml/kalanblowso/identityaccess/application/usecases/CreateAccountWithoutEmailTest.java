@@ -10,10 +10,6 @@ import ml.kalanblowso.identityaccess.domain.vo.PersonRef;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,10 +32,8 @@ class CreateAccountWithoutEmailTest {
 
         ArgumentCaptor<Account> captor = ArgumentCaptor.forClass(Account.class);
         verify(repository).save(captor.capture());
-        assertThat(captor.getValue().id()).isEqualTo(id);
-        assertThat(captor.getValue().login()).isEqualTo("aminata.diallo2");
-        assertThat(captor.getValue().status()).isEqualTo(AccountStatus.INVITED);
-        assertThat(captor.getValue().personRef()).isEqualTo(personRef);
+        Account attendu = new Account(id, "aminata.diallo2", AccountStatus.INVITED, personRef);
+        assertThat(captor.getValue()).isEqualTo(attendu);
     }
 
     @Test

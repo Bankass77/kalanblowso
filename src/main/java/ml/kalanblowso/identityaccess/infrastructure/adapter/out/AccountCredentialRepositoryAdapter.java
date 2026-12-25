@@ -6,6 +6,7 @@ import ml.kalanblowso.identityaccess.domain.vo.AccountId;
 import ml.kalanblowso.identityaccess.infrastructure.adapter.out.persistence.jpa.entity.AccountCredentialJpaEntity;
 import ml.kalanblowso.identityaccess.infrastructure.adapter.out.persistence.jpa.repository.AccountCredentialJpaRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -30,6 +31,7 @@ public class AccountCredentialRepositoryAdapter implements AccountCredentialRepo
     }
 
     @Override
+    @Transactional
     public void save(AccountCredential credential) {
         AccountCredentialJpaEntity entity = credentialJpaRepository
                 .findById(credential.accountId().getId())
