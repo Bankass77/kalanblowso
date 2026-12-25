@@ -24,10 +24,11 @@ public final class Adresse {
         this.fax = fax;
     }
 
-    public static Adresse of(String rue, String ville, String code, String email, String phone, String fax) {
+    public static Adresse of(String rue, String ville, String code, Contact contact) {
         Objects.requireNonNull(rue, "La rue est obligatoire");
         Objects.requireNonNull(ville, "La ville est obligatoire");
-        return new Adresse(rue, ville, code, email, phone, fax);
+        Contact c = contact == null ? new Contact(null, null, null) : contact;
+        return new Adresse(rue, ville, code, c.email(), c.phone(), c.fax());
     }
 
     public String getRue() {
@@ -78,5 +79,14 @@ public final class Adresse {
     @Override
     public String toString() {
         return rue + ", " + ville + " " + code;
+    }
+
+    /**
+     * Coordonnees de contact optionnelles associees a une adresse.
+     */
+    public record Contact(String email, String phone, String fax) {
+        public static Contact of(String email, String phone, String fax) {
+            return new Contact(email, phone, fax);
+        }
     }
 }

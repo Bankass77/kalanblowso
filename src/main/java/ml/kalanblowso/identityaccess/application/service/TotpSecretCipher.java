@@ -17,11 +17,12 @@ public class TotpSecretCipher {
 
     private static final int IV_LENGTH_BYTES = 12;
     private static final int TAG_BITS = 128;
+    private static final int KEY_LENGTH_BYTES = 32;
 
     private final SecretKeySpec key;
 
     public TotpSecretCipher(byte[] keyBytes) {
-        if (keyBytes == null || keyBytes.length != 32) {
+        if (keyBytes == null || keyBytes.length != KEY_LENGTH_BYTES) {
             throw new IllegalArgumentException("La cle TOTP doit faire 32 octets (256 bits)");
         }
         this.key = new SecretKeySpec(keyBytes, "AES");

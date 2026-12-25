@@ -13,9 +13,7 @@ class AdresseTest {
                 "15 rue de la Paix",
                 "Paris",
                 "75002",
-                "contact@ecole.fr",
-                "0142680000",
-                "0142680001"
+                Adresse.Contact.of("contact@ecole.fr", "0142680000", "0142680001")
         );
 
         assertThat(adresse.getRue()).isEqualTo("15 rue de la Paix");
@@ -28,21 +26,21 @@ class AdresseTest {
 
     @Test
     void shouldRejectNullRue() {
-        assertThatThrownBy(() -> Adresse.of(null, "Paris", "75002", null, null, null))
+        assertThatThrownBy(() -> Adresse.of(null, "Paris", "75002", null))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("La rue est obligatoire");
     }
 
     @Test
     void shouldRejectNullVille() {
-        assertThatThrownBy(() -> Adresse.of("15 rue de la Paix", null, "75002", null, null, null))
+        assertThatThrownBy(() -> Adresse.of("15 rue de la Paix", null, "75002", null))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("La ville est obligatoire");
     }
 
     @Test
     void shouldAcceptNullOptionalFields() {
-        Adresse adresse = Adresse.of("15 rue de la Paix", "Paris", "75002", null, null, null);
+        Adresse adresse = Adresse.of("15 rue de la Paix", "Paris", "75002", null);
 
         assertThat(adresse.getEmail()).isNull();
         assertThat(adresse.getPhone()).isNull();
@@ -51,30 +49,30 @@ class AdresseTest {
 
     @Test
     void shouldBeEqualForSameFields() {
-        Adresse a = Adresse.of("15 rue de la Paix", "Paris", "75002", "a@b.fr", "01", "02");
-        Adresse b = Adresse.of("15 rue de la Paix", "Paris", "75002", "a@b.fr", "01", "02");
+        Adresse a = Adresse.of("15 rue de la Paix", "Paris", "75002", Adresse.Contact.of("a@b.fr", "01", "02"));
+        Adresse b = Adresse.of("15 rue de la Paix", "Paris", "75002", Adresse.Contact.of("a@b.fr", "01", "02"));
 
         assertThat(a).isEqualTo(b);
     }
 
     @Test
     void shouldNotBeEqualForDifferentFields() {
-        Adresse a = Adresse.of("15 rue de la Paix", "Paris", "75002", null, null, null);
-        Adresse b = Adresse.of("20 avenue des Champs", "Paris", "75008", null, null, null);
+        Adresse a = Adresse.of("15 rue de la Paix", "Paris", "75002", null);
+        Adresse b = Adresse.of("20 avenue des Champs", "Paris", "75008", null);
 
         assertThat(a).isNotEqualTo(b);
     }
 
     @Test
     void shouldHaveConsistentHashCode() {
-        Adresse a = Adresse.of("15 rue de la Paix", "Paris", "75002", null, null, null);
+        Adresse a = Adresse.of("15 rue de la Paix", "Paris", "75002", null);
 
         assertThat(a).hasSameHashCodeAs(a);
     }
 
     @Test
     void toStringShouldIncludeRueAndVille() {
-        Adresse adresse = Adresse.of("15 rue de la Paix", "Paris", "75002", null, null, null);
+        Adresse adresse = Adresse.of("15 rue de la Paix", "Paris", "75002", null);
 
         assertThat(adresse.toString()).hasToString("15 rue de la Paix, Paris 75002");
     }

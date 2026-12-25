@@ -1,6 +1,6 @@
 package ml.kalanblowso.academicstructure.infrastructure.adapter.in.rest;
 
-import ml.kalanblowso.academicstructure.application.port.output.SchoolClassRepository;
+import ml.kalanblowso.academicstructure.application.usecases.SchoolClassQueryUseCase;
 import ml.kalanblowso.academicstructure.domain.model.SchoolClass;
 import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
 import org.junit.jupiter.api.Test;
@@ -16,8 +16,8 @@ class AcademicStructureControllerTest {
 
     private static final UUID ETABLISSEMENT_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
-    private final SchoolClassRepository repository = mock(SchoolClassRepository.class);
-    private final AcademicStructureAdapter adapter = new AcademicStructureAdapter(repository);
+    private final SchoolClassQueryUseCase queryUseCase = mock(SchoolClassQueryUseCase.class);
+    private final AcademicStructureAdapter adapter = new AcademicStructureAdapter(queryUseCase);
 
     private static SchoolClass uneClasse() {
         return new SchoolClass(
@@ -29,7 +29,7 @@ class AcademicStructureControllerTest {
     @Test
     void shouldListClassesByEstablishmentAndYear() {
         // given une classe de l'etablissement
-        when(repository.findByEtablissementId(ETABLISSEMENT_ID)).thenReturn(List.of(uneClasse()));
+        when(queryUseCase.findClassesByEtablissement(ETABLISSEMENT_ID, "2025-2026")).thenReturn(List.of(uneClasse()));
 
         // when GET /api/school-classes?establishment=...&year=...
         var response = adapter.listeClasses(ETABLISSEMENT_ID.toString(), "2025-2026");
@@ -39,13 +39,13 @@ class AcademicStructureControllerTest {
         assertThat(response.getBody()).hasSize(1);
         assertThat(response.getBody().get(0).codeClasse()).isEqualTo("6A");
         assertThat(response.getBody().get(0).anneeScolaire()).isEqualTo("2025-2026");
-        verify(repository).findByEtablissementId(ETABLISSEMENT_ID);
+        verify(queryUseCase).findClassesByEtablissement(ETABLISSEMENT_ID, "2025-2026");
     }
 
     @Test
     void shouldReturn404WhenClassUnknown() {
         // given aucun etablissement ne correspond
-        when(repository.findById(any(SchoolClassId.class))).thenReturn(Optional.empty());
+        when(queryUseCase.findSchoolClass(any(SchoolClassId.class))).thenReturn(Optional.empty());
 
         // when GET /api/school-classes/{id}
         var response = adapter.getSchoolClass("11111111-1111-1111-1111-111111111111");
@@ -58,7 +58,7 @@ class AcademicStructureControllerTest {
     void shouldReturnSchoolClassById() {
         // given une classe existante
         SchoolClass classe = uneClasse();
-        when(repository.findById(classe.id())).thenReturn(Optional.of(classe));
+        when(queryUseCase.findSchoolClass(classe.id())).thenReturn(Optional.of(classe));
 
         // when GET /api/school-classes/{id}
         var response = adapter.getSchoolClass(classe.id().getId().toString());

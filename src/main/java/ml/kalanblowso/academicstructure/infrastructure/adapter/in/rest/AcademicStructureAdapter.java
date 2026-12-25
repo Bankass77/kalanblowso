@@ -2,7 +2,7 @@ package ml.kalanblowso.academicstructure.infrastructure.adapter.in.rest;
 
 import ml.kalanblowso.academicstructure.api.AcademicStructureFacade;
 import ml.kalanblowso.academicstructure.api.SchoolClassView;
-import ml.kalanblowso.academicstructure.application.port.output.SchoolClassRepository;
+import ml.kalanblowso.academicstructure.application.usecases.SchoolClassQueryUseCase;
 import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
 import ml.kalanblowso.academicstructure.infrastructure.adapter.out.mapper.SchoolClassMapper;
 import org.jspecify.annotations.NonNull;
@@ -17,24 +17,21 @@ import java.util.UUID;
 @RequestMapping(value = "/api/{version}/school-classes", version = "1")
 public class AcademicStructureAdapter implements AcademicStructureFacade {
 
-    private final SchoolClassRepository schoolClassRepository;
+    private final SchoolClassQueryUseCase schoolClassQueryUseCase;
 
-    public AcademicStructureAdapter(SchoolClassRepository schoolClassRepository) {
-        this.schoolClassRepository = schoolClassRepository;
+    public AcademicStructureAdapter(SchoolClassQueryUseCase schoolClassQueryUseCase) {
+        this.schoolClassQueryUseCase = schoolClassQueryUseCase;
     }
 
     @Override
     public Optional<SchoolClassView> findSchoolClass(@NonNull SchoolClassId id) {
-        return schoolClassRepository.findById(id).map(SchoolClassMapper.INSTANCE::toView);
+        return schoolClassQueryUseCase.findSchoolClass(id).map(SchoolClassMapper.INSTANCE::toView);
     }
 
     @Override
     public List<SchoolClassView> findClassesByEtablissement(@NonNull UUID etablissementId,@NonNull String anneeScolaire) {
         List<ml.kalanblowso.academicstructure.domain.model.SchoolClass> classes =
-                schoolClassRepository.findByEtablissementId(etablissementId);
-        classes = classes.stream()
-                .filter(c -> c.anneeScolaire().equals(anneeScolaire))
-                .toList();
+                schoolClassQueryUseCase.findClassesByEtablissement(etablissementId, anneeScolaire);
         return classes.stream().map(SchoolClassMapper.INSTANCE::toView).toList();
     }
 

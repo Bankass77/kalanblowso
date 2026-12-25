@@ -6,6 +6,7 @@ import ml.kalanblowso.identityaccess.domain.vo.AccountId;
 import ml.kalanblowso.identityaccess.infrastructure.adapter.out.persistence.jpa.entity.TotpCredentialJpaEntity;
 import ml.kalanblowso.identityaccess.infrastructure.adapter.out.persistence.jpa.repository.TotpCredentialJpaRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -24,6 +25,7 @@ public class TotpCredentialRepositoryAdapter implements TotpCredentialRepository
     }
 
     @Override
+    @Transactional
     public void save(TotpCredential credential) {
         TotpCredentialJpaEntity entity = credentialJpaRepository
                 .findById(credential.accountId().getId())
