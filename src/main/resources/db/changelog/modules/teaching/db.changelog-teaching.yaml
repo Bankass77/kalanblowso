@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/init/teaching/003-teaching-session.yaml
   - include:
       file: db/changelog/init/teaching/004-timetable.yaml
+  - include:
+      file: db/changelog/init/teaching/005-timetable-slot-details.yaml

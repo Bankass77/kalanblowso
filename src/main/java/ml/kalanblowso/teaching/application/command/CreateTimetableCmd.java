@@ -1,11 +1,22 @@
 package ml.kalanblowso.teaching.application.command;
 
+import ml.kalanblowso.teaching.domain.model.TimetableStatus;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.UUID;
 
 public record CreateTimetableCmd(
         UUID id,
-        String classId,
+        UUID classId,
+        LocalDate dayDate,
+        LocalTime startTime,
+        LocalTime endTime,
+        String subjectLabel,
+        UUID teacherId,
+        String roomId,
         String period,
-        String roomId
+        TimetableStatus status,
+        String movedNote
 ) {
 }

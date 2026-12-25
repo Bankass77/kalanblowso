@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-timetable-slot-details
+      author: kalanblowso
+      comment: Enrichit timetable pour le dashboard eleve (jour/heure/matiere/statut)
+      changes:
+        - modifyDataType:
+            tableName: timetable
+            columnName: class_id
+            newDataType: uuid
+        - addColumn:
+            tableName: timetable
+            columns:
+              - column:
+                  name: day_date
+                  type: date
+              - column:
+                  name: start_time
+                  type: time
+              - column:
+                  name: end_time
+                  type: time
+              - column:
+                  name: subject_label
+                  type: varchar(255)
+              - column:
+                  name: teacher_id
+                  type: uuid
+              - column:
+                  name: status
+                  type: varchar(30)
+              - column:
+                  name: moved_note
+                  type: varchar(500)
+        - createIndex:
+            tableName: timetable
+            indexName: idx_timetable_class_day_start
+            columns:
+              - column:
+                  name: class_id
+              - column:
+                  name: day_date
+              - column:
+                  name: start_time
