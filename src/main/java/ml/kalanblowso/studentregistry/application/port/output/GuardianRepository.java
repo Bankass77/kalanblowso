@@ -7,5 +7,6 @@ import java.util.UUID;
 
 public interface GuardianRepository {
     Optional<Guardian> findById(UUID id);
+    Optional<Guardian> findByPersonRefTypeAndPersonRefId(String personRefType, UUID personRefId);
     void save(Guardian guardian);
 }

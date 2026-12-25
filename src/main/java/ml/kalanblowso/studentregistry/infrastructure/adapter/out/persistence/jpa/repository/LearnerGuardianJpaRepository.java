@@ -17,6 +17,9 @@ public interface LearnerGuardianJpaRepository extends JpaRepository<LearnerGuard
     @Query("select lg.guardianId from LearnerGuardianEntity lg where lg.learnerId = :learnerId")
     List<UUID> findGuardianIdsByLearnerId(@Param("learnerId") UUID learnerId);
 
+    @Query("select lg.learnerId from LearnerGuardianEntity lg where lg.guardianId = :guardianId")
+    List<UUID> findLearnerIdsByGuardianId(@Param("guardianId") UUID guardianId);
+
     @Modifying
     @Transactional
     void deleteByLearnerId(UUID learnerId);

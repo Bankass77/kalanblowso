@@ -59,7 +59,7 @@ class LearnerRepositoryAdapterTest {
     @Test
     void findGuardian_mapsGuardianEntityToDomain() {
         UUID id = UUID.randomUUID();
-        GuardianEntity entity = new GuardianEntity(id, "Dupont", "Marie", "0102", "m@ex.ml", true);
+        GuardianEntity entity = new GuardianEntity(id, "Dupont", "Marie", "0102", "m@ex.ml", true, null, null);
         when(guardianJpaRepository.findById(id)).thenReturn(Optional.of(entity));
 
         Optional<Guardian> result = adapter.findById(id);
@@ -83,6 +83,34 @@ class LearnerRepositoryAdapterTest {
         assertThat(captor.getValue()).hasSize(1);
         assertThat(captor.getValue().get(0).getLearnerId()).isEqualTo(learnerId);
         assertThat(captor.getValue().get(0).getGuardianId()).isEqualTo(guardianId);
+    }
+
+    @Test
+    void findGuardianByPersonRef_mapsEntity() {
+        UUID id = UUID.randomUUID();
+        UUID personRefId = UUID.randomUUID();
+        GuardianEntity entity = new GuardianEntity(id, "Dupont", "Marie", "0102", "m@ex.ml", true, "ACCOUNT", personRefId);
+        when(guardianJpaRepository.findByPersonRefTypeAndPersonRefId("ACCOUNT", personRefId)).thenReturn(Optional.of(entity));
+
+        Optional<Guardian> result = adapter.findByPersonRefTypeAndPersonRefId("ACCOUNT", personRefId);
+
+        assertThat(result).isPresent();
+        assertThat(result.get().personRefType()).isEqualTo("ACCOUNT");
+        assertThat(result.get().personRefId()).isEqualTo(personRefId);
+    }
+
+    @Test
+    void saveGuardian_persistsPersonRef() {
+        UUID id = UUID.randomUUID();
+        UUID personRefId = UUID.randomUUID();
+        Guardian guardian = new Guardian(id, "Dupont", "Marie", "0102", "m@ex.ml", true, "ACCOUNT", personRefId);
+
+        adapter.save(guardian);
+
+        ArgumentCaptor<GuardianEntity> captor = ArgumentCaptor.forClass(GuardianEntity.class);
+        verify(guardianJpaRepository).save(captor.capture());
+        assertThat(captor.getValue().getPersonRefType()).isEqualTo("ACCOUNT");
+        assertThat(captor.getValue().getPersonRefId()).isEqualTo(personRefId);
     }
 
     @Test

@@ -46,6 +46,20 @@ public class LearnerRepositoryAdapter implements LearnerRepository, GuardianRepo
     }
 
     @Override
+    public List<Learner> findAllByIds(Collection<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return learnerJpaRepository.findAllById(ids).stream().map(this::toDomaine).toList();
+    }
+
+    @Override
+    public List<Learner> findAllByGuardianId(UUID guardianId) {
+        List<UUID> learnerIds = learnerGuardianJpaRepository.findLearnerIdsByGuardianId(guardianId);
+        return findAllByIds(learnerIds);
+    }
+
+    @Override
     public void save(Learner learner) {
         learnerJpaRepository.save(new LearnerEntity(
                 learner.id().getId(),
@@ -75,6 +89,12 @@ public class LearnerRepositoryAdapter implements LearnerRepository, GuardianRepo
     @Override
     public Optional<Guardian> findById(UUID id) {
         return guardianJpaRepository.findById(id).map(GuardianEntity::toDomaine);
+    }
+
+    @Override
+    public Optional<Guardian> findByPersonRefTypeAndPersonRefId(String personRefType, UUID personRefId) {
+        return guardianJpaRepository.findByPersonRefTypeAndPersonRefId(personRefType, personRefId)
+                .map(GuardianEntity::toDomaine);
     }
 
     @Override

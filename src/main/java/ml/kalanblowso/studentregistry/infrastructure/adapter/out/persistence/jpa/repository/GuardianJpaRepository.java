@@ -10,4 +10,5 @@ import java.util.UUID;
 @Repository
 public interface GuardianJpaRepository extends JpaRepository<GuardianEntity, UUID> {
     Optional<GuardianEntity> findByNomAndPrenoms(String nom, String prenoms);
+    Optional<GuardianEntity> findByPersonRefTypeAndPersonRefId(String personRefType, UUID personRefId);
 }

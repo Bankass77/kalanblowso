@@ -13,6 +13,7 @@ import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Transactional
@@ -56,5 +57,14 @@ public class StudentRegistryInputPort implements StudentRegistryUseCase {
                     return nouveau;
                 });
         learnerRepository.save(learner.ajouterResponsable(guardian.id()));
+    }
+
+    @Override
+    public List<ml.kalanblowso.studentregistry.api.LearnerView> findLearnersForGuardian(String type, UUID id) {
+        return guardianRepository.findByPersonRefTypeAndPersonRefId(type, id)
+                .map(g -> learnerRepository.findAllByGuardianId(g.id()).stream()
+                        .map(l -> new ml.kalanblowso.studentregistry.api.LearnerView(l.id().getId(), l.matricule(), l.statutActif()))
+                        .toList())
+                .orElseGet(List::of);
     }
 }
