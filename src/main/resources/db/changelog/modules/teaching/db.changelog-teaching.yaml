@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/teaching/001-teacher.yaml
+  - include:
+      file: db/changelog/init/teaching/002-teacher-assignment.yaml
+  - include:
+      file: db/changelog/init/teaching/003-teaching-session.yaml
+  - include:
+      file: db/changelog/init/teaching/004-timetable.yaml

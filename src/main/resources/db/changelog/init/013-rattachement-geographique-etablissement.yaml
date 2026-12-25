@@ -40,7 +40,7 @@ databaseChangeLog:
             constraints:
               nullable: false
         - addForeignKeyConstraint:
-            constraintName: fk_rattachement_geographique_etablissement_fk
+            constraintName: fk_rattachement_geographique_etablissement_fk_commune_id
             baseTableName: rattachement_geographique_etablissement
             baseColumnNames: [commune_id]
             referencedTableName: unite_geographique

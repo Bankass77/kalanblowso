@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/identityaccess/001-user.yaml
+  - include:
+      file: db/changelog/init/identityaccess/002-role.yaml
+  - include:
+      file: db/changelog/init/identityaccess/003-permission.yaml
+  - include:
+      file: db/changelog/init/identityaccess/004-account.yaml
+  - include:
+      file: db/changelog/init/identityaccess/005-role-assignment.yaml
+  - include:
+      file: db/changelog/init/identityaccess/006-account-credential.yaml
+  - include:
+      file: db/changelog/init/identityaccess/007-login-source-throttle.yaml
+  - include:
+      file: db/changelog/init/identityaccess/008-totp-credential.yaml
+  - include:
+      file: db/changelog/init/identityaccess/009-totp-recovery-code.yaml
+  - include:
+      file: db/changelog/init/identityaccess/010-oauth2-registered-client.yaml
+  - include:
+      file: db/changelog/init/identityaccess/011-oauth2-authorization.yaml
+  - include:
+      file: db/changelog/init/identityaccess/012-oauth2-authorization-consent.yaml

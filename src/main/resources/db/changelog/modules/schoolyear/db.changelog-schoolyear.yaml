@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/schoolyear/001-school-year.yaml
+  - include:
+      file: db/changelog/init/schoolyear/002-school-period.yaml
+  - include:
+      file: db/changelog/init/schoolyear/003-school-calendar.yaml
+  - include:
+      file: db/changelog/init/schoolyear/004-school-year-cloture.yaml

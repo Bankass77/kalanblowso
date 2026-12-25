@@ -40,7 +40,7 @@ databaseChangeLog:
             constraints:
               nullable: false
         - addForeignKeyConstraint:
-            constraintName: fk_relation_hierarchique_geographique_fk
+            constraintName: fk_relation_hierarchique_geographique_fk_unite_enfant_id
             baseTableName: relation_hierarchique_geographique
             baseColumnNames: [unite_enfant_id]
             referencedTableName: unite_geographique

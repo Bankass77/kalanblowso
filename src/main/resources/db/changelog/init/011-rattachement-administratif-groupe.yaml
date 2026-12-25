@@ -40,7 +40,7 @@ databaseChangeLog:
             constraints:
               nullable: false
         - addForeignKeyConstraint:
-            constraintName: fk_rattachement_administratif_groupe_fk
+            constraintName: fk_rattachement_administratif_groupe_fk_structure_administrative_id
             baseTableName: rattachement_administratif_groupe
             baseColumnNames: [structure_administrative_id]
             referencedTableName: structure_administrative

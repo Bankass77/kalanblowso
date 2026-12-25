@@ -40,7 +40,7 @@ databaseChangeLog:
             constraints:
               nullable: false
         - addForeignKeyConstraint:
-            constraintName: fk_rattachement_groupe_fk
+            constraintName: fk_rattachement_groupe_fk_groupe_scolaire_id
             baseTableName: rattachement_groupe
             baseColumnNames: [groupe_scolaire_id]
             referencedTableName: groupe_scolaire
