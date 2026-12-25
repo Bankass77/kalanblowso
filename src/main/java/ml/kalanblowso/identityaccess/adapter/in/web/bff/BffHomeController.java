@@ -41,7 +41,15 @@ public class BffHomeController {
         if (subject == null) {
             return ResponseEntity.status(401).body(Map.of("authenticated", false));
         }
-        accountAccessGuard.assertCanReadLearner(subject, learnerId);
+        try {
+            accountAccessGuard.assertCanReadLearner(subject, learnerId);
+        } catch (SecurityException e) {
+            String msg = e.getMessage() == null ? "" : e.getMessage();
+            if (msg.startsWith("Sujet invalide") || msg.startsWith("Compte introuvable")) {
+                return ResponseEntity.status(401).body(Map.of("authenticated", false));
+            }
+            return ResponseEntity.status(403).body(Map.of("error", "forbidden"));
+        }
         return enrollmentFacade.findCurrentClassIdForLearner(learnerId)
                 .map(classId -> ResponseEntity.ok(teachingFacade.getDaySchedule(classId, date)))
                 .orElseGet(() -> ResponseEntity.ok(List.of()));

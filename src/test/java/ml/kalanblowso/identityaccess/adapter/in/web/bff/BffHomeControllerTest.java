@@ -67,4 +67,35 @@ class BffHomeControllerTest {
 
         verifyNoInteractions(teachingFacade);
     }
+
+    @Test
+    void returns401WhenNoSubject() throws Exception {
+        AccountAccessGuard guard = mock(AccountAccessGuard.class);
+        EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
+        TeachingFacade teachingFacade = mock(TeachingFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade)).build();
+
+        mvc.perform(get("/bff/home/timetable")
+                        .param("learnerId", UUID.randomUUID().toString())
+                        .param("date", "2026-09-01"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void returns403WhenAccessDenied() throws Exception {
+        AccountAccessGuard guard = mock(AccountAccessGuard.class);
+        EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
+        TeachingFacade teachingFacade = mock(TeachingFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade)).build();
+
+        UUID accountId = UUID.randomUUID();
+        UUID learnerId = UUID.randomUUID();
+        doThrow(new SecurityException("Acces refuse")).when(guard).assertCanReadLearner(accountId.toString(), learnerId);
+
+        mvc.perform(get("/bff/home/timetable")
+                        .param("learnerId", learnerId.toString())
+                        .param("date", "2026-09-01")
+                        .sessionAttr("bff.sub", accountId.toString()))
+                .andExpect(status().isForbidden());
+    }
 }
