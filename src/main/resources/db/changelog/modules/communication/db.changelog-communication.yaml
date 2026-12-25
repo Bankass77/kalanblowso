@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/communication/001-notification.yaml
+  - include:
+      file: db/changelog/init/communication/002-notification-template.yaml
+  - include:
+      file: db/changelog/init/communication/003-notification-delivery.yaml

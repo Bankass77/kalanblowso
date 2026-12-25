@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/progression/001-class-council.yaml
+  - include:
+      file: db/changelog/init/progression/002-progression-decision.yaml
+  - include:
+      file: db/changelog/init/progression/003-progression-campaign.yaml
+  - include:
+      file: db/changelog/init/progression/004-class-council-campaign.yaml

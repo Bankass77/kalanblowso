@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/academicstructure/001-program.yaml
+  - include:
+      file: db/changelog/init/academicstructure/002-program-level.yaml
+  - include:
+      file: db/changelog/init/academicstructure/003-subject.yaml
+  - include:
+      file: db/changelog/init/academicstructure/004-school-class.yaml
+  - include:
+      file: db/changelog/init/academicstructure/005-classroom.yaml
+  - include:
+      file: db/changelog/init/academicstructure/006-school-class-annee.yaml

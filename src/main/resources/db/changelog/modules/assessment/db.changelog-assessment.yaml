@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/assessment/001-evaluation.yaml
+  - include:
+      file: db/changelog/init/assessment/002-grade.yaml
+  - include:
+      file: db/changelog/init/assessment/003-grading-scale.yaml
+  - include:
+      file: db/changelog/init/assessment/004-report-card.yaml

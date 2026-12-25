@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/examination/001-exam-campaign.yaml
+  - include:
+      file: db/changelog/init/examination/002-exam-registration.yaml
+  - include:
+      file: db/changelog/init/examination/003-exam-center.yaml
+  - include:
+      file: db/changelog/init/examination/004-exam-result.yaml
+  - include:
+      file: db/changelog/init/examination/005-diploma-award.yaml

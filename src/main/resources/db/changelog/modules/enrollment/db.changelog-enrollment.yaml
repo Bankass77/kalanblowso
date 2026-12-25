@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/enrollment/001-enrollment.yaml
+  - include:
+      file: db/changelog/init/enrollment/002-class-assignment.yaml
+  - include:
+      file: db/changelog/init/enrollment/003-transfer.yaml

@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/attendance/001-attendance-session.yaml
+  - include:
+      file: db/changelog/init/attendance/002-attendance-record.yaml
+  - include:
+      file: db/changelog/init/attendance/003-absence-justification.yaml

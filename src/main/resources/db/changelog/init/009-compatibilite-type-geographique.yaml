@@ -37,7 +37,7 @@ databaseChangeLog:
             constraints:
               nullable: false
         - addForeignKeyConstraint:
-            constraintName: fk_compatibilite_type_geographique_fk
+            constraintName: fk_compatibilite_type_geographique_fk_type_enfant_id
             baseTableName: compatibilite_type_geographique
             baseColumnNames: [type_enfant_id]
             referencedTableName: type_unite_geographique

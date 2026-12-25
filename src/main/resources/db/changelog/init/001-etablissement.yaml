@@ -60,7 +60,7 @@ databaseChangeLog:
             constraints:
               nullable: false
         - addForeignKeyConstraint:
-            constraintName: fk_etablissement_fk
+            constraintName: fk_etablissement_fk_statut_juridique
             baseTableName: etablissement
             baseColumnNames: [statut_juridique_id]
             referencedTableName: statut_juridique

@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/init/studentregistry/001-person.yaml
+  - include:
+      file: db/changelog/init/studentregistry/002-learner.yaml
+  - include:
+      file: db/changelog/init/studentregistry/003-guardian.yaml
+  - include:
+      file: db/changelog/init/studentregistry/004-student-document.yaml
