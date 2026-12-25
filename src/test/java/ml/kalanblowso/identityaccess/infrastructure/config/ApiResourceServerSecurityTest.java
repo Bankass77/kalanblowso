@@ -157,6 +157,43 @@ class ApiResourceServerSecurityTest {
     }
 
     @Test
+    void shouldRejectTokenSignedWithWrongKey() throws Exception {
+        // Meme claims valides, mais signature par une cle etrangere.
+        var otherKeyPair = generateKeyPair();
+        RSAKey otherKey = new RSAKey.Builder((RSAPublicKey) otherKeyPair.getPublic())
+                .privateKey((RSAPrivateKey) otherKeyPair.getPrivate())
+                .keyID("test-key")
+                .build();
+        var otherEncoder = new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(otherKey)));
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(ISSUER)
+                .audience(java.util.List.of(AUDIENCE))
+                .subject(UUID.randomUUID().toString())
+                .issuedAt(Instant.now())
+                .expiresAt(Instant.now().plusSeconds(300))
+                .build();
+        String forged = otherEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+        assertThat(get(GROUP_DASHBOARD, forged)).isEqualTo(401);
+    }
+
+    @Test
+    void shouldRejectIdTokenUsedAsAccessToken() throws Exception {
+        // ID token signe par la bonne cle mais audience = client BFF, pas l'API (D-S1).
+        assertThat(get(GROUP_DASHBOARD, token(ISSUER, "kalanblowso-bff", Instant.now().plusSeconds(300))))
+                .isEqualTo(401);
+    }
+
+    private static java.security.KeyPair generateKeyPair() {
+        try {
+            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(2048);
+            return generator.generateKeyPair();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Test
     void shouldPermitOnlyHealthOutsideApi() throws Exception {
         assertThat(get("/actuator/health", null)).isEqualTo(200);
         assertThat(get("/swagger-ui/index.html", null)).isEqualTo(403);

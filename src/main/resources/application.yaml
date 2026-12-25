@@ -32,11 +32,23 @@ api:
   paths:
     id: /{id}
 
+server:
+  servlet:
+    session:
+      cookie:
+        # Session navigateur (BFF/AS embarque) : jamais de token cote navigateur (D-S3)
+        secure: true
+        http-only: true
+        path: /
+        same-site: lax
+
 app:
   bff:
+    base-url: ${BFF_BASE_URL:http://localhost:8080}
     client-id: ${BFF_CLIENT_ID:kalanblowso-bff}
     client-secret: ${BFF_CLIENT_SECRET:}
     redirect-uris: ${BFF_REDIRECT_URIS:}
+    post-logout-redirect-uris: ${BFF_POST_LOGOUT_REDIRECT_URIS:}
   security:
     issuer-uri: ${ISSUER_URI:http://localhost:8080}
     audience: kalanblowso-api

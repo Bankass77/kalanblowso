@@ -343,4 +343,55 @@ class AuthorizationServerFlowTest {
                         .param("grant_type", "refresh_token").param("refresh_token", oldRefresh))
                 .andExpect(status().isBadRequest());
     }
+
+    private JsonNode refresh(MockHttpSession session, String refreshToken) throws Exception {
+        String refreshed = mockMvc.perform(post("/oauth2/token").session(session)
+                        .with(httpBasic(CLIENT_ID, CLIENT_SECRET))
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("grant_type", "refresh_token").param("refresh_token", refreshToken))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(refreshed);
+    }
+
+    @Test
+    void shouldDropRevokedRolesOnRefresh() throws Exception {
+        roleAssignmentRepository.save(new RoleAssignment(parentId, "PARENT", "ETABLISSEMENT", "ETAB-B",
+                LocalDate.of(2026, 1, 1), LocalDate.now().plusDays(30)));
+        MockHttpSession session = login(new MockHttpSession(), "as-parent@example.ml", "ParentMotDePasse1!").session();
+        String verifier = randomVerifier();
+        String location = mockMvc.perform(get(authorizeUrl(verifier)).session(session))
+                .andExpect(status().is3xxRedirection())
+                .andReturn().getResponse().getRedirectedUrl();
+        JsonNode tokens = exchangeCode(session, extractCode(location), verifier);
+        var before = SignedJWT.parse(tokens.get("access_token").asText()).getJWTClaimsSet();
+        assertThat(before.getClaim("roles")).asList().contains("PARENT");
+
+        // Revocation : attributions supprimees, le prochain token n'a plus le role (D-S1/IA-10).
+        roleAssignmentRepository.deleteByAccountId(parentId);
+        JsonNode refreshed = refresh(session, tokens.get("refresh_token").asText());
+        var after = SignedJWT.parse(refreshed.get("access_token").asText()).getJWTClaimsSet();
+        assertThat(after.getClaim("roles")).isNull();
+        assertThat(after.getClaim("perimeters")).isNull();
+    }
+
+    @Test
+    void shouldRejectRefreshWhenAccountDisabled() throws Exception {
+        MockHttpSession session = login(new MockHttpSession(), "as-parent@example.ml", "ParentMotDePasse1!").session();
+        String verifier = randomVerifier();
+        String location = mockMvc.perform(get(authorizeUrl(verifier)).session(session))
+                .andExpect(status().is3xxRedirection())
+                .andReturn().getResponse().getRedirectedUrl();
+        JsonNode tokens = exchangeCode(session, extractCode(location), verifier);
+
+        accountRepository.save(new Account(parentId, "as-parent@example.ml", AccountStatus.DISABLED, null));
+
+        // Compte desactive : le refresh (nouveau customizer) refuse, effet <= delai IA-10.
+        mockMvc.perform(post("/oauth2/token").session(session)
+                        .with(httpBasic(CLIENT_ID, CLIENT_SECRET))
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("grant_type", "refresh_token")
+                        .param("refresh_token", tokens.get("refresh_token").asText()))
+                .andExpect(status().isBadRequest());
+    }
 }

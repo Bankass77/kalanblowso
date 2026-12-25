@@ -25,6 +25,13 @@ spring:
 
 server:
   forward-headers-strategy: framework  # Derrière un reverse proxy ou un gateway, ceci permet à l'URL absolue de prendre le bon hôte et le bon schéma
+  servlet:
+    session:
+      cookie:
+        secure: true
+        http-only: true
+        path: /
+        same-site: lax
 
 app:
   bff:

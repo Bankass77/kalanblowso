@@ -98,6 +98,7 @@ class MfaProvidersTest {
         public List<RoleAssignment> findByAccountId(AccountId id) {
             return all.stream().filter(r -> r.accountId().equals(id)).toList();
         }
+        public void deleteByAccountId(AccountId id) { all.removeIf(r -> r.accountId().equals(id)); }
     }
 
     private static final Instant NOW = Instant.ofEpochSecond(59);

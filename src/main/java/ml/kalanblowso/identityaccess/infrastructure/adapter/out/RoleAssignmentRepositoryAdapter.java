@@ -32,6 +32,12 @@ public class RoleAssignmentRepositoryAdapter implements RoleAssignmentRepository
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void deleteByAccountId(AccountId accountId) {
+        roleAssignmentJpaRepository.deleteByAccountId(accountId.getId());
+    }
+
+    @Override
     public List<RoleAssignment> findByAccountId(AccountId accountId) {
         return roleAssignmentJpaRepository.findByAccountId(accountId.getId()).stream()
                 .map(RoleAssignmentJpaEntity::toDomaine)

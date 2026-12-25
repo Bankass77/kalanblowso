@@ -132,7 +132,9 @@ public class AuthorizationServerConfig {
 
     @Bean
     public OAuth2TokenCustomizer<JwtEncodingContext> authorizationTokenCustomizer(
-            RoleAssignmentRepository roleAssignmentRepository, Clock clock) {
+            RoleAssignmentRepository roleAssignmentRepository,
+            ml.kalanblowso.identityaccess.application.port.output.AccountRepository accountRepository,
+            Clock clock) {
         return context -> {
             context.getJwsHeader().algorithm(SignatureAlgorithm.RS256);
             Authentication authentication = context.getPrincipal();
@@ -144,6 +146,16 @@ public class AuthorizationServerConfig {
             };
             if (accountId == null) {
                 throw new IllegalStateException("Authentification de compte non reconnue");
+            }
+            // Compte desactive ou inconnu : aucun nouveau token (effet au
+            // plus tard au refresh suivant, delai IA-10 via l'expiration).
+            boolean accountActive = accountRepository.findById(accountId)
+                    .map(a -> a.status() == ml.kalanblowso.identityaccess.domain.model.AccountStatus.ACTIVE)
+                    .orElse(false);
+            if (!accountActive) {
+                throw new org.springframework.security.oauth2.core.OAuth2AuthenticationException(
+                        new org.springframework.security.oauth2.core.OAuth2Error(
+                                "invalid_grant", "Compte inactif ou inconnu", null));
             }
             if (OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
                 LocalDate today = LocalDate.now(clock);
@@ -260,7 +272,10 @@ public class AuthorizationServerConfig {
             HttpSecurity http, RequestCache requestCache,
            AuthenticationManager authenticationManager) throws Exception {
         http.authenticationManager(authenticationManager)
-                .securityMatcher("/login", "/login/**")
+                // Pages de login (AS) et endpoints BFF navigateur (D-S3) :
+                // acces libre au niveau chaine, controles applicatifs dans
+                // les controleurs (state single-use, session BFF, CSRF actif).
+                .securityMatcher("/login", "/login/**", "/bff/**")
                 .requestCache(cache -> cache.requestCache(requestCache))
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll())
                 // Regeneration de l'id de session apres authentification

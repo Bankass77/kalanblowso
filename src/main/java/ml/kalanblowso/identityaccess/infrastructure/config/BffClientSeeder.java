@@ -36,17 +36,20 @@ public class BffClientSeeder implements ApplicationRunner {
     private final String clientId;
     private final String clientSecret;
     private final String redirectUris;
+    private final String postLogoutRedirectUris;
 
     public BffClientSeeder(RegisteredClientRepository registeredClientRepository,
                            PasswordEncoder passwordEncoder,
                            @Value("${app.bff.client-id:kalanblowso-bff}") String clientId,
                            @Value("${app.bff.client-secret:}") String clientSecret,
-                           @Value("${app.bff.redirect-uris:}") String redirectUris) {
+                           @Value("${app.bff.redirect-uris:}") String redirectUris,
+                           @Value("${app.bff.post-logout-redirect-uris:}") String postLogoutRedirectUris) {
         this.registeredClientRepository = registeredClientRepository;
         this.passwordEncoder = passwordEncoder;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.redirectUris = redirectUris;
+        this.postLogoutRedirectUris = postLogoutRedirectUris;
     }
 
     @Override
@@ -86,6 +89,12 @@ public class BffClientSeeder implements ApplicationRunner {
                 .map(String::trim)
                 .filter(uri -> !uri.isBlank())
                 .forEach(builder::redirectUri);
+        if (postLogoutRedirectUris != null && !postLogoutRedirectUris.isBlank()) {
+            Arrays.stream(postLogoutRedirectUris.split(","))
+                    .map(String::trim)
+                    .filter(uri -> !uri.isBlank())
+                    .forEach(builder::postLogoutRedirectUri);
+        }
         registeredClientRepository.save(builder.build());
         log.info("Client BFF {} enregistre", clientId);
     }
