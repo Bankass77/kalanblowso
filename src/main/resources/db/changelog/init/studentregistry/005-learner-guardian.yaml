@@ -1,0 +1,47 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-learner-guardian
+      author: kalanblowso
+      comment: Creation de la table de liaison learner_guardian
+      changes:
+        - createTable:
+            tableName: learner_guardian
+            columns:
+              - column:
+                  name: learner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: guardian_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: learner_guardian
+            columnNames: learner_id, guardian_id
+            constraintName: pk_learner_guardian
+        - addForeignKeyConstraint:
+            constraintName: fk_learner_guardian_learner
+            baseTableName: learner_guardian
+            baseColumnNames: [learner_id]
+            referencedTableName: learner
+            referencedColumnNames: [id]
+        - addForeignKeyConstraint:
+            constraintName: fk_learner_guardian_guardian
+            baseTableName: learner_guardian
+            baseColumnNames: [guardian_id]
+            referencedTableName: guardian
+            referencedColumnNames: [id]
+        - createIndex:
+            tableName: learner_guardian
+            indexName: idx_learner_guardian_learner
+            columns:
+              - column:
+                  name: learner_id
+        - createIndex:
+            tableName: learner_guardian
+            indexName: idx_learner_guardian_guardian
+            columns:
+              - column:
+                  name: guardian_id
