@@ -20,9 +20,9 @@ export const routes: Routes = [
   },
   {
     path: 'enrollments',
-    loadComponent: () => import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
+    loadComponent: () => import('./features/enrollments/enrollment-admin.component').then((m) => m.EnrollmentAdminComponent),
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['ADMIN'], title: 'Inscriptions' },
+    data: { roles: ['ADMIN'] },
   },
   {
     path: 'timetables',
