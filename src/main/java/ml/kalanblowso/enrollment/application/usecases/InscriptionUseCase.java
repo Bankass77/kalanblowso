@@ -8,4 +8,5 @@ import ml.kalanblowso.enrollment.domain.vo.EnrollmentId;
  */
 public interface InscriptionUseCase {
     EnrollmentId inscrire(CreateEnrollmentCmd cmd);
+    EnrollmentId creerDossier(CreateEnrollmentCmd cmd);
 }

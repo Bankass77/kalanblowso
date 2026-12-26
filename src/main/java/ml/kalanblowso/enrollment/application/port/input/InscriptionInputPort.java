@@ -56,4 +56,20 @@ public class InscriptionInputPort implements InscriptionUseCase {
         enrollmentRepository.save(candidat);
         return candidat.id();
     }
+
+    @Override
+    public EnrollmentId creerDossier(CreateEnrollmentCmd cmd) {
+        if (!studentRegistryPort.learnerExiste(cmd.learnerId())) {
+            throw new IllegalArgumentException("L'apprenant est introuvable");
+        }
+        if (!schoolYearPort.schoolYearExiste(cmd.schoolYearId())) {
+            throw new IllegalArgumentException("L'annee scolaire est introuvable");
+        }
+        Enrollment candidat = new Enrollment(
+                new EnrollmentId(UUID.randomUUID()), cmd.learnerId(), cmd.schoolYearId(),
+                EnrollmentStatus.PENDING, LocalDate.now(ZoneId.systemDefault())
+        );
+        enrollmentRepository.save(candidat);
+        return candidat.id();
+    }
 }

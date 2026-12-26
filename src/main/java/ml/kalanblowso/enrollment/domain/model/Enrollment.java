@@ -41,4 +41,14 @@ public record Enrollment(
             }
         }
     }
+
+    public Enrollment valider() {
+        if (this.statut == EnrollmentStatus.ACTIVE) {
+            return this;
+        }
+        if (this.statut == EnrollmentStatus.CLOSED || this.statut == EnrollmentStatus.TRANSFERRED) {
+            throw new IllegalStateException("Impossible de valider une inscription clôturée ou transférée");
+        }
+        return new Enrollment(id, learnerId, schoolYearId, EnrollmentStatus.ACTIVE, dateInscription);
+    }
 }

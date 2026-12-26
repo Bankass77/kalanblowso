@@ -35,5 +35,10 @@ public class ValidateEnrollmentInputPort implements ValidateEnrollmentUseCase {
         if (schoolYearPort.estCloturee(inscription.schoolYearId())) {
             throw new IllegalArgumentException("Impossible de valider : l'annee scolaire est fermee");
         }
+        Enrollment validee = inscription.valider();
+        if (validee.statut() == ml.kalanblowso.enrollment.domain.model.EnrollmentStatus.ACTIVE && inscription.statut() != validee.statut()) {
+            Enrollment.verifierPasDeDoublon(repository.findActiveByLearnerAndYear(inscription.learnerId(), inscription.schoolYearId()), validee);
+        }
+        repository.save(validee);
     }
 }
