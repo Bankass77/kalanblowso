@@ -15,7 +15,7 @@ class SchoolClassTest {
     void devraitRejeterEtablissementNul() {
 
         assertThatThrownBy(() -> new SchoolClass(
-                ID, null, "6A", 6, true, "2025-2026", null
+                ID, null, "6A", 6, true, "2025-2026", 30
         ))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessageContaining("L'etablissement");
@@ -25,7 +25,7 @@ class SchoolClassTest {
     void devraitCreerClasseValide() {
 
         SchoolClass classe = new SchoolClass(
-                ID, new UUID(0, 0), "6A", 6, true, "2025-2026", null
+                ID, new UUID(0, 0), "6A", 6, true, "2025-2026", 30
         );
 
         assertThat(classe.id()).isEqualTo(ID);
@@ -39,6 +39,14 @@ class SchoolClassTest {
         assertThatThrownBy(() -> new SchoolClass(
                 ID, new UUID(0, 0), "6A", 6, true, "2025-2026", -1
         )).isInstanceOf(IllegalArgumentException.class)
+         .hasMessageContaining("capacité");
+    }
+
+    @Test
+    void devraitRejeterCapaciteNulle() {
+        assertThatThrownBy(() -> new SchoolClass(
+                ID, new UUID(0, 0), "6A", 6, true, "2025-2026", null
+        )).isInstanceOf(NullPointerException.class)
          .hasMessageContaining("capacité");
     }
 

@@ -13,3 +13,5 @@ databaseChangeLog:
       file: db/changelog/init/academicstructure/006-school-class-annee.yaml
   - include:
       file: db/changelog/init/academicstructure/002-school-class-capacity.yaml
+  - include:
+      file: db/changelog/init/academicstructure/003-school-class-capacity-required.yaml

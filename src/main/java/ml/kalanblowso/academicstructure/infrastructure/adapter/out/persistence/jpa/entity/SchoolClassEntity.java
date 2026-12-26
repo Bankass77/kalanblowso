@@ -35,7 +35,7 @@ public class SchoolClassEntity {
     @Column(name = "annee_scolaire", nullable = false)
     private String anneeScolaire;
 
-    @Column(name = "capacity")
+    @Column(name = "capacity", nullable = false)
     private Integer capacity;
 
     public SchoolClassEntity() {
@@ -43,7 +43,7 @@ public class SchoolClassEntity {
 
     public SchoolClassEntity(UUID id, UUID etablissementId, String codeClasse, int niveauOrdre,
                              boolean actif, String anneeScolaire) {
-        this(id, etablissementId, codeClasse, niveauOrdre, actif, anneeScolaire, null);
+        this(id, etablissementId, codeClasse, niveauOrdre, actif, anneeScolaire, 1);
     }
 
     public SchoolClassEntity(UUID id, UUID etablissementId, String codeClasse, int niveauOrdre,
