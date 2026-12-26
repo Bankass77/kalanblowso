@@ -17,12 +17,13 @@ interface GradeRow { eleve: string; matiere: string; evaluation: string; note: s
       <form class="card" [formGroup]="form" (ngSubmit)="save()" *ngIf="canManage">
         <h3>Saisir une note</h3>
         <div class="grid">
-          <label>Élève <input formControlName="eleve" /></label>
-          <label>Matière <input formControlName="matiere" /></label>
-          <label>Évaluation <input formControlName="evaluation" /></label>
-          <label>Note /20 <input formControlName="note" /></label>
+          <label>Élève <input formControlName="eleve" placeholder="Nom Prénom" /></label>
+          <label>Matière <input formControlName="matiere" placeholder="Mathématiques" /></label>
+          <label>Évaluation <input formControlName="evaluation" placeholder="Contrôle 1" /></label>
+          <label>Note /20 <input formControlName="note" placeholder="15/20" /></label>
         </div>
         <div class="actions"><button type="submit" [disabled]="form.invalid">Enregistrer</button></div>
+        <p class="error" *ngIf="formError">{{ formError }}</p>
         <p class="ok" *ngIf="message">{{message}}</p>
       </form>
 
@@ -44,13 +45,14 @@ interface GradeRow { eleve: string; matiere: string; evaluation: string; note: s
     input{padding:10px;border:1px solid #cfd7e3;border-radius:8px}
     button{min-height:40px;padding:8px 14px;border:none;border-radius:8px;background:#1f5eff;color:#fff;cursor:pointer;width:fit-content}
     .table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid #eef0f3;text-align:left}
-    .ok{margin:0;color:#1e7a3a}
+    .ok{margin:0;color:#1e7a3a} .error{margin:0;color:#b42318}
   `]
 })
 export class GradeListComponent {
   private readonly roleService = inject(RoleService);
   private readonly fb = inject(FormBuilder);
   message = '';
+  formError = '';
   rows: GradeRow[] = [
     { eleve: 'Fanny PARENT', matiere: 'Mathématiques', evaluation: 'Contrôle 1', note: '15/20' },
     { eleve: 'Fanny PARENT', matiere: 'Français', evaluation: 'Dictée', note: '12/20' },
@@ -66,9 +68,15 @@ export class GradeListComponent {
   get canManage() { return this.roleService.hasPermission(this.roleService.currentRole, 'grades:create'); }
 
   save() {
-    if (this.form.invalid) return;
+    this.message = ''; this.formError = '';
+    if (this.form.invalid) { this.formError = 'Tous les champs sont obligatoires.'; return; }
     const v = this.form.getRawValue();
-    this.rows = [{ eleve: v.eleve!, matiere: v.matiere!, evaluation: v.evaluation!, note: v.note! }, ...this.rows];
+    const note = (v.note || '').trim();
+    if (!/^(20|1?\d)([.,]\d{1,2})?\s*(\/\s*20)?$/.test(note)) {
+      this.formError = 'Note invalide. Exemple : 15/20';
+      return;
+    }
+    this.rows = [{ eleve: v.eleve!.trim(), matiere: v.matiere!.trim(), evaluation: v.evaluation!.trim(), note }, ...this.rows];
     this.message = 'Note enregistrée (démo).';
     this.form.reset();
   }
