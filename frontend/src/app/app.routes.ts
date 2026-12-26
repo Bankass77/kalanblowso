@@ -26,9 +26,9 @@ export const routes: Routes = [
   },
   {
     path: 'timetables',
-    loadComponent: () => import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
+    loadComponent: () => import('./features/home/timetable.page').then((m) => m.TimetablePage),
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['ADMIN', 'ENSEIGNANT', 'ELEVE', 'PARENT'], title: 'Emplois du temps' },
+    data: { roles: ['ADMIN', 'ENSEIGNANT', 'ELEVE', 'PARENT'] },
   },
   {
     path: 'agenda',

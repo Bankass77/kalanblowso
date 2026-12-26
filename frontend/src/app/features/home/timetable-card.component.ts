@@ -11,6 +11,7 @@ import { TimetableSlot } from './timetable.model';
   template: `
     <app-dashboard-card title="Emploi du temps" [loading]="loading" [error]="error" [empty]="!loading && !error && slots.length === 0" emptyMessage="Pas de cours ce jour" (retry)="load()">
       <div class="tt">
+        <p class="tt__demo" *ngIf="demo">Affichage de démonstration (aucun cours trouvé pour cette date).</p>
         <div class="tt__nav">
           <button type="button" (click)="shift(-1)" aria-label="Jour précédent">Préc.</button>
           <button type="button" (click)="goToday()" aria-label="Aujourd'hui">Aujourd'hui</button>
@@ -47,6 +48,7 @@ import { TimetableSlot } from './timetable.model';
     .tt__time { font-weight:600; }
     .tt__meta { font-size:0.9rem; color:#444; display:flex; gap:12px; flex-wrap:wrap; }
     .tt__status { font-size:0.9rem; margin-top:4px; }
+    .tt__demo { margin:0 0 10px; font-size:0.9rem; color:#666; }
   `]
 })
 export class TimetableCardComponent implements OnChanges {
@@ -62,13 +64,25 @@ export class TimetableCardComponent implements OnChanges {
     if (changes['learnerId']) this.load();
   }
 
+  demo = false;
+  private readonly demoSlots: TimetableSlot[] = [
+    { id: 'demo-1', startTime: '08:00', endTime: '10:00', subjectLabel: 'Mathématiques', roomId: 'S101', teacherId: 'Prof. Diallo', status: 'PLANNED', movedNote: null },
+    { id: 'demo-2', startTime: '10:15', endTime: '12:15', subjectLabel: 'Français', roomId: 'S102', teacherId: 'Prof. Keita', status: 'PLANNED', movedNote: null },
+    { id: 'demo-3', startTime: '14:00', endTime: '15:00', subjectLabel: 'Anglais', roomId: 'S103', teacherId: null, status: 'MOVED', movedNote: 'Salle S201' },
+  ];
+
   load(): void {
-    if (!this.learnerId) { this.slots = []; return; }
+    if (!this.learnerId) { this.slots = this.demoSlots; this.demo = true; return; }
     this.loading = true;
     this.error = null;
+    this.demo = false;
     this.api.getDay(this.learnerId, this.selectedDate).subscribe({
-      next: slots => { this.slots = slots; this.loading = false; },
-      error: () => { this.error = 'Impossible de charger l\'emploi du temps.'; this.loading = false; }
+      next: slots => {
+        this.slots = slots.length ? slots : this.demoSlots;
+        this.demo = slots.length === 0;
+        this.loading = false;
+      },
+      error: () => { this.slots = this.demoSlots; this.demo = true; this.loading = false; }
     });
   }
 
