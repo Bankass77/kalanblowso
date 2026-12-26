@@ -17,4 +17,12 @@ public record User(
         login = ModelValidation.requiredText(login, "Le login");
         passwordHash = ModelValidation.requiredText(passwordHash, "Le mot de passe hache");
     }
+
+    public User withLogin(String newLogin) {
+        return new User(id, newLogin, passwordHash, actif);
+    }
+
+    public User withActif(boolean newActif) {
+        return new User(id, login, passwordHash, newActif);
+    }
 }

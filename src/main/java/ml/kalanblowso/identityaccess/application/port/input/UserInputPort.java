@@ -2,13 +2,18 @@ package ml.kalanblowso.identityaccess.application.port.input;
 
 import ml.kalanblowso.identityaccess.application.command.AssignRoleCmd;
 import ml.kalanblowso.identityaccess.application.command.CreateUserCmd;
+import ml.kalanblowso.identityaccess.application.command.UpdateUserCmd;
 import ml.kalanblowso.identityaccess.application.port.output.RoleOutputPort;
 import ml.kalanblowso.identityaccess.application.port.output.UserOutputPort;
 import ml.kalanblowso.identityaccess.application.usecases.UserUseCase;
+import ml.kalanblowso.identityaccess.domain.dto.UserDto;
 import ml.kalanblowso.identityaccess.domain.model.User;
 import ml.kalanblowso.identityaccess.domain.vo.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
 
 import static java.util.UUID.randomUUID;
 
@@ -48,5 +53,32 @@ public class UserInputPort implements UserUseCase {
         );
         userOutputPort.save(user);
         return user.id();
+    }
+
+    @Override
+    public List<UserDto> listerUtilisateurs() {
+        return userOutputPort.findAll().stream()
+                .map(u -> new UserDto(u.id(), u.login(), u.actif()))
+                .toList();
+    }
+
+    @Override
+    public void modifierUtilisateur(UUID id, UpdateUserCmd cmd) {
+        User user = userOutputPort.findById(new UserId(id))
+                .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable : " + id));
+        if (cmd.login() != null) {
+            user = user.withLogin(cmd.login());
+        }
+        if (cmd.actif() != null) {
+            user = user.withActif(cmd.actif());
+        }
+        userOutputPort.save(user);
+    }
+
+    @Override
+    public void supprimerUtilisateur(UUID id) {
+        User user = userOutputPort.findById(new UserId(id))
+                .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable : " + id));
+        userOutputPort.delete(user);
     }
 }

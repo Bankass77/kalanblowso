@@ -13,4 +13,5 @@ public interface UserOutputPort {
     void save(User user);
     void delete(User user);
     List<User> findByActif(boolean actif);
+    List<User> findAll();
 }
