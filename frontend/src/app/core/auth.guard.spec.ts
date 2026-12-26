@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { of, throwError, firstValueFrom } from 'rxjs';
 import { authGuard } from './auth.guard';
 import { AuthService } from './auth.service';
@@ -9,23 +8,23 @@ describe('authGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: { me: () => of({}) } },
-        { provide: Router, useValue: { navigateByUrl: jasmine.createSpy('navigateByUrl') } },
       ]
     });
-    const result = await TestBed.runInInjectionContext(() => firstValueFrom(authGuard({} as any, {} as any) as any));
+    const result = await TestBed.runInInjectionContext(() => firstValueFrom(authGuard({} as any, { url: '/' } as any) as any));
     expect(result).toBeTrue();
   });
 
-  it('redirects when me() fails', async () => {
-    const router = { navigateByUrl: jasmine.createSpy('navigateByUrl') };
+  it('redirects to BFF login when me() fails', async () => {
+    const originalLocation = window.location;
+    Object.defineProperty(window, 'location', { value: { href: '' }, writable: true, configurable: true });
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: { me: () => throwError(() => new Error('401')) } },
-        { provide: Router, useValue: router },
       ]
     });
-    const result = await TestBed.runInInjectionContext(() => firstValueFrom(authGuard({} as any, {} as any) as any));
+    const result = await TestBed.runInInjectionContext(() => firstValueFrom(authGuard({} as any, { url: '/users' } as any) as any));
     expect(result).toBeFalse();
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    expect(window.location.href).toContain('/bff/login?returnTo=%2Fusers');
+    Object.defineProperty(window, 'location', { value: originalLocation, writable: true, configurable: true });
   });
 });
