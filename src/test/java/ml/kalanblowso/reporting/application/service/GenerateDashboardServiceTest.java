@@ -27,13 +27,14 @@ class GenerateDashboardServiceTest {
         ReportReadModelRepository repository = mock(ReportReadModelRepository.class);
         GenerateDashboardService service = new GenerateDashboardService(academicStructureFacade, repository);
         UUID establishmentId = UUID.randomUUID();
-        when(academicStructureFacade.findClassesByEtablissement(establishmentId, "2025-2026"))
+        UUID schoolYearId = UUID.fromString("11111111-1111-1111-1111-111111111002");
+        when(academicStructureFacade.findClassesByEtablissement(establishmentId, schoolYearId))
                 .thenReturn(List.of(
-                        new SchoolClassView(new SchoolClassId(UUID.randomUUID()), establishmentId, "6e A", 1, true, "2025-2026"),
-                        new SchoolClassView(new SchoolClassId(UUID.randomUUID()), establishmentId, "5e B", 2, true, "2025-2026")));
+                        new SchoolClassView(new SchoolClassId(UUID.randomUUID()), establishmentId, "6e A", 1, true, schoolYearId),
+                        new SchoolClassView(new SchoolClassId(UUID.randomUUID()), establishmentId, "5e B", 2, true, schoolYearId)));
 
         ReportId id = service.generate(new GenerateDashboardCmd(
-                DashboardKind.ESTABLISHMENT, establishmentId.toString(), "2025-2026"));
+                DashboardKind.ESTABLISHMENT, establishmentId.toString(), schoolYearId.toString()));
 
         assertThat(id).isNotNull();
         ArgumentCaptor<EstablishmentDashboard> captor = ArgumentCaptor.forClass(EstablishmentDashboard.class);

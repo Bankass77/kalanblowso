@@ -35,6 +35,9 @@ public class SchoolClassEntity {
     @Column(name = "annee_scolaire", nullable = false)
     private String anneeScolaire;
 
+    @Column(name = "school_year_id", columnDefinition = "UUID")
+    private UUID schoolYearId;
+
     @Column(name = "capacity", nullable = false)
     private Integer capacity;
 
@@ -42,25 +45,25 @@ public class SchoolClassEntity {
     }
 
     public SchoolClassEntity(UUID id, UUID etablissementId, String codeClasse, int niveauOrdre,
-                             boolean actif, String anneeScolaire) {
-        this(id, etablissementId, codeClasse, niveauOrdre, actif, anneeScolaire, 1);
-    }
-
-    public SchoolClassEntity(UUID id, UUID etablissementId, String codeClasse, int niveauOrdre,
-                             boolean actif, String anneeScolaire, Integer capacity) {
+                             boolean actif, UUID schoolYearId, Integer capacity) {
         this.id = id;
         this.etablissementId = etablissementId;
         this.codeClasse = codeClasse;
         this.niveauOrdre = niveauOrdre;
         this.actif = actif;
-        this.anneeScolaire = anneeScolaire;
+        this.schoolYearId = schoolYearId;
+        this.anneeScolaire = schoolYearId != null ? schoolYearId.toString() : "UNKNOWN";
         this.capacity = capacity;
     }
 
     public SchoolClass toDomaine() {
+        UUID yearId = schoolYearId;
+        if (yearId == null && anneeScolaire != null) {
+            try { yearId = UUID.fromString(anneeScolaire); } catch (Exception ignored) { yearId = new UUID(0,0); }
+        }
         return new SchoolClass(
                 new SchoolClassId(id),
-                etablissementId, codeClasse, niveauOrdre, actif, anneeScolaire, capacity
+                etablissementId, codeClasse, niveauOrdre, actif, yearId, capacity
         );
     }
 }

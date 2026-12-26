@@ -22,24 +22,24 @@ class AcademicStructureControllerTest {
     private static SchoolClass uneClasse() {
         return new SchoolClass(
                 new SchoolClassId(UUID.fromString("11111111-1111-1111-1111-111111111111")),
-                ETABLISSEMENT_ID, "6A", 6, true, "2025-2026", 30
+                ETABLISSEMENT_ID, "6A", 6, true, UUID.fromString("11111111-1111-1111-1111-111111111002"), 30
         );
     }
 
     @Test
     void shouldListClassesByEstablishmentAndYear() {
         // given une classe de l'etablissement
-        when(queryUseCase.findClassesByEtablissement(ETABLISSEMENT_ID, "2025-2026")).thenReturn(List.of(uneClasse()));
+        when(queryUseCase.findClassesByEtablissement(ETABLISSEMENT_ID, UUID.fromString("11111111-1111-1111-1111-111111111002"))).thenReturn(List.of(uneClasse()));
 
         // when GET /api/school-classes?establishment=...&year=...
-        var response = adapter.listeClasses(ETABLISSEMENT_ID.toString(), "2025-2026");
+        var response = adapter.listeClasses(ETABLISSEMENT_ID.toString(), UUID.fromString("11111111-1111-1111-1111-111111111002"));
 
         // then 200 avec la liste
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).hasSize(1);
         assertThat(response.getBody().get(0).codeClasse()).isEqualTo("6A");
-        assertThat(response.getBody().get(0).anneeScolaire()).isEqualTo("2025-2026");
-        verify(queryUseCase).findClassesByEtablissement(ETABLISSEMENT_ID, "2025-2026");
+        assertThat(response.getBody().get(0).schoolYearId()).isEqualTo(UUID.fromString("11111111-1111-1111-1111-111111111002"));
+        verify(queryUseCase).findClassesByEtablissement(ETABLISSEMENT_ID, UUID.fromString("11111111-1111-1111-1111-111111111002"));
     }
 
     @Test

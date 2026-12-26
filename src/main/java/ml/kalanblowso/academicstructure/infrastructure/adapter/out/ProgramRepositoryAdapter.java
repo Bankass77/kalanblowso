@@ -63,7 +63,7 @@ public class ProgramRepositoryAdapter implements ProgramRepository, SchoolClassR
         schoolClassJpaRepository.save(new SchoolClassEntity(
                 schoolClass.id().getId(), schoolClass.etablissementId(),
                 schoolClass.codeClasse(), schoolClass.niveauOrdre(), schoolClass.actif(),
-                schoolClass.anneeScolaire(), schoolClass.capacite()
+                schoolClass.schoolYearId(), schoolClass.capacite()
         ));
     }
 }

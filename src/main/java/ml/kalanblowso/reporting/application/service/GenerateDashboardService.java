@@ -37,8 +37,14 @@ public class GenerateDashboardService implements GenerateDashboardUseCase {
                 } catch (IllegalArgumentException e) {
                     throw new IllegalArgumentException("identifiant etablissement invalide: " + cmd.scopeId(), e);
                 }
+                UUID schoolYearId;
+                try {
+                    schoolYearId = UUID.fromString(cmd.anneeScolaire());
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException("identifiant annee scolaire invalide: " + cmd.anneeScolaire(), e);
+                }
                 double nbClasses = academicStructureFacade
-                        .findClassesByEtablissement(establishmentId, cmd.anneeScolaire()).size();
+                        .findClassesByEtablissement(establishmentId, schoolYearId).size();
                 reportReadModelRepository.saveEstablishmentDashboard(new EstablishmentDashboard(
                         id, cmd.scopeId(), Map.of("nbClasses", nbClasses)));
             }

@@ -30,9 +30,9 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     }
 
     @Override
-    public List<SchoolClassView> findClassesByEtablissement(@NonNull UUID etablissementId,@NonNull String anneeScolaire) {
+    public List<SchoolClassView> findClassesByEtablissement(@NonNull UUID etablissementId, @NonNull UUID schoolYearId) {
         List<ml.kalanblowso.academicstructure.domain.model.SchoolClass> classes =
-                schoolClassQueryUseCase.findClassesByEtablissement(etablissementId, anneeScolaire);
+                schoolClassQueryUseCase.findClassesByEtablissement(etablissementId, schoolYearId);
         return classes.stream().map(SchoolClassMapper.INSTANCE::toView).toList();
     }
 
@@ -40,8 +40,8 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
     public ResponseEntity<List<SchoolClassView>> listeClasses(
             @RequestParam String establishment,
-            @RequestParam(required = false) String annee) {
-        return ResponseEntity.ok(findClassesByEtablissement(UUID.fromString(establishment), annee));
+            @RequestParam(name = "schoolYearId") UUID schoolYearId) {
+        return ResponseEntity.ok(findClassesByEtablissement(UUID.fromString(establishment), schoolYearId));
     }
 
     @GetMapping("/{id}")
