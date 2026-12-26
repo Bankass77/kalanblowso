@@ -10,4 +10,5 @@ import java.util.UUID;
 @Repository
 public interface TeacherAbsenceJpaRepository extends JpaRepository<TeacherAbsenceJpaEntity, UUID> {
     List<TeacherAbsenceJpaEntity> findByTeacherId(UUID teacherId);
+    List<TeacherAbsenceJpaEntity> findByAccountId(String accountId);
 }

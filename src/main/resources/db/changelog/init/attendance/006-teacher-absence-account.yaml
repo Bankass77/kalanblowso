@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-26-006-teacher-absence-account
+      author: opencode
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: teacher_absence
+      changes:
+        - addColumn:
+            tableName: teacher_absence
+            columns:
+              - column:
+                  name: account_id
+                  type: varchar(100)
+        - createIndex:
+            tableName: teacher_absence
+            indexName: idx_teacher_absence_account_id
+            columns:
+              - column:
+                  name: account_id

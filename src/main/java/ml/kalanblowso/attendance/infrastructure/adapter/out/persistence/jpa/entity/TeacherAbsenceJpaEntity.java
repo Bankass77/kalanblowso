@@ -20,6 +20,9 @@ public class TeacherAbsenceJpaEntity {
     @Column(name = "teacher_id", columnDefinition = "UUID", nullable = false)
     private UUID teacherId;
 
+    @Column(name = "account_id")
+    private String accountId;
+
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
@@ -34,9 +37,10 @@ public class TeacherAbsenceJpaEntity {
 
     public TeacherAbsenceJpaEntity() {}
 
-    public TeacherAbsenceJpaEntity(UUID id, UUID teacherId, LocalDate startDate, LocalDate endDate, String reason, String status) {
+    public TeacherAbsenceJpaEntity(UUID id, UUID teacherId, String accountId, LocalDate startDate, LocalDate endDate, String reason, String status) {
         this.id = id;
         this.teacherId = teacherId;
+        this.accountId = accountId;
         this.startDate = startDate;
         this.endDate = endDate;
         this.reason = reason;

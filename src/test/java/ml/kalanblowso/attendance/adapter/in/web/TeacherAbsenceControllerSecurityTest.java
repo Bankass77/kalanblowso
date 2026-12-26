@@ -8,6 +8,7 @@ import java.util.UUID;
 import ml.kalanblowso.attendance.application.port.in.TeacherAbsenceUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
 class TeacherAbsenceControllerSecurityTest {
 
@@ -20,16 +21,16 @@ class TeacherAbsenceControllerSecurityTest {
     }
 
     @Test
-    void listMineRequiresTeacher() throws Exception {
-        Method m = TeacherAbsenceController.class.getMethod("listerLesMiennes", UUID.class);
+    void listMineRequiresTeacherAndUsesAuthentication() throws Exception {
+        Method m = TeacherAbsenceController.class.getMethod("listerLesMiennes", Authentication.class);
         PreAuthorize p = m.getAnnotation(PreAuthorize.class);
         assertThat(p).isNotNull();
         assertThat(p.value()).contains("hasRole('ENSEIGNANT')");
     }
 
     @Test
-    void declareRequiresTeacherOrAdmin() throws Exception {
-        Method m = TeacherAbsenceController.class.getMethod("declarer", TeacherAbsenceUseCase.DeclareTeacherAbsenceCmd.class);
+    void declareRequiresTeacherOrAdminAndUsesAuthentication() throws Exception {
+        Method m = TeacherAbsenceController.class.getMethod("declarer", TeacherAbsenceUseCase.DeclareTeacherAbsenceCmd.class, Authentication.class);
         PreAuthorize p = m.getAnnotation(PreAuthorize.class);
         assertThat(p).isNotNull();
         assertThat(p.value()).contains("hasRole('ENSEIGNANT')");

@@ -28,8 +28,18 @@ public class TeacherAbsenceInputPort implements TeacherAbsenceUseCase {
     }
 
     @Override
+    public List<TeacherAbsenceView> listerPourCompte(String accountId) {
+        return outputPort.findByAccountId(accountId);
+    }
+
+    @Override
     public void declarer(DeclareTeacherAbsenceCmd cmd) {
-        outputPort.save(UUID.randomUUID(), UUID.fromString(cmd.teacherId()), cmd.startDate(), cmd.endDate(), cmd.reason(), "DECLAREE");
+        outputPort.save(UUID.randomUUID(), UUID.fromString(cmd.teacherId()), null, cmd.startDate(), cmd.endDate(), cmd.reason(), "DECLAREE");
+    }
+
+    @Override
+    public void declarerPourCompte(String accountId, DeclareTeacherAbsenceCmd cmd) {
+        outputPort.save(UUID.randomUUID(), UUID.fromString(cmd.teacherId()), accountId, cmd.startDate(), cmd.endDate(), cmd.reason(), "DECLAREE");
     }
 
     @Override

@@ -30,8 +30,13 @@ public class TeacherAbsenceRepositoryAdapter implements TeacherAbsenceOutputPort
     }
 
     @Override
-    public void save(UUID id, UUID teacherId, String startDate, String endDate, String reason, String status) {
-        repository.save(new TeacherAbsenceJpaEntity(id, teacherId, LocalDate.parse(startDate), LocalDate.parse(endDate), reason, status));
+    public List<TeacherAbsenceUseCase.TeacherAbsenceView> findByAccountId(String accountId) {
+        return repository.findByAccountId(accountId).stream().map(this::toView).toList();
+    }
+
+    @Override
+    public void save(UUID id, UUID teacherId, String accountId, String startDate, String endDate, String reason, String status) {
+        repository.save(new TeacherAbsenceJpaEntity(id, teacherId, accountId, LocalDate.parse(startDate), LocalDate.parse(endDate), reason, status));
     }
 
     @Override

@@ -3,6 +3,7 @@ package ml.kalanblowso.attendance.adapter.in.web;
 import ml.kalanblowso.attendance.application.port.in.TeacherAbsenceUseCase;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,14 +27,22 @@ public class TeacherAbsenceController {
 
     @GetMapping("/mine")
     @PreAuthorize("hasRole('ENSEIGNANT')")
-    public ResponseEntity<List<TeacherAbsenceUseCase.TeacherAbsenceView>> listerLesMiennes(@RequestParam UUID teacherId) {
-        return ResponseEntity.ok(useCase.listerPourEnseignant(teacherId));
+    public ResponseEntity<List<TeacherAbsenceUseCase.TeacherAbsenceView>> listerLesMiennes(Authentication authentication) {
+        return ResponseEntity.ok(useCase.listerPourCompte(authentication.getName()));
     }
 
     @PostMapping
     @PreAuthorize("hasRole('ENSEIGNANT') or hasRole('ADMIN')")
-    public ResponseEntity<Void> declarer(@RequestBody TeacherAbsenceUseCase.DeclareTeacherAbsenceCmd cmd) {
-        useCase.declarer(cmd);
+    public ResponseEntity<Void> declarer(@RequestBody TeacherAbsenceUseCase.DeclareTeacherAbsenceCmd cmd,
+                                         Authentication authentication) {
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        if (isAdmin) {
+            useCase.declarer(cmd);
+        } else {
+            // Enseignant : l'absence est liée à son compte authentifié (pas d'identité arbitraire)
+            useCase.declarerPourCompte(authentication.getName(), cmd);
+        }
         return ResponseEntity.noContent().build();
     }
 
