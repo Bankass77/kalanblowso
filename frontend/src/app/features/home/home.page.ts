@@ -21,31 +21,31 @@ const CARD_ROUTE: Record<string, string> = {
   'Discussions et cantine': '/discussions',
 };
 
-const CARD_EMPTY: Record<string, string> = {
-  'Emploi du temps': 'Pas de cours ce jour',
-  'Travail à faire': 'Rien à faire, profite',
-  'Prochains DS': 'Aucun DS prévu',
-  'Notes': 'Pas encore de note',
-  'Évaluations': 'Pas encore d\'évaluation',
-  'Absences et punitions': 'Rien à signaler',
-  'Agenda et informations': 'Rien de prévu',
-  'Discussions et cantine': 'Rien de nouveau',
-  'Utilisateurs': 'Aucun utilisateur à afficher',
-  'Comptes à traiter': 'Aucun compte à traiter',
-  'Classes et matières': 'Aucune donnée',
-  'Inscriptions': 'Aucun dossier en attente',
-  'Emplois du temps': 'Aucun conflit',
-  'Absences des élèves': 'Rien à signaler',
-  'Absences des enseignants': 'Aucune absence à traiter',
-  'Publications': 'Aucune publication',
-  'Notes et devoirs': 'Aucune donnée',
-  'Discussions': 'Aucun message',
-  'Mes cours du jour': 'Pas de cours ce jour',
-  'Appel en cours': 'Aucun appel en cours',
-  'Devoirs et DS': 'Aucun devoir',
-  'Copies à corriger': 'Aucune copie à corriger',
-  'Notes à saisir': 'Aucune note à saisir',
-  'Compétences': 'Aucune compétence à évaluer',
+const CARD_DEMO: Record<string, string[]> = {
+  'Emploi du temps': ['08:00 - 10:00 · Mathématiques (S1)', '10:15 - 12:15 · Français (S2)'],
+  'Travail à faire': ['Mathématiques : exercices p.42 n°1-5 · pour 22/09 · À faire', 'Français : lire chapitre 3 · pour 23/09 · À faire'],
+  'Prochains DS': ['Mathématiques · 25/09 · 08:00', 'Français · 28/09 · 10:00'],
+  'Notes': ['Moyenne : 13,50/20', 'Mathématiques : 15/20 · Français : 12/20'],
+  'Évaluations': ['Mathématiques : Résoudre des équations — Acquis', 'Français : Rédaction — En cours'],
+  'Absences et punitions': ['Absence · 15/09 · Non justifiée', 'Retard · 20/09 · Justifié'],
+  'Agenda et informations': ['Réunion parents-professeurs · 20/09', 'Menu cantine : Riz sauce arachide'],
+  'Discussions et cantine': ['2 messages non lus', 'Menu du jour : Riz sauce arachide'],
+  'Utilisateurs': ['12 élèves, 8 parents, 5 enseignants'],
+  'Comptes à traiter': ['1 compte bloqué', '2 mots de passe provisoires'],
+  'Classes et matières': ['6 classes · 12 matières'],
+  'Inscriptions': ['2 dossiers en attente'],
+  'Emplois du temps': ['1 conflit de salle à corriger'],
+  'Absences des élèves': ['3 absences aujourd’hui · 1 non justifiée'],
+  'Absences des enseignants': ['1 absence à valider · 0 cours sans remplaçant'],
+  'Publications': ['1 événement à publier', 'Menu cantine à publier'],
+  'Notes et devoirs': ['Moyenne établissement : 12,8/20'],
+  'Discussions': ['2 messages non lus'],
+  'Mes cours du jour': ['08:00 - 10:00 · 3A Mathématiques (S1)', '10:15 - 12:15 · 3B Mathématiques (S2)'],
+  'Appel en cours': ['3A · 28 présents · 1 absent · 1 retard'],
+  'Devoirs et DS': ['3A · Contrôle algèbre · 25/09', '3B · Devoir fractions · 26/09'],
+  'Copies à corriger': ['3A · 12 copies', '3B · 9 copies'],
+  'Notes à saisir': ['3A · DS algèbre · 3 notes manquantes'],
+  'Compétences': ['3A · Résoudre des équations — à évaluer'],
 };
 
 @Component({
@@ -73,7 +73,9 @@ const CARD_EMPTY: Record<string, string> = {
           <ng-template #genericCard>
             <app-dashboard-card [title]="card.title">
               <p class="card-desc">{{ card.description }}</p>
-              <p class="empty">{{ emptyFor(card.title) }}</p>
+              <ul class="demo-list">
+                <li *ngFor="let line of linesFor(card.title)">{{ line }}</li>
+              </ul>
               <p class="action">
                 <a *ngIf="routeFor(card.title) as r" [routerLink]="r">{{ card.action }}</a>
                 <span *ngIf="!routeFor(card.title)">{{ card.action }}</span>
@@ -91,7 +93,7 @@ const CARD_EMPTY: Record<string, string> = {
     .dashboard__subtitle { margin: 6px 0 0; color: #555; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
     .card-desc { margin: 0; color: #444; font-size: 14px; }
-    .empty { margin: 0; color: #666; font-size: 14px; }
+    .demo-list { margin: 0; padding-left: 18px; color: #333; font-size: 14px; display:grid; gap:6px; }
     .action { margin: 0; color: #1f5eff; font-size: 14px; font-weight: 600; }
     .action a { color: #1f5eff; text-decoration: none; }
     .view-toggle { display:flex; gap:8px; }
@@ -132,15 +134,15 @@ export class HomePage implements OnInit {
     }
   }
 
-  emptyFor(title: string): string {
+  linesFor(title: string): string[] {
     const s = this.summary();
     if (s) {
-      if (title === 'Utilisateurs') return `${s.users ?? 0} utilisateur(s)`;
-      if (title === 'Absences des élèves') return `${s.studentAbsences ?? 0} absence(s) déclarée(s)`;
-      if (title === 'Absences des enseignants') return `${s.teacherAbsences ?? 0} absence(s), ${s.teacherAbsencesPending ?? 0} à valider`;
-      if (title === 'Absences et punitions' && s.absencesCount !== undefined) return `${s.absencesCount} absence(s)`;
+      if (title === 'Utilisateurs' && s.users !== undefined) return [`${s.users} utilisateur(s)`, 'Comptes actifs et à gérer'];
+      if (title === 'Absences des élèves' && s.studentAbsences !== undefined) return [`${s.studentAbsences} absence(s) déclarée(s)`, 'Voir le détail par élève'];
+      if (title === 'Absences des enseignants' && s.teacherAbsences !== undefined) return [`${s.teacherAbsences} absence(s)`, `${s.teacherAbsencesPending ?? 0} à valider`];
+      if (title === 'Absences et punitions' && s.absencesCount !== undefined) return [`${s.absencesCount} absence(s) enregistrée(s)`, 'Voir le détail'];
     }
-    return CARD_EMPTY[title] ?? 'Aucune donnée.';
+    return CARD_DEMO[title] ?? ['Aucune donnée.'];
   }
 
   routeFor(title: string): string | null {
