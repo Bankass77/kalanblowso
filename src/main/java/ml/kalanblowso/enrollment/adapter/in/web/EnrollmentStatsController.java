@@ -33,4 +33,10 @@ public class EnrollmentStatsController {
     public ResponseEntity<List<ClassAssignmentRepository.ClassEnrollmentCount>> countPendingByClass(@RequestParam UUID schoolYearId) {
         return ResponseEntity.ok(enrollmentQueryUseCase.countPendingByClass(schoolYearId));
     }
+
+    @GetMapping("/stats/sex")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('VIE_SCOLAIRE')")
+    public ResponseEntity<List<ClassAssignmentRepository.ClassEnrollmentSexCount>> countValidatedByClassAndSex(@RequestParam UUID schoolYearId) {
+        return ResponseEntity.ok(enrollmentQueryUseCase.countValidatedByClassAndSex(schoolYearId));
+    }
 }

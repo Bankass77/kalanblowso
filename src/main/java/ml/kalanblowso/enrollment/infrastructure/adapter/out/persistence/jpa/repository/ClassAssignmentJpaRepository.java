@@ -36,4 +36,17 @@ public interface ClassAssignmentJpaRepository extends JpaRepository<ClassAssignm
               and e.statut = :status
             """)
     long countActiveByClassIdAndStatus(@Param("classId") UUID classId, @Param("status") EnrollmentStatus status);
+
+    @Query("""
+            select ca.schoolClassId as classId, coalesce(l.sex, 'NON_RENSEIGNE') as sex, count(ca.id) as total
+            from ClassAssignmentEntity ca, EnrollmentEntity e, ml.kalanblowso.studentregistry.infrastructure.adapter.out.persistence.jpa.entity.LearnerEntity l
+            where ca.enrollmentId = e.id
+              and e.learnerId = l.id
+              and ca.actif = true
+              and e.statut = :status
+              and e.schoolYearId = :schoolYearId
+            group by ca.schoolClassId, coalesce(l.sex, 'NON_RENSEIGNE')
+            """)
+    List<ClassEnrollmentSexCountProjection> countActiveBySchoolYearGroupedBySex(@Param("schoolYearId") UUID schoolYearId,
+                                                                                @Param("status") EnrollmentStatus status);
 }

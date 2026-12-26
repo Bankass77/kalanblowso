@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/init/studentregistry/005-learner-guardian.yaml
   - include:
       file: db/changelog/init/studentregistry/006-guardian-person-ref.yaml
+  - include:
+      file: db/changelog/init/studentregistry/007-learner-sex.yaml

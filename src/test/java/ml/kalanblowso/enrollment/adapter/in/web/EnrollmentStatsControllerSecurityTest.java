@@ -26,4 +26,12 @@ class EnrollmentStatsControllerSecurityTest {
         assertThat(p).isNotNull();
         assertThat(p.value()).contains("hasRole('ADMIN')");
     }
+
+    @Test
+    void sexStatsRequiresAdminOrVieScolaire() throws Exception {
+        Method m = EnrollmentStatsController.class.getMethod("countValidatedByClassAndSex", UUID.class);
+        PreAuthorize p = m.getAnnotation(PreAuthorize.class);
+        assertThat(p).isNotNull();
+        assertThat(p.value()).contains("hasRole('ADMIN')");
+    }
 }

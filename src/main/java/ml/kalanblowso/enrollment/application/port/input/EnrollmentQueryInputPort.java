@@ -40,4 +40,9 @@ public class EnrollmentQueryInputPort implements EnrollmentQueryUseCase {
     public java.util.List<ml.kalanblowso.enrollment.application.port.output.ClassAssignmentRepository.ClassEnrollmentCount> countPendingByClass(UUID schoolYearId) {
         return classAssignmentRepository.countBySchoolYearAndStatus(schoolYearId, ml.kalanblowso.enrollment.domain.model.EnrollmentStatus.PENDING);
     }
+
+    @Override
+    public java.util.List<ml.kalanblowso.enrollment.application.port.output.ClassAssignmentRepository.ClassEnrollmentSexCount> countValidatedByClassAndSex(UUID schoolYearId) {
+        return classAssignmentRepository.countActiveValidatedBySchoolYearGroupedBySex(schoolYearId);
+    }
 }

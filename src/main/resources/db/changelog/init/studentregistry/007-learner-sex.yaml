@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-26-007-learner-sex
+      author: opencode
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: learner
+      changes:
+        - addColumn:
+            tableName: learner
+            columns:
+              - column:
+                  name: sex
+                  type: varchar(20)
+                  defaultValue: NON_RENSEIGNE

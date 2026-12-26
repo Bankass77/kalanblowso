@@ -47,4 +47,12 @@ public class ClassAssignmentRepositoryAdapter implements ClassAssignmentReposito
     public long countActiveByClassId(UUID classId) {
         return jpaRepository.countActiveByClassIdAndStatus(classId, EnrollmentStatus.ACTIVE);
     }
+
+    @Override
+    public List<ClassEnrollmentSexCount> countActiveValidatedBySchoolYearGroupedBySex(UUID schoolYearId) {
+        return jpaRepository.countActiveBySchoolYearGroupedBySex(schoolYearId, EnrollmentStatus.ACTIVE)
+                .stream()
+                .map(p -> new ClassEnrollmentSexCount(p.getClassId(), p.getSex() == null ? "NON_RENSEIGNE" : p.getSex(), p.getTotal()))
+                .toList();
+    }
 }

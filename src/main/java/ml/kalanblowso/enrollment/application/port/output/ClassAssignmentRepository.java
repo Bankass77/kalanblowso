@@ -12,6 +12,8 @@ public interface ClassAssignmentRepository {
     List<ClassEnrollmentCount> countActiveValidatedBySchoolYear(UUID schoolYearId);
     List<ClassEnrollmentCount> countBySchoolYearAndStatus(UUID schoolYearId, ml.kalanblowso.enrollment.domain.model.EnrollmentStatus status);
     long countActiveByClassId(UUID classId);
+    List<ClassEnrollmentSexCount> countActiveValidatedBySchoolYearGroupedBySex(UUID schoolYearId);
 
     record ClassEnrollmentCount(UUID classId, long total) {}
+    record ClassEnrollmentSexCount(UUID classId, String sex, long total) {}
 }

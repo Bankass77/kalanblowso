@@ -65,7 +65,8 @@ public class LearnerRepositoryAdapter implements LearnerRepository, GuardianRepo
                 learner.id().getId(),
                 learner.personne().id(),
                 learner.matricule(),
-                learner.statutActif()
+                learner.statutActif(),
+                learner.sexe().name()
         ));
         syncGuardianLinks(learner.id().getId(), learner.responsableIds());
     }

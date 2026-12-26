@@ -10,4 +10,5 @@ public interface EnrollmentQueryUseCase {
     Optional<UUID> findCurrentClassIdForLearner(UUID learnerId);
     List<ClassAssignmentRepository.ClassEnrollmentCount> countValidatedByClass(UUID schoolYearId);
     List<ClassAssignmentRepository.ClassEnrollmentCount> countPendingByClass(UUID schoolYearId);
+    List<ClassAssignmentRepository.ClassEnrollmentSexCount> countValidatedByClassAndSex(UUID schoolYearId);
 }
