@@ -19,6 +19,23 @@ const CARD_ROUTE: Record<string, string> = {
   'Absences des enseignants': '/teacher-absences',
   'Discussions': '/discussions',
   'Discussions et cantine': '/discussions',
+  'Emploi du temps': '/timetables',
+  'Mes cours du jour': '/timetables',
+  'Emplois du temps': '/timetables',
+  'Travail à faire': '/homework',
+  'Prochains DS': '/homework',
+  'Devoirs et DS': '/homework',
+  'Cahier de textes': '/homework',
+  'Évaluations': '/competencies',
+  'Compétences': '/competencies',
+  'Notes à saisir': '/grades',
+  'Copies à corriger': '/grades',
+  'Agenda et informations': '/agenda',
+  'Publications': '/agenda',
+  'Agenda et cantine': '/agenda',
+  'Comptes à traiter': '/users',
+  'Inscriptions': '/enrollments',
+  'Appel en cours': '/absences',
 };
 
 const CARD_DEMO: Record<string, string[]> = {

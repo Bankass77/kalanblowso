@@ -34,7 +34,7 @@ export const routes: Routes = [
     path: 'agenda',
     loadComponent: () => import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['ADMIN'], title: 'Agenda et cantine' },
+    data: { roles: ['ADMIN', 'VIE_SCOLAIRE', 'ENSEIGNANT', 'PARENT', 'ELEVE'], title: 'Agenda et cantine' },
   },
   {
     path: 'homework',
