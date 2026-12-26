@@ -109,6 +109,12 @@ export class HomePage implements OnInit {
     if (role === 'ADMIN') {
       this.http.get<any[]>('/api/1/users').subscribe({ next: users => this.summary.set({ ...(this.summary() ?? {}), users: users.length }), error: () => {} });
     }
+    if ((role === 'ELEVE' || role === 'PARENT') && this.selectedLearnerId()) {
+      this.http.get<any>(`/bff/home/summary?learnerId=${encodeURIComponent(this.selectedLearnerId()!)}`).subscribe({
+        next: v => this.summary.set({ ...(this.summary() ?? {}), ...v }),
+        error: () => {}
+      });
+    }
   }
 
   emptyFor(title: string): string {
@@ -117,6 +123,7 @@ export class HomePage implements OnInit {
       if (title === 'Utilisateurs') return `${s.users ?? 0} utilisateur(s)`;
       if (title === 'Absences des élèves') return `${s.studentAbsences ?? 0} absence(s) déclarée(s)`;
       if (title === 'Absences des enseignants') return `${s.teacherAbsences ?? 0} absence(s), ${s.teacherAbsencesPending ?? 0} à valider`;
+      if (title === 'Absences et punitions' && s.absencesCount !== undefined) return `${s.absencesCount} absence(s)`;
     }
     return CARD_EMPTY[title] ?? 'Aucune donnée.';
   }

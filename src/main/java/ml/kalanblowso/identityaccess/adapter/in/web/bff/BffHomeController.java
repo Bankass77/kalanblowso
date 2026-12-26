@@ -80,4 +80,24 @@ public class BffHomeController {
         }
         return ResponseEntity.ok(absenceUseCase.listerAbsencesPourApprenant(learnerId));
     }
+
+    @GetMapping("/summary")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> summary(@RequestParam UUID learnerId, HttpServletRequest request) {
+        String subject = BffSubjectResolver.resolve(request).orElse(null);
+        if (subject == null) {
+            return ResponseEntity.status(401).body(Map.of("authenticated", false));
+        }
+        try {
+            accountAccessGuard.assertCanReadLearner(subject, learnerId);
+        } catch (SecurityException e) {
+            String msg = e.getMessage() == null ? "" : e.getMessage();
+            if (msg.startsWith("Sujet invalide") || msg.startsWith("Compte introuvable")) {
+                return ResponseEntity.status(401).body(Map.of("authenticated", false));
+            }
+            return ResponseEntity.status(403).body(Map.of("error", "forbidden"));
+        }
+        var absences = absenceUseCase.listerAbsencesPourApprenant(learnerId);
+        return ResponseEntity.ok(Map.of("absencesCount", absences.size()));
+    }
 }
