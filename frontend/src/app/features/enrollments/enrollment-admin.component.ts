@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
 interface CountRow { classId: string; total: number; }
+interface SchoolYearOption { id: string; libelle: string; actif: boolean; }
 
 @Component({
   selector: 'app-enrollment-admin',
@@ -25,11 +26,15 @@ interface CountRow { classId: string; total: number; }
       <div class="card">
         <h3>Contexte</h3>
         <form class="row" (ngSubmit)="loadStats()">
-          <label>Année scolaire (référence)
-            <input [(ngModel)]="schoolYearId" name="schoolYearId" placeholder="Référence année scolaire" required />
+          <label>Année scolaire
+            <select [(ngModel)]="schoolYearId" name="schoolYearId" required>
+              <option value="">Sélectionner une année</option>
+              <option *ngFor="let y of schoolYears" [value]="y.id">{{ y.libelle }}{{ y.actif ? ' (active)' : '' }}</option>
+            </select>
           </label>
-          <button type="submit" [disabled]="loadingStats">{{ loadingStats ? 'Chargement...' : 'Charger les indicateurs' }}</button>
+          <button type="submit" [disabled]="loadingStats || !schoolYearId">{{ loadingStats ? 'Chargement...' : 'Charger les indicateurs' }}</button>
         </form>
+        <p class="muted" *ngIf="schoolYears.length===0">Aucune année scolaire trouvée (vérifier la connexion/API).</p>
         <p class="error" *ngIf="statsError">{{ statsError }}</p>
       </div>
 
@@ -58,7 +63,12 @@ interface CountRow { classId: string; total: number; }
         <h3>Créer un dossier d'inscription</h3>
         <form class="grid" (ngSubmit)="confirmCreate()" #f="ngForm">
           <label>Référence élève <input [(ngModel)]="learnerId" name="learnerId" placeholder="Référence élève" required /></label>
-          <label>Année scolaire <input [(ngModel)]="schoolYearId" name="schoolYearId2" placeholder="Référence année scolaire" required /></label>
+          <label>Année scolaire
+            <select [(ngModel)]="schoolYearId" name="schoolYearId2" required>
+              <option value="">Sélectionner une année</option>
+              <option *ngFor="let y of schoolYears" [value]="y.id">{{ y.libelle }}</option>
+            </select>
+          </label>
           <div class="full recap" *ngIf="learnerId && schoolYearId">
             <strong>Récapitulatif :</strong> créer un dossier PENDING pour l'élève <code>{{learnerId}}</code> sur l'année <code>{{schoolYearId}}</code>.
           </div>
@@ -107,16 +117,21 @@ interface CountRow { classId: string; total: number; }
     code{background:#eef2f7;padding:2px 4px;border-radius:4px}
   `]
 })
-export class EnrollmentAdminComponent {
+export class EnrollmentAdminComponent implements OnInit {
   private readonly http = inject(HttpClient);
   schoolYearId = '';
   learnerId = '';
   enrollmentId = '';
   classId = '';
+  schoolYears: SchoolYearOption[] = [];
   validated: CountRow[] = [];
   pending: CountRow[] = [];
   message = ''; error = ''; statsError = ''; actionMessage = ''; actionError = '';
   loadingStats = false; creating = false; acting = false;
+
+  ngOnInit(): void {
+    this.http.get<SchoolYearOption[]>('/api/school-years').subscribe({ next: ys => this.schoolYears = ys, error: () => {} });
+  }
 
   total(rows: CountRow[]) { return rows.reduce((s, r) => s + (Number(r.total) || 0), 0); }
   rate() { const v = this.total(this.validated); const p = this.total(this.pending); const d = v + p; return d ? Math.round((v / d) * 100) : 0; }

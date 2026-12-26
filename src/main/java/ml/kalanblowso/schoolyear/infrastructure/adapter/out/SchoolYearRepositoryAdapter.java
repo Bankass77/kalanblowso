@@ -7,7 +7,9 @@ import ml.kalanblowso.schoolyear.infrastructure.adapter.out.persistence.jpa.enti
 import ml.kalanblowso.schoolyear.infrastructure.adapter.out.persistence.jpa.repository.SchoolYearJpaRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 public class SchoolYearRepositoryAdapter implements SchoolYearRepository {
@@ -21,6 +23,16 @@ public class SchoolYearRepositoryAdapter implements SchoolYearRepository {
     @Override
     public Optional<SchoolYear> findById(SchoolYearId id) {
         return jpaRepository.findById(id.getId()).map(SchoolYearEntity::toDomaine);
+    }
+
+    @Override
+    public List<SchoolYear> findAll() {
+        return jpaRepository.findAll().stream().map(SchoolYearEntity::toDomaine).toList();
+    }
+
+    @Override
+    public List<SchoolYear> findByEtablissementId(UUID etablissementId) {
+        return jpaRepository.findByEtablissementId(etablissementId).stream().map(SchoolYearEntity::toDomaine).toList();
     }
 
     @Override
