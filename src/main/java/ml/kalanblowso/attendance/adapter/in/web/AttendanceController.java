@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/attendance")
+@RequestMapping("/api/attendance-records")
 public class AttendanceController {
 
     private final RecordPresenceUseCase recordPresenceUseCase;
