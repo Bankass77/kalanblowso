@@ -15,10 +15,10 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
-class UserAdapterTest {
+class UserControllerTest {
 
     private final UserUseCase userUseCase = mock(UserUseCase.class);
-    private final UserAdapter adapter = new UserAdapter(userUseCase);
+    private final UserController controller = new UserController(userUseCase);
 
     private static final UUID ID_1 = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
@@ -31,11 +31,11 @@ class UserAdapterTest {
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(
                 new MockHttpServletRequest("POST", "/api/1/users")));
         try {
-            ResponseEntity<UserId> response = adapter.creer(cmd);
+            ResponseEntity<UserId> response = controller.creer(cmd);
 
             assertThat(response.getStatusCode().value()).isEqualTo(201);
             assertThat(response.getBody()).isEqualTo(new UserId(ID_1));
-            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/users/" + ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("/api/1/users/" + ID_1));
             verify(userUseCase).creerUtilisateur(any(CreateUserCmd.class));
         } finally {
             RequestContextHolder.resetRequestAttributes();
@@ -52,11 +52,11 @@ class UserAdapterTest {
         request.setQueryString("source=import&page=2");
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
         try {
-            ResponseEntity<UserId> response = adapter.creer(cmd);
+            ResponseEntity<UserId> response = controller.creer(cmd);
 
             assertThat(response.getStatusCode().value()).isEqualTo(201);
             assertThat(response.getBody()).isEqualTo(new UserId(ID_1));
-            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("http://localhost/api/1/users/" + ID_1));
+            assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("/api/1/users/" + ID_1));
             assertThat(response.getHeaders().getLocation().getQuery()).isNull();
             verify(userUseCase).creerUtilisateur(any(CreateUserCmd.class));
         } finally {
