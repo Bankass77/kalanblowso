@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import ml.kalanblowso.enrollment.api.EnrollmentFacade;
 import ml.kalanblowso.enrollment.api.EnrollmentView;
 import ml.kalanblowso.enrollment.application.command.CreateEnrollmentCmd;
+import ml.kalanblowso.enrollment.application.port.input.EnrollmentQueryUseCase;
 import ml.kalanblowso.enrollment.application.port.input.InscriptionInputPort;
 import ml.kalanblowso.enrollment.application.port.output.EnrollmentRepository;
 import ml.kalanblowso.enrollment.application.usecases.TransferStudentUseCase;
@@ -28,20 +29,28 @@ public class EnrollmentAdapter implements EnrollmentFacade {
     private final ValidateEnrollmentUseCase validateUseCase;
     private final TransferStudentUseCase transferUseCase;
     private final EnrollmentRepository enrollmentRepository;
+    private final EnrollmentQueryUseCase enrollmentQueryUseCase;
 
     public EnrollmentAdapter(InscriptionInputPort inscriptionUseCase,
                              ValidateEnrollmentUseCase validateUseCase,
                              TransferStudentUseCase transferUseCase,
-                             EnrollmentRepository enrollmentRepository) {
+                             EnrollmentRepository enrollmentRepository,
+                             EnrollmentQueryUseCase enrollmentQueryUseCase) {
         this.inscriptionUseCase = inscriptionUseCase;
         this.validateUseCase = validateUseCase;
         this.transferUseCase = transferUseCase;
         this.enrollmentRepository = enrollmentRepository;
+        this.enrollmentQueryUseCase = enrollmentQueryUseCase;
     }
 
     @Override
     public Optional<EnrollmentView> findValidatedEnrollment(EnrollmentId id) {
         return enrollmentRepository.findById(id).map(EnrollmentMapper.INSTANCE::toView);
+    }
+
+    @Override
+    public Optional<UUID> findCurrentClassIdForLearner(UUID learnerId) {
+        return enrollmentQueryUseCase.findCurrentClassIdForLearner(learnerId);
     }
 
     @GetMapping("/{id}")

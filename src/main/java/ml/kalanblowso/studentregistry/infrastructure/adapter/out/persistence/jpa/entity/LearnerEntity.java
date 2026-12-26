@@ -41,10 +41,16 @@ public class LearnerEntity {
     }
 
     public Learner toDomaine() {
+        return toDomaine(java.util.Set.of());
+    }
+
+    public Learner toDomaine(java.util.Set<java.util.UUID> responsableIds) {
         return new Learner(
                 new LearnerId(id),
                 new Person(personneId, "", ""),
-                matricule, statutActif
+                matricule,
+                statutActif,
+                responsableIds
         );
     }
 }

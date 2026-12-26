@@ -7,3 +7,7 @@ databaseChangeLog:
       file: db/changelog/init/studentregistry/003-guardian.yaml
   - include:
       file: db/changelog/init/studentregistry/004-student-document.yaml
+  - include:
+      file: db/changelog/init/studentregistry/005-learner-guardian.yaml
+  - include:
+      file: db/changelog/init/studentregistry/006-guardian-person-ref.yaml

@@ -13,9 +13,12 @@ import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.reposi
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.repository.TimetableJpaRepository;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import ml.kalanblowso.teaching.domain.model.Timetable;
+import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.entity.TimetableJpaEntity;
 
 @Component
 public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssignmentRepository, TimetableRepository {
@@ -78,5 +81,16 @@ public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssig
     @Override
     public boolean existsByRoomAndPeriod(String roomId, String period) {
         return timetableJpaRepository.existsByRoomIdAndPeriod(roomId, period);
+    }
+
+    @Override
+    public void save(Timetable timetable) {
+        timetableJpaRepository.save(TimetableJpaEntity.fromDomaine(timetable));
+    }
+
+    @Override
+    public List<Timetable> findByClassIdAndDayDateOrderByStartTimeAsc(UUID classId, LocalDate dayDate) {
+        return timetableJpaRepository.findByClassIdAndDayDateOrderByStartTimeAsc(classId, dayDate)
+                .stream().map(TimetableJpaEntity::toDomaine).toList();
     }
 }

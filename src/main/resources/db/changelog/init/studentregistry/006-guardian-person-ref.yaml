@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-guardian-person-ref
+      author: kalanblowso
+      comment: Ajout du lien personRef sur guardian
+      changes:
+        - addColumn:
+            tableName: guardian
+            columns:
+              - column:
+                  name: person_ref_type
+                  type: varchar(50)
+              - column:
+                  name: person_ref_id
+                  type: uuid
+        - createIndex:
+            tableName: guardian
+            indexName: idx_guardian_person_ref
+            columns:
+              - column:
+                  name: person_ref_type
+              - column:
+                  name: person_ref_id
