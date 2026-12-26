@@ -10,4 +10,6 @@ public interface TimetableRepository {
     boolean existsByRoomAndPeriod(String roomId, String period);
     void save(Timetable timetable);
     List<Timetable> findByClassIdAndDayDateOrderByStartTimeAsc(UUID classId, LocalDate dayDate);
+    List<Timetable> findByTeacherIdAndDayDate(UUID teacherId, LocalDate dayDate);
+    List<Timetable> findByRoomIdAndDayDate(String roomId, LocalDate dayDate);
 }

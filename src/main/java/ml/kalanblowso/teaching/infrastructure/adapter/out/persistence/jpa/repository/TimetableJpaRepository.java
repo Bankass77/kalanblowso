@@ -12,4 +12,6 @@ import java.util.UUID;
 public interface TimetableJpaRepository extends JpaRepository<TimetableJpaEntity, UUID> {
     boolean existsByRoomIdAndPeriod(String roomId, String period);
     List<TimetableJpaEntity> findByClassIdAndDayDateOrderByStartTimeAsc(UUID classId, LocalDate dayDate);
+    List<TimetableJpaEntity> findByTeacherIdAndDayDate(UUID teacherId, LocalDate dayDate);
+    List<TimetableJpaEntity> findByRoomIdAndDayDate(String roomId, LocalDate dayDate);
 }
