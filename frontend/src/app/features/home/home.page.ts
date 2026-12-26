@@ -123,8 +123,9 @@ export class HomePage implements OnInit {
     if (role === 'ADMIN') {
       this.http.get<any[]>('/api/1/users').subscribe({ next: users => this.summary.set({ ...(this.summary() ?? {}), users: users.length }), error: () => {} });
     }
-    if ((role === 'ELEVE' || role === 'PARENT') && this.selectedLearnerId()) {
-      this.http.get<any>(`/bff/home/summary?learnerId=${encodeURIComponent(this.selectedLearnerId()!)}`).subscribe({
+    const learnerId = this.selectedLearnerId();
+    if ((role === 'ELEVE' || role === 'PARENT') && learnerId && learnerId !== 'null' && learnerId !== 'undefined') {
+      this.http.get<any>('/bff/home/summary', { params: { learnerId } }).subscribe({
         next: v => this.summary.set({ ...(this.summary() ?? {}), ...v }),
         error: () => {}
       });
