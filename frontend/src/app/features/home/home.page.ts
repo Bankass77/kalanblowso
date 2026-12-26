@@ -1,8 +1,43 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DashboardCardComponent } from '../../shared/dashboard-card.component';
 import { TimetableCardComponent } from './timetable-card.component';
 import { LearnerContextService } from '../../core/learner-context.service';
+import { RoleService } from '../../core/role.service';
+import { RoleConfig } from '../../core/role-config';
+
+const ALL_CARDS = [
+  'Emploi du temps',
+  'Prochains DS',
+  'Travail à faire',
+  'Absences et punitions',
+  'Dernières notes',
+  'Dernières évaluations',
+  'Agenda',
+  'Informations et sondages',
+  'Discussions',
+  'Menu de la cantine',
+];
+
+const CARD_EMPTY_MESSAGES: Record<string, string> = {
+  'Emploi du temps': 'Pas de cours ce jour',
+  'Prochains DS': 'Aucun DS prévu',
+  'Travail à faire': 'Rien à faire, profite',
+  'Absences et punitions': 'Rien à signaler',
+  'Dernières notes': 'Pas encore de note',
+  'Dernières évaluations': 'Pas encore d\'évaluation',
+  'Agenda': 'Aucun événement',
+  'Informations et sondages': 'Aucune information',
+  'Discussions': 'Aucun nouveau message',
+  'Menu de la cantine': 'Menu non publié',
+};
+
+interface UserView {
+  accountId: string;
+  login: string;
+  role: string;
+  children: { learnerId: string; matricule: string; actif: boolean }[];
+}
 
 @Component({
   selector: 'app-home-page',
@@ -23,16 +58,17 @@ import { LearnerContextService } from '../../core/learner-context.service';
       <p class="home__context" *ngIf="selectedLearnerId()">Apprenant sélectionné : {{ selectedLearnerId() }}</p>
 
       <div class="home__grid" aria-label="Cartes du tableau de bord">
-        <app-timetable-card [learnerId]="selectedLearnerId()"></app-timetable-card>
-        <app-dashboard-card title="Prochains DS" [empty]="true" emptyMessage="Aucun DS prévu"></app-dashboard-card>
-        <app-dashboard-card title="Travail à faire" [empty]="true" emptyMessage="Rien à faire, profite"></app-dashboard-card>
-        <app-dashboard-card title="Absences et punitions" [empty]="true" emptyMessage="Rien à signaler"></app-dashboard-card>
-        <app-dashboard-card title="Dernières notes" [empty]="true" emptyMessage="Pas encore de note"></app-dashboard-card>
-        <app-dashboard-card title="Dernières évaluations" [empty]="true" emptyMessage="Pas encore d'évaluation"></app-dashboard-card>
-        <app-dashboard-card title="Agenda" [empty]="true" emptyMessage="Aucun événement"></app-dashboard-card>
-        <app-dashboard-card title="Informations et sondages" [empty]="true" emptyMessage="Aucune information"></app-dashboard-card>
-        <app-dashboard-card title="Discussions" [empty]="true" emptyMessage="Aucun nouveau message"></app-dashboard-card>
-        <app-dashboard-card title="Menu de la cantine" [empty]="true" emptyMessage="Menu non publié"></app-dashboard-card>
+        @for (card of visibleCards(); track card) {
+          @if (card === 'Emploi du temps') {
+            <app-timetable-card [learnerId]="selectedLearnerId()"></app-timetable-card>
+          } @else {
+            <app-dashboard-card
+              [title]="card"
+              [empty]="true"
+              [emptyMessage]="emptyMessage(card)"
+            ></app-dashboard-card>
+          }
+        }
       </div>
     </section>
   `,
@@ -51,6 +87,24 @@ import { LearnerContextService } from '../../core/learner-context.service';
 })
 export class HomePage {
   private readonly learnerContext = inject(LearnerContextService);
+  private readonly roleService = inject(RoleService);
+
+  readonly emptyMessages = CARD_EMPTY_MESSAGES;
+
+  @Input() user: UserView | null = null;
   readonly selectedLearnerId = this.learnerContext.selectedLearnerId;
   viewMode: 'jour' | 'periode' = 'jour';
+
+  readonly visibleCards = computed(() => {
+    const user = this.user;
+    if (!user) {
+      return [];
+    }
+    const config = this.roleService.getConfig(user.role);
+    return config ? config.cards : [];
+  });
+
+  emptyMessage(card: string): string {
+    return this.emptyMessages[card] ?? 'Aucune donnée';
+  }
 }

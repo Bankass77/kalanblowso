@@ -4,6 +4,7 @@ import ml.kalanblowso.communication.application.port.in.SendNotificationUseCase;
 import ml.kalanblowso.communication.api.CommunicationFacade;
 import ml.kalanblowso.communication.api.NotificationView;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class CommunicationController {
     }
 
     @PostMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> sendNotification(
             @RequestParam String recipientId,
             @RequestParam String channel,
@@ -34,6 +36,7 @@ public class CommunicationController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<NotificationView>> listNotifications(
             @RequestParam String recipientId,
             @RequestParam(required = false) String channel,

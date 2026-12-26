@@ -6,6 +6,7 @@ import ml.kalanblowso.attendance.application.port.in.RecordPresenceUseCase;
 import ml.kalanblowso.attendance.api.AttendanceFacade;
 import ml.kalanblowso.attendance.api.AttendanceRecordView;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class AttendanceController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
     public ResponseEntity<Object> recordPresence(@RequestParam UUID enrollmentId,
                                             @RequestParam String status) {
         recordPresenceUseCase.recordPresence(new RecordPresenceCmd(
@@ -37,6 +39,7 @@ public class AttendanceController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<AttendanceRecordView>> findAttendance(
             @RequestParam("session") String sessionId) {
         return ResponseEntity.ok(List.of());

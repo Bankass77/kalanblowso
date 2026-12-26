@@ -7,6 +7,7 @@ import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
 import ml.kalanblowso.academicstructure.infrastructure.adapter.out.mapper.SchoolClassMapper;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,6 +37,7 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
     public ResponseEntity<List<SchoolClassView>> listeClasses(
             @RequestParam String establishment,
             @RequestParam(required = false) String annee) {
@@ -43,6 +45,7 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
     public ResponseEntity<SchoolClassView> getSchoolClass(@PathVariable @NonNull String id) {
         return findSchoolClass(new SchoolClassId(UUID.fromString(id)))
                 .map(ResponseEntity::ok)

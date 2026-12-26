@@ -52,4 +52,11 @@ public class UserOutputAdapter implements UserOutputPort {
                 .map(mapper::toDomaine)
                 .toList();
     }
+
+    @Override
+    public List<User> findAll() {
+        return jpaRepository.findAll().stream()
+                .map(mapper::toDomaine)
+                .toList();
+    }
 }

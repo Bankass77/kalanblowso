@@ -14,6 +14,7 @@ import ml.kalanblowso.enrollment.domain.vo.EnrollmentId;
 import ml.kalanblowso.enrollment.infrastructure.adapter.out.mapper.EnrollmentMapper;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -61,6 +62,7 @@ public class EnrollmentAdapter implements EnrollmentFacade {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> inscrire(@RequestBody @Valid CreateEnrollmentCmd cmd) {
         try {
             EnrollmentId id = inscriptionUseCase.inscrire(cmd);

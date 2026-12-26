@@ -31,7 +31,12 @@ public class AccountAccessGuardInputPort implements AccountAccessGuard {
 
     @Override
     public void assertCanReadLearner(String subject, UUID learnerId) {
-        if (!isLinkedLearner(subject, learnerId)) {
+        Account account = resolveAccount(subject);
+        String role = resolveRole(account.id());
+        if ("ADMIN".equalsIgnoreCase(role) || "VIE_SCOLAIRE".equalsIgnoreCase(role)) {
+            return;
+        }
+        if (!isLinkedLearner(account, learnerId)) {
             throw new SecurityException("Acces refuse au learner " + learnerId);
         }
     }

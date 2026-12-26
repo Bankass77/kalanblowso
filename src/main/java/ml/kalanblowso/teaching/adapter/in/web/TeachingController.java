@@ -6,6 +6,7 @@ import ml.kalanblowso.teaching.api.TeacherView;
 import ml.kalanblowso.teaching.api.TeachingFacade;
 import ml.kalanblowso.teaching.domain.vo.TeacherId;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
@@ -27,11 +28,13 @@ public class TeachingController {
     }
 
     @GetMapping("/timetables")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Object> timetablesForClass(@RequestParam String className) {
         return ResponseEntity.ok().build();
     }
 
     @GetMapping("/teachers/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<TeacherView> getTeacher(@PathVariable TeacherId id) {
         Optional<TeacherView> view = teachingFacade.findTeacher(id);
         return view.map(ResponseEntity::ok)

@@ -6,6 +6,7 @@ import ml.kalanblowso.examination.api.ExaminationFacade;
 import ml.kalanblowso.examination.api.ExamResultView;
 import ml.kalanblowso.examination.domain.vo.ExamCampaignId;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class ExaminationController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<ExamResultView>> listResults(
             @RequestParam UUID campaign,
             @RequestParam String learner) {
