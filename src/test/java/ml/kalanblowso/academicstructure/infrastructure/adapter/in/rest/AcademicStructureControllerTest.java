@@ -22,7 +22,7 @@ class AcademicStructureControllerTest {
     private static SchoolClass uneClasse() {
         return new SchoolClass(
                 new SchoolClassId(UUID.fromString("11111111-1111-1111-1111-111111111111")),
-                ETABLISSEMENT_ID, "6A", 6, true, "2025-2026"
+                ETABLISSEMENT_ID, "6A", 6, true, "2025-2026", null
         );
     }
 

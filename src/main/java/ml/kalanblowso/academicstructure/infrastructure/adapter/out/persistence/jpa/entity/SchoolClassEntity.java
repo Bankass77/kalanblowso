@@ -35,23 +35,32 @@ public class SchoolClassEntity {
     @Column(name = "annee_scolaire", nullable = false)
     private String anneeScolaire;
 
+    @Column(name = "capacity")
+    private Integer capacity;
+
     public SchoolClassEntity() {
     }
 
     public SchoolClassEntity(UUID id, UUID etablissementId, String codeClasse, int niveauOrdre,
                              boolean actif, String anneeScolaire) {
+        this(id, etablissementId, codeClasse, niveauOrdre, actif, anneeScolaire, null);
+    }
+
+    public SchoolClassEntity(UUID id, UUID etablissementId, String codeClasse, int niveauOrdre,
+                             boolean actif, String anneeScolaire, Integer capacity) {
         this.id = id;
         this.etablissementId = etablissementId;
         this.codeClasse = codeClasse;
         this.niveauOrdre = niveauOrdre;
         this.actif = actif;
         this.anneeScolaire = anneeScolaire;
+        this.capacity = capacity;
     }
 
     public SchoolClass toDomaine() {
         return new SchoolClass(
                 new SchoolClassId(id),
-                etablissementId, codeClasse, niveauOrdre, actif, anneeScolaire
+                etablissementId, codeClasse, niveauOrdre, actif, anneeScolaire, capacity
         );
     }
 }
