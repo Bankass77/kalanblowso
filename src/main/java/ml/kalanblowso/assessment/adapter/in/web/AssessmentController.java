@@ -6,6 +6,7 @@ import ml.kalanblowso.assessment.api.AssessmentFacade;
 import ml.kalanblowso.assessment.api.ReportCardView;
 import ml.kalanblowso.assessment.domain.vo.ReportCardId;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
@@ -28,6 +29,7 @@ public class AssessmentController {
     }
 
     @PostMapping("/report-cards/{id}/publish")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
     public ResponseEntity<Object> publish(@PathVariable UUID id) {
         // Publication/immutabilite du bulletin non implementees (pas de statut publie sur ReportCard) :
         // 501 explicite plutot qu'un faux succes.
@@ -35,6 +37,7 @@ public class AssessmentController {
     }
 
     @GetMapping("/report-cards/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ReportCardView> getReportCard(@PathVariable UUID id) {
         Optional<ReportCardView> view = assessmentFacade.findReportCard(
                 new ReportCardId(UUID.fromString(id.toString()))
