@@ -8,7 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping(value = "/api/{version}/study-levels", version = "1")
+@RequestMapping(value = "/api/{version}/study-levels")
 public class EducationReferenceAdapter {
 
     private final EducationReferenceUseCase useCase;

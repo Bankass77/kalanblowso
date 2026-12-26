@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/unites-geographiques", version = "1")
+@RequestMapping(value = "/api/{version}/unites-geographiques")
 public class UniteGeographiqueAdapter {
 
     private final UniteGeographiqueUseCase uniteGeographiqueUseCase;

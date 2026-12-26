@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/rattachements", version = "1")
+@RequestMapping(value = "/api/{version}/rattachements")
 public class RattachementAdapter {
 
     @Value("${api.paths.id:/{id}}")

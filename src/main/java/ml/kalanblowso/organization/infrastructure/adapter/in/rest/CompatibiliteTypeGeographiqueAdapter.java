@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/compatibilites-types-geographiques", version = "1")
+@RequestMapping(value = "/api/{version}/compatibilites-types-geographiques")
 public class CompatibiliteTypeGeographiqueAdapter {
 
     private final CompatibiliteTypeGeographiqueUseCase compatibiliteTypeGeographiqueUseCase;
@@ -24,7 +24,7 @@ public class CompatibiliteTypeGeographiqueAdapter {
         this.compatibiliteTypeGeographiqueUseCase = compatibiliteTypeGeographiqueUseCase;
     }
 
-    @PostMapping(version = "1")
+    @PostMapping
     public ResponseEntity<Id> creer(@RequestBody @Valid CreerCompatibiliteTypeGeographiqueCmd cmd) {
         Id id = compatibiliteTypeGeographiqueUseCase.creerCompatibilite(cmd);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path("/{id}").buildAndExpand(id.getId().toString()).toUri();

@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/groupes-scolaires", version = "1")
+@RequestMapping(value = "/api/{version}/groupes-scolaires")
 public class GroupeScolaireAdapter {
 
     private final GroupeScolaireUseCase groupeScolaireUseCase;

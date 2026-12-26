@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/etablissements", version = "1")
+@RequestMapping(value = "/api/{version}/etablissements")
 public class EtablissementAdapter {
 
     private final EtablissementUseCase etablissementUseCase;
@@ -28,7 +28,7 @@ public class EtablissementAdapter {
         this.etablissementUseCase = etablissementUseCase;
     }
 
-    @PostMapping(version = "1")
+    @PostMapping
     public ResponseEntity<Id> creer(@RequestBody @Valid CreerEtablissementCmd cmd) {
         Id id = etablissementUseCase.creerEtablissement(cmd);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().replaceQuery(null).path("/{id}").buildAndExpand(id.getId().toString()).toUri();

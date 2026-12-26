@@ -22,7 +22,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping(value = "/api/{version}/invoices", version = "1")
+@RequestMapping(value = "/api/{version}/invoices")
 public class FinanceAdapter implements FinanceFacade {
 
     private final BillEnrollmentUseCase billEnrollmentUseCase;

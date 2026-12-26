@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping(value = "/api/{version}/historique", version = "1")
+@RequestMapping(value = "/api/{version}/historique")
 public class HistoriqueAdapter {
 
     private final HistoriqueUseCase historiqueUseCase;

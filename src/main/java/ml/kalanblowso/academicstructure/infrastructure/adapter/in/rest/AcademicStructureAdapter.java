@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/school-classes", version = "1")
+@RequestMapping(value = "/api/{version}/school-classes")
 public class AcademicStructureAdapter implements AcademicStructureFacade {
 
     private final SchoolClassQueryUseCase schoolClassQueryUseCase;
