@@ -8,6 +8,8 @@ interface SchoolYearOption { id: string; libelle: string; actif: boolean; }
 interface LearnerOption { id: string; matricule: string; nom: string; prenoms: string; }
 interface EnrollmentRow { id: string; learnerId: string; schoolYearId: string; status: string; dateInscription: string; }
 interface ClassOption { id: string; codeClasse: string; niveauOrdre: number; capacite: number; }
+interface EstablishmentOption { id: string; code: string; nom: string; }
+interface SexRow { classId: string; sex: string; total: number; }
 
 @Component({
   selector: 'app-enrollment-admin',
@@ -36,7 +38,10 @@ interface ClassOption { id: string; codeClasse: string; niveauOrdre: number; cap
             </select>
           </label>
           <label>Établissement (pour charger les classes)
-            <input [(ngModel)]="establishmentId" name="establishmentId" placeholder="Référence établissement" />
+            <select [(ngModel)]="establishmentId" name="establishmentId">
+              <option value="">Sélectionner un établissement</option>
+              <option *ngFor="let e of establishments" [value]="e.id">{{ e.nom }} ({{ e.code }})</option>
+            </select>
           </label>
           <button type="submit" [disabled]="loadingStats || !schoolYearId">{{ loadingStats ? 'Chargement...' : 'Charger' }}</button>
         </form>
@@ -62,6 +67,25 @@ interface ClassOption { id: string; codeClasse: string; niveauOrdre: number; cap
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div class="card">
+        <h3>Répartition filles / garçons (agrégat, inscriptions validées)</h3>
+        <p class="muted">Donnée agrégée uniquement (aucune liste nominative). Catégories : F / M / Non renseigné.</p>
+        <div class="kpis">
+          <div class="kpi"><span class="kpi__label">Filles</span><strong>{{ sexTotal('F') }}</strong></div>
+          <div class="kpi"><span class="kpi__label">Garçons</span><strong>{{ sexTotal('M') }}</strong></div>
+          <div class="kpi"><span class="kpi__label">Non renseigné</span><strong>{{ sexTotal('NON_RENSEIGNE') }}</strong></div>
+        </div>
+        <table class="table" *ngIf="sexRows().length > 0">
+          <thead><tr><th>Classe</th><th>Filles</th><th>Garçons</th><th>Non renseigné</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let r of sexRows()">
+              <td>{{className(r.classId)}}</td><td>{{r.f}}</td><td>{{r.m}}</td><td>{{r.nr}}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="empty" *ngIf="sexRows().length===0">Aucune donnée de répartition pour ce contexte.</p>
       </div>
 
       <div class="card">
@@ -164,15 +188,18 @@ export class EnrollmentAdminComponent implements OnInit {
   schoolYears: SchoolYearOption[] = [];
   learners: LearnerOption[] = [];
   classes: ClassOption[] = [];
+  establishments: EstablishmentOption[] = [];
   enrollments: EnrollmentRow[] = [];
   validated: CountRow[] = [];
   pending: CountRow[] = [];
+  sexStats: SexRow[] = [];
   message = ''; error = ''; statsError = ''; actionMessage = ''; actionError = '';
   loadingStats = false; creating = false; acting = false;
 
   ngOnInit(): void {
     this.http.get<SchoolYearOption[]>('/api/school-years').subscribe({ next: ys => this.schoolYears = ys, error: () => {} });
     this.http.get<LearnerOption[]>('/api/learners').subscribe({ next: ls => this.learners = ls, error: () => {} });
+    this.http.get<EstablishmentOption[]>('/api/establishments').subscribe({ next: es => this.establishments = es, error: () => {} });
   }
 
   total(rows: CountRow[]) { return rows.reduce((s, r) => s + (Number(r.total) || 0), 0); }
@@ -181,6 +208,18 @@ export class EnrollmentAdminComponent implements OnInit {
   yearLabel(id: string) { const y = this.schoolYears.find(x => x.id === id); return y ? y.libelle : id; }
   className(id: string) { const c = this.classes.find(x => x.id === id); return c ? `${c.codeClasse}` : id; }
   activeEnrollments() { return this.enrollments.filter(e => e.status === 'ACTIVE'); }
+  sexTotal(sex: string) { return this.sexStats.filter(r => r.sex === sex).reduce((s,r) => s + (Number(r.total)||0), 0); }
+  sexRows() {
+    const map = new Map<string, {classId:string,f:number,m:number,nr:number}>();
+    for (const r of this.sexStats) {
+      const row = map.get(r.classId) || { classId: r.classId, f: 0, m: 0, nr: 0 };
+      if (r.sex === 'F') row.f += Number(r.total)||0;
+      else if (r.sex === 'M') row.m += Number(r.total)||0;
+      else row.nr += Number(r.total)||0;
+      map.set(r.classId, row);
+    }
+    return Array.from(map.values());
+  }
 
   loadAll() {
     this.loadStats();
@@ -193,11 +232,13 @@ export class EnrollmentAdminComponent implements OnInit {
     if (!this.schoolYearId) return;
     this.loadingStats = true;
     let done = 0;
-    const finish = () => { done++; if (done >= 2) this.loadingStats = false; };
+    const finish = () => { done++; if (done >= 3) this.loadingStats = false; };
     this.http.get<CountRow[]>(`/api/enrollments/stats?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
       .subscribe({ next: r => { this.validated = r; finish(); }, error: () => { this.statsError = 'Impossible de charger les compteurs validés.'; finish(); } });
     this.http.get<CountRow[]>(`/api/enrollments/stats/pending?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
       .subscribe({ next: r => { this.pending = r; finish(); }, error: () => { this.statsError = 'Impossible de charger les compteurs en attente.'; finish(); } });
+    this.http.get<SexRow[]>(`/api/enrollments/stats/sex?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
+      .subscribe({ next: r => { this.sexStats = r; finish(); }, error: () => { this.sexStats = []; finish(); } });
   }
 
   loadEnrollments() {
