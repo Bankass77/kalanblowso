@@ -2,10 +2,15 @@ package ml.kalanblowso.enrollment.application.port.output;
 
 import ml.kalanblowso.enrollment.domain.model.ClassAssignment;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface ClassAssignmentRepository {
     Optional<ClassAssignment> findActiveByEnrollmentId(UUID enrollmentId);
     void save(ClassAssignment assignment);
+    List<ClassEnrollmentCount> countActiveValidatedBySchoolYear(UUID schoolYearId);
+    List<ClassEnrollmentCount> countBySchoolYearAndStatus(UUID schoolYearId, ml.kalanblowso.enrollment.domain.model.EnrollmentStatus status);
+
+    record ClassEnrollmentCount(UUID classId, long total) {}
 }
