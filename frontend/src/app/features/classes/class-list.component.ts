@@ -1,9 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { RoleService } from '../../core/role.service';
 
 type Tab = 'classes' | 'matieres' | 'inscriptions' | 'groupes';
+interface ClassOption { id: string; codeClasse: string; niveauOrdre: number; capacite: number; actif: boolean; }
+interface GroupRow { id: string; schoolClassId: string; code: string; libelle: string; actif: boolean; }
 
 @Component({
   selector: 'app-class-list',
@@ -17,21 +20,16 @@ type Tab = 'classes' | 'matieres' | 'inscriptions' | 'groupes';
       </div>
 
       <div class="kpis">
-        <div class="kpi"><span class="kpi__label">Classes</span><strong>{{ counts.classes }}</strong></div>
-        <div class="kpi"><span class="kpi__label">Élèves inscrits</span><strong>{{ counts.eleves }}</strong></div>
-        <div class="kpi"><span class="kpi__label">Matières</span><strong>{{ counts.matieres }}</strong></div>
-        <div class="kpi"><span class="kpi__label">Groupes pédagogiques</span><strong>{{ counts.groupes }}</strong></div>
+        <div class="kpi"><span class="kpi__label">Classes</span><strong>{{ classes.length }}</strong></div>
+        <div class="kpi"><span class="kpi__label">Élèves inscrits</span><strong>{{ 0 }}</strong></div>
+        <div class="kpi"><span class="kpi__label">Matières</span><strong>{{ 0 }}</strong></div>
+        <div class="kpi"><span class="kpi__label">Groupes pédagogiques</span><strong>{{ groups.length }}</strong></div>
       </div>
 
       <div class="filters card">
         <label>Année académique <input [(ngModel)]="filters.schoolYearId" placeholder="Référence année scolaire" /></label>
         <label>Établissement <input [(ngModel)]="filters.establishmentId" placeholder="Référence établissement" /></label>
-        <label>Cycle
-          <select [(ngModel)]="filters.cycle">
-            <option value="">Tous</option><option>Fondamental 1</option><option>Fondamental 2</option><option>Secondaire</option>
-          </select>
-        </label>
-        <label>Niveau <input [(ngModel)]="filters.niveau" placeholder="Ex: 6e / 7e" /></label>
+        <div class="actions"><button type="button" (click)="loadClasses()">Charger les classes</button></div>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Rubriques">
@@ -43,24 +41,45 @@ type Tab = 'classes' | 'matieres' | 'inscriptions' | 'groupes';
 
       <div class="card" *ngIf="tab==='classes'">
         <h3>Classes</h3>
-        <p class="empty" *ngIf="!filters.schoolYearId">Aucune année académique sélectionnée. Renseignez la référence d'année pour charger les classes.</p>
-        <p class="empty" *ngIf="filters.schoolYearId">Aucune classe chargée. Le branchement API liste des classes sera effectué (endpoint existant à connecter).</p>
+        <p class="empty" *ngIf="!filters.schoolYearId || !filters.establishmentId">Sélectionnez une année académique et un établissement puis chargez.</p>
+        <table class="table" *ngIf="classes.length>0">
+          <thead><tr><th>Code</th><th>Niveau</th><th>Capacité</th><th>Active</th></tr></thead>
+          <tbody><tr *ngFor="let c of classes"><td>{{c.codeClasse}}</td><td>{{c.niveauOrdre}}</td><td>{{c.capacite}}</td><td>{{c.actif ? 'Oui':'Non'}}</td></tr></tbody>
+        </table>
+        <p class="empty" *ngIf="filters.schoolYearId && filters.establishmentId && classes.length===0 && loaded">Aucune classe trouvée pour ce contexte.</p>
       </div>
 
       <div class="card" *ngIf="tab==='matieres'">
         <h3>Matières</h3>
-        <p class="empty">Aucune matière disponible. Le référentiel matières doit être branché (API à confirmer).</p>
+        <p class="empty">Aucune matière disponible. Référentiel matières non branché (API à confirmer).</p>
       </div>
 
       <div class="card" *ngIf="tab==='inscriptions'">
         <h3>Inscriptions</h3>
         <p class="muted">Utilisez l'écran "Inscriptions" pour la gestion administrative des dossiers.</p>
-        <p class="empty">Aucun indicateur chargé ici. Sélectionnez une année académique puis utilisez l'écran Inscriptions.</p>
       </div>
 
       <div class="card" *ngIf="tab==='groupes'">
         <h3>Groupes pédagogiques</h3>
-        <p class="empty">Aucun groupe pédagogique. Fonctionnalité absente (modèle/API à créer après arbitrage validé A5).</p>
+        <label>Classe
+          <select [(ngModel)]="selectedClassId" (change)="loadGroups()">
+            <option value="">Sélectionner une classe</option>
+            <option *ngFor="let c of classes" [value]="c.id">{{c.codeClasse}}</option>
+          </select>
+        </label>
+        <form class="row" (ngSubmit)="createGroup()" *ngIf="isAdmin && selectedClassId">
+          <label>Code <input [(ngModel)]="newGroup.code" name="gcode" required /></label>
+          <label>Libellé <input [(ngModel)]="newGroup.libelle" name="glibelle" required /></label>
+          <button type="submit">Créer le groupe</button>
+        </form>
+        <p class="ok" *ngIf="message">{{message}}</p>
+        <p class="error" *ngIf="error">{{error}}</p>
+        <table class="table" *ngIf="groups.length>0">
+          <thead><tr><th>Code</th><th>Libellé</th><th>Actif</th></tr></thead>
+          <tbody><tr *ngFor="let g of groups"><td>{{g.code}}</td><td>{{g.libelle}}</td><td>{{g.actif ? 'Oui':'Non'}}</td></tr></tbody>
+        </table>
+        <p class="empty" *ngIf="selectedClassId && groups.length===0 && groupsLoaded">Aucun groupe pédagogique pour cette classe.</p>
+        <p class="empty" *ngIf="!selectedClassId">Sélectionnez une classe pour consulter les groupes.</p>
       </div>
     </div>
   `,
@@ -76,13 +95,46 @@ type Tab = 'classes' | 'matieres' | 'inscriptions' | 'groupes';
     .tabs{display:flex;gap:8px;flex-wrap:wrap}
     .tabs button{min-height:40px;padding:8px 14px;border:1px solid #cfd7e3;background:#fff;border-radius:8px;cursor:pointer}
     .tabs button.active{background:#1f5eff;color:#fff;border-color:#1f5eff}
-    .empty{margin:0;color:#666}
+    .row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+    .actions{display:flex;align-items:end}
+    button{min-height:40px;padding:8px 14px;border:none;border-radius:8px;background:#1f5eff;color:#fff;cursor:pointer;width:fit-content}
+    .table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid #eef0f3;text-align:left;font-size:14px}
+    .empty{margin:0;color:#666} .ok{color:#1e7a3a;font-size:14px} .error{color:#b42318;font-size:14px}
   `]
 })
 export class ClassListComponent {
   private readonly roleService = inject(RoleService);
+  private readonly http = inject(HttpClient);
   tab: Tab = 'classes';
-  filters = { schoolYearId: '', establishmentId: '', cycle: '', niveau: '' };
-  counts = { classes: 0, eleves: 0, matieres: 0, groupes: 0 };
+  filters = { schoolYearId: '', establishmentId: '' };
+  classes: ClassOption[] = [];
+  groups: GroupRow[] = [];
+  selectedClassId = '';
+  newGroup = { code: '', libelle: '' };
+  loaded = false; groupsLoaded = false;
+  message = ''; error = '';
   get isAdmin() { return this.roleService.currentRole === 'ADMIN'; }
+
+  loadClasses() {
+    this.loaded = false;
+    if (!this.filters.schoolYearId || !this.filters.establishmentId) { this.classes = []; return; }
+    this.http.get<ClassOption[]>(`/api/school-classes?establishmentId=${encodeURIComponent(this.filters.establishmentId)}&schoolYearId=${encodeURIComponent(this.filters.schoolYearId)}`)
+      .subscribe({ next: r => { this.classes = r; this.loaded = true; this.groups = []; this.groupsLoaded = false; }, error: () => { this.classes = []; this.loaded = true; } });
+  }
+
+  loadGroups() {
+    this.groupsLoaded = false; this.message = ''; this.error = '';
+    if (!this.selectedClassId) { this.groups = []; return; }
+    this.http.get<GroupRow[]>(`/api/pedagogical-groups?schoolClassId=${encodeURIComponent(this.selectedClassId)}`)
+      .subscribe({ next: r => { this.groups = r; this.groupsLoaded = true; }, error: () => { this.groups = []; this.groupsLoaded = true; } });
+  }
+
+  createGroup() {
+    this.message = ''; this.error = '';
+    this.http.post('/api/pedagogical-groups', { schoolClassId: this.selectedClassId, code: this.newGroup.code, libelle: this.newGroup.libelle })
+      .subscribe({
+        next: () => { this.message = 'Groupe créé.'; this.newGroup = { code: '', libelle: '' }; this.loadGroups(); },
+        error: (e) => { this.error = e?.error?.detail || e?.error?.message || 'Échec de création du groupe.'; }
+      });
+  }
 }
