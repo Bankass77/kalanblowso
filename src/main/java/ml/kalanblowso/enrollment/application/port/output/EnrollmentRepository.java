@@ -11,5 +11,7 @@ public interface EnrollmentRepository {
     Optional<Enrollment> findById(EnrollmentId id);
     List<Enrollment> findActiveByLearnerAndYear(UUID learnerId, UUID schoolYearId);
     List<Enrollment> findActiveByLearnerId(UUID learnerId);
+    List<Enrollment> findBySchoolYear(UUID schoolYearId);
+    List<Enrollment> findBySchoolYearAndStatus(UUID schoolYearId, ml.kalanblowso.enrollment.domain.model.EnrollmentStatus status);
     void save(Enrollment enrollment);
 }

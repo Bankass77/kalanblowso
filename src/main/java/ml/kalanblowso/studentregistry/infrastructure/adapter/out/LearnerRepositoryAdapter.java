@@ -60,6 +60,11 @@ public class LearnerRepositoryAdapter implements LearnerRepository, GuardianRepo
     }
 
     @Override
+    public List<Learner> findAll() {
+        return learnerJpaRepository.findAll().stream().map(this::toDomaine).toList();
+    }
+
+    @Override
     public void save(Learner learner) {
         learnerJpaRepository.save(new LearnerEntity(
                 learner.id().getId(),
