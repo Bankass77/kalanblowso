@@ -1,5 +1,6 @@
 package ml.kalanblowso.enrollment.adapter.in.web;
 
+import ml.kalanblowso.enrollment.application.command.AssignClassCmd;
 import ml.kalanblowso.enrollment.application.command.CreateEnrollmentCmd;
 import ml.kalanblowso.enrollment.application.usecases.InscriptionUseCase;
 import ml.kalanblowso.enrollment.application.usecases.ValidateEnrollmentUseCase;
@@ -36,5 +37,13 @@ public class EnrollmentController {
     public ResponseEntity<Void> valider(@PathVariable UUID id) {
         validateEnrollmentUseCase.valider(new EnrollmentId(id));
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/assign-class")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Map<String, Object>> assignerClasse(@PathVariable UUID id, @RequestBody Map<String, String> body) {
+        UUID classId = UUID.fromString(body.get("schoolClassId"));
+        UUID assignmentId = inscriptionUseCase.assignerClasse(new AssignClassCmd(id, classId));
+        return ResponseEntity.ok(Map.of("assignmentId", assignmentId.toString()));
     }
 }

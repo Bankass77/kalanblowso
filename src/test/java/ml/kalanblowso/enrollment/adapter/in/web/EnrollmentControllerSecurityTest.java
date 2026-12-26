@@ -26,4 +26,12 @@ class EnrollmentControllerSecurityTest {
         assertThat(p).isNotNull();
         assertThat(p.value()).contains("hasRole('ADMIN')");
     }
+
+    @Test
+    void assignClassRequiresAdmin() throws Exception {
+        Method m = EnrollmentController.class.getMethod("assignerClasse", UUID.class, java.util.Map.class);
+        PreAuthorize p = m.getAnnotation(PreAuthorize.class);
+        assertThat(p).isNotNull();
+        assertThat(p.value()).contains("hasRole('ADMIN')");
+    }
 }

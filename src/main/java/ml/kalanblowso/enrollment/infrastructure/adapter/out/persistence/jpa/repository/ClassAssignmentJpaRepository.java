@@ -26,4 +26,14 @@ public interface ClassAssignmentJpaRepository extends JpaRepository<ClassAssignm
             """)
     List<ClassEnrollmentCountProjection> countActiveBySchoolYear(@Param("schoolYearId") UUID schoolYearId,
                                                                  @Param("status") EnrollmentStatus status);
+
+    @Query("""
+            select count(ca.id)
+            from ClassAssignmentEntity ca, EnrollmentEntity e
+            where ca.schoolClassId = :classId
+              and ca.actif = true
+              and ca.enrollmentId = e.id
+              and e.statut = :status
+            """)
+    long countActiveByClassIdAndStatus(@Param("classId") UUID classId, @Param("status") EnrollmentStatus status);
 }

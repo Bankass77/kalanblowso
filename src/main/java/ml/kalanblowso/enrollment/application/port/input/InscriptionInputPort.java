@@ -1,11 +1,14 @@
 package ml.kalanblowso.enrollment.application.port.input;
 
+import ml.kalanblowso.enrollment.application.command.AssignClassCmd;
 import ml.kalanblowso.enrollment.application.command.CreateEnrollmentCmd;
 import ml.kalanblowso.enrollment.application.port.output.AcademicStructurePort;
+import ml.kalanblowso.enrollment.application.port.output.ClassAssignmentRepository;
 import ml.kalanblowso.enrollment.application.port.output.EnrollmentRepository;
 import ml.kalanblowso.enrollment.application.port.output.SchoolYearPort;
 import ml.kalanblowso.enrollment.application.port.output.StudentRegistryPort;
 import ml.kalanblowso.enrollment.application.usecases.InscriptionUseCase;
+import ml.kalanblowso.enrollment.domain.model.ClassAssignment;
 import ml.kalanblowso.enrollment.domain.model.Enrollment;
 import ml.kalanblowso.enrollment.domain.model.EnrollmentStatus;
 import ml.kalanblowso.enrollment.domain.vo.EnrollmentId;
@@ -25,15 +28,18 @@ public class InscriptionInputPort implements InscriptionUseCase {
     private final StudentRegistryPort studentRegistryPort;
     private final SchoolYearPort schoolYearPort;
     private final AcademicStructurePort academicStructurePort;
+    private final ClassAssignmentRepository classAssignmentRepository;
 
     public InscriptionInputPort(EnrollmentRepository enrollmentRepository,
                                 StudentRegistryPort studentRegistryPort,
                                 SchoolYearPort schoolYearPort,
-                                AcademicStructurePort academicStructurePort) {
+                                AcademicStructurePort academicStructurePort,
+                                ClassAssignmentRepository classAssignmentRepository) {
         this.enrollmentRepository = enrollmentRepository;
         this.studentRegistryPort = studentRegistryPort;
         this.schoolYearPort = schoolYearPort;
         this.academicStructurePort = academicStructurePort;
+        this.classAssignmentRepository = classAssignmentRepository;
     }
 
     @Override
@@ -71,5 +77,29 @@ public class InscriptionInputPort implements InscriptionUseCase {
         );
         enrollmentRepository.save(candidat);
         return candidat.id();
+    }
+
+    @Override
+    public UUID assignerClasse(AssignClassCmd cmd) {
+        Enrollment enrollment = enrollmentRepository.findById(new EnrollmentId(cmd.enrollmentId()))
+                .orElseThrow(() -> new IllegalArgumentException("Inscription introuvable : " + cmd.enrollmentId()));
+        if (enrollment.statut() != EnrollmentStatus.ACTIVE) {
+            throw new IllegalStateException("Seule une inscription validée (ACTIVE) peut être affectée à une classe");
+        }
+        if (schoolYearPort.estCloturee(enrollment.schoolYearId())) {
+            throw new IllegalArgumentException("Impossible d'affecter : l'annee scolaire est fermee");
+        }
+        AcademicStructurePort.ClassCapacityInfo classInfo = academicStructurePort.findClassCapacityForUpdate(cmd.schoolClassId())
+                .orElseThrow(() -> new IllegalArgumentException("Classe introuvable : " + cmd.schoolClassId()));
+        long current = classAssignmentRepository.countActiveByClassId(cmd.schoolClassId());
+        if (current >= classInfo.capacity()) {
+            throw new IllegalStateException("Capacité de classe atteinte (" + classInfo.capacity() + ")");
+        }
+        classAssignmentRepository.findActiveByEnrollmentId(cmd.enrollmentId()).ifPresent(existing -> {
+            throw new IllegalStateException("L'élève est déjà affecté à une classe active");
+        });
+        UUID id = UUID.randomUUID();
+        classAssignmentRepository.save(new ClassAssignment(id, cmd.enrollmentId(), cmd.schoolClassId(), LocalDate.now(ZoneId.systemDefault()), null, true));
+        return id;
     }
 }

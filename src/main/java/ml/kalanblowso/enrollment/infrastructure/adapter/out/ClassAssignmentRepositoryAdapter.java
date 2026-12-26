@@ -42,4 +42,9 @@ public class ClassAssignmentRepositoryAdapter implements ClassAssignmentReposito
                 .map(p -> new ClassEnrollmentCount(p.getClassId(), p.getTotal()))
                 .toList();
     }
+
+    @Override
+    public long countActiveByClassId(UUID classId) {
+        return jpaRepository.countActiveByClassIdAndStatus(classId, EnrollmentStatus.ACTIVE);
+    }
 }
