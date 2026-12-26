@@ -41,4 +41,14 @@ public class ValidateEnrollmentInputPort implements ValidateEnrollmentUseCase {
         }
         repository.save(validee);
     }
+
+    @Override
+    public void annuler(EnrollmentId id) {
+        Enrollment inscription = repository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Inscription introuvable : " + id));
+        if (schoolYearPort.estCloturee(inscription.schoolYearId())) {
+            throw new IllegalArgumentException("Impossible d'annuler : l'annee scolaire est fermee");
+        }
+        repository.save(inscription.annuler());
+    }
 }

@@ -39,6 +39,13 @@ public class EnrollmentController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> annuler(@PathVariable UUID id) {
+        validateEnrollmentUseCase.annuler(new EnrollmentId(id));
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{id}/assign-class")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> assignerClasse(@PathVariable UUID id, @RequestBody Map<String, String> body) {

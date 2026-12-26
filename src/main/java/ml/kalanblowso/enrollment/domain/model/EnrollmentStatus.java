@@ -8,5 +8,6 @@ public enum EnrollmentStatus {
     PENDING,
     ACTIVE,
     CLOSED,
-    TRANSFERRED
+    TRANSFERRED,
+    CANCELLED
 }

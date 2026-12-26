@@ -22,4 +22,16 @@ class EnrollmentTest {
         Enrollment closed = new Enrollment(new EnrollmentId(UUID.randomUUID()), UUID.randomUUID(), UUID.randomUUID(), EnrollmentStatus.CLOSED, LocalDate.now());
         assertThatThrownBy(closed::valider).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void annuler_transitionsPendingToCancelled() {
+        Enrollment pending = new Enrollment(new EnrollmentId(UUID.randomUUID()), UUID.randomUUID(), UUID.randomUUID(), EnrollmentStatus.PENDING, LocalDate.now());
+        assertThat(pending.annuler().statut()).isEqualTo(EnrollmentStatus.CANCELLED);
+    }
+
+    @Test
+    void valider_rejectsCancelledEnrollment() {
+        Enrollment cancelled = new Enrollment(new EnrollmentId(UUID.randomUUID()), UUID.randomUUID(), UUID.randomUUID(), EnrollmentStatus.CANCELLED, LocalDate.now());
+        assertThatThrownBy(cancelled::valider).isInstanceOf(IllegalStateException.class);
+    }
 }
