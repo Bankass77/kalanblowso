@@ -55,8 +55,14 @@ const CARD_EMPTY: Record<string, string> = {
   template: `
     <div class="dashboard">
       <section class="dashboard__header">
-        <h2 class="dashboard__title">{{ roleTitle() }}</h2>
-        <p class="dashboard__subtitle">Vue d'ensemble selon votre profil.</p>
+        <div>
+          <h2 class="dashboard__title">{{ roleTitle() }}</h2>
+          <p class="dashboard__subtitle">Vue d'ensemble selon votre profil.</p>
+        </div>
+        <div class="view-toggle" *ngIf="showViewToggle()" aria-label="Mode d'affichage">
+          <button type="button" [class.active]="viewMode()==='day'" (click)="viewMode.set('day')">Jour</button>
+          <button type="button" [class.active]="viewMode()==='period'" (click)="viewMode.set('period')">Période</button>
+        </div>
       </section>
       <div class="cards">
         <ng-container *ngFor="let card of visibleCards()">
@@ -80,7 +86,7 @@ const CARD_EMPTY: Record<string, string> = {
   `,
   styles: [`
     .dashboard { display: grid; gap: 20px; }
-    .dashboard__header { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px; }
+    .dashboard__header { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px; display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; }
     .dashboard__title { margin: 0; color: #1f5eff; font-size: 28px; }
     .dashboard__subtitle { margin: 6px 0 0; color: #555; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
@@ -88,6 +94,9 @@ const CARD_EMPTY: Record<string, string> = {
     .empty { margin: 0; color: #666; font-size: 14px; }
     .action { margin: 0; color: #1f5eff; font-size: 14px; font-weight: 600; }
     .action a { color: #1f5eff; text-decoration: none; }
+    .view-toggle { display:flex; gap:8px; }
+    .view-toggle button { min-height:40px; padding:8px 14px; border:1px solid #cfd7e3; background:#fff; border-radius:8px; cursor:pointer; }
+    .view-toggle button.active { background:#1f5eff; color:#fff; border-color:#1f5eff; }
   `]
 })
 export class HomePage implements OnInit {
@@ -95,11 +104,16 @@ export class HomePage implements OnInit {
   private readonly roleService = inject(RoleService);
   private readonly http = inject(HttpClient);
   readonly summary = signal<any>(null);
+  readonly viewMode = signal<'day' | 'period'>('day');
 
   selectedLearnerId = this.learnerContext.selectedLearnerId;
 
   roleTitle = computed(() => this.roleService.getConfig(this.roleService.currentRole)?.title ?? 'Accueil');
   visibleCards = computed<CardConfig[]>(() => this.roleService.getConfig(this.roleService.currentRole)?.cards ?? []);
+  showViewToggle = computed(() => {
+    const r = this.roleService.currentRole;
+    return r === 'ELEVE' || r === 'PARENT';
+  });
 
   ngOnInit(): void {
     const role = this.roleService.currentRole;
