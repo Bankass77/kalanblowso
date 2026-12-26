@@ -21,3 +21,5 @@ databaseChangeLog:
       file: db/changelog/init/academicstructure/005-school-class-school-year-id-backfill.yaml
   - include:
       file: db/changelog/init/academicstructure/006-school-class-school-year-id-not-null.yaml
+  - include:
+      file: db/changelog/init/academicstructure/007-pedagogical-group.yaml
