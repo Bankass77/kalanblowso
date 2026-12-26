@@ -62,9 +62,13 @@ export class PlaceholderPage {
 
   get canEdit(): boolean {
     const r = this.roleService.currentRole;
-    if (r === 'ADMIN') return true;
-    if (r === 'ENSEIGNANT' && ['Cahier de textes', 'Compétences', 'Emplois du temps'].includes(this.title)) return true;
-    if (r === 'ELEVE' && ['Cahier de textes'].includes(this.title)) return true;
+    if (!r) return false;
+    const adminOnly = ['Inscriptions', 'Emplois du temps', 'Agenda et cantine'];
+    const teacherManage = ['Cahier de textes', 'Compétences'];
+    if (adminOnly.includes(this.title)) return r === 'ADMIN';
+    if (teacherManage.includes(this.title)) return r === 'ADMIN' || r === 'ENSEIGNANT';
+    if (this.title === 'Communication') return ['ADMIN', 'VIE_SCOLAIRE', 'ENSEIGNANT', 'PARENT', 'ELEVE'].includes(r); // CR tous
+    // Résultats / Mes données / Stage : consultation seule
     return false;
   }
 

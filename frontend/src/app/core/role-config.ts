@@ -105,6 +105,7 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
       'competencies:read', 'competencies:create', 'competencies:update',
       'absences:read', 'absences:create', 'absences:update',
       'teacher-absences:read', 'teacher-absences:create',
+      'agenda:read',
       'discussions:read', 'discussions:create'
     ],
   },
@@ -113,6 +114,7 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     badge: 'PARENT',
     menu: [
       { label: 'Suivi scolaire', path: '/', permission: 'home:read' },
+      { label: 'Cahier de textes', path: '/homework', permission: 'homework:read' },
       { label: 'Notes', path: '/grades', permission: 'grades:read' },
       { label: 'Compétences', path: '/competencies', permission: 'competencies:read' },
       { label: 'Résultats', path: '/results', permission: 'results:read' },
@@ -131,10 +133,13 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     ],
     permissions: [
       'home:read',
+      'timetables:read',
+      'homework:read',
       'grades:read',
       'competencies:read',
       'results:read',
       'absences:read',
+      'agenda:read',
       'discussions:read', 'discussions:create'
     ],
   },
@@ -163,11 +168,13 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     ],
     permissions: [
       'home:read',
+      'timetables:read',
       'homework:read', 'homework:update',
       'grades:read',
       'competencies:read',
       'results:read',
       'absences:read',
+      'agenda:read',
       'internship:read',
       'discussions:read', 'discussions:create'
     ],
