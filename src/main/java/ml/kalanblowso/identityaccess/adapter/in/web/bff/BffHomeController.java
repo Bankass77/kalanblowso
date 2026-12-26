@@ -1,6 +1,7 @@
 package ml.kalanblowso.identityaccess.adapter.in.web.bff;
 
 import jakarta.servlet.http.HttpServletRequest;
+import ml.kalanblowso.attendance.application.port.in.AbsenceUseCase;
 import ml.kalanblowso.enrollment.api.EnrollmentFacade;
 import ml.kalanblowso.identityaccess.application.port.input.AccountAccessGuard;
 import ml.kalanblowso.teaching.api.TeachingFacade;
@@ -24,13 +25,16 @@ public class BffHomeController {
     private final AccountAccessGuard accountAccessGuard;
     private final EnrollmentFacade enrollmentFacade;
     private final TeachingFacade teachingFacade;
+    private final AbsenceUseCase absenceUseCase;
 
     public BffHomeController(AccountAccessGuard accountAccessGuard,
                              EnrollmentFacade enrollmentFacade,
-                             TeachingFacade teachingFacade) {
+                             TeachingFacade teachingFacade,
+                             AbsenceUseCase absenceUseCase) {
         this.accountAccessGuard = accountAccessGuard;
         this.enrollmentFacade = enrollmentFacade;
         this.teachingFacade = teachingFacade;
+        this.absenceUseCase = absenceUseCase;
     }
 
     @GetMapping("/timetable")
@@ -55,5 +59,25 @@ public class BffHomeController {
         return enrollmentFacade.findCurrentClassIdForLearner(learnerId)
                 .map(classId -> ResponseEntity.ok(teachingFacade.getDaySchedule(classId, date)))
                 .orElseGet(() -> ResponseEntity.ok(List.of()));
+    }
+
+    @GetMapping("/absences")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> absences(@RequestParam UUID learnerId, HttpServletRequest request) {
+        String subject = BffSubjectResolver.resolve(request)
+                .orElse(null);
+        if (subject == null) {
+            return ResponseEntity.status(401).body(Map.of("authenticated", false));
+        }
+        try {
+            accountAccessGuard.assertCanReadLearner(subject, learnerId);
+        } catch (SecurityException e) {
+            String msg = e.getMessage() == null ? "" : e.getMessage();
+            if (msg.startsWith("Sujet invalide") || msg.startsWith("Compte introuvable")) {
+                return ResponseEntity.status(401).body(Map.of("authenticated", false));
+            }
+            return ResponseEntity.status(403).body(Map.of("error", "forbidden"));
+        }
+        return ResponseEntity.ok(absenceUseCase.listerAbsencesPourApprenant(learnerId));
     }
 }

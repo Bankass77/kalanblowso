@@ -5,3 +5,5 @@ databaseChangeLog:
       file: db/changelog/init/attendance/002-attendance-record.yaml
   - include:
       file: db/changelog/init/attendance/003-absence-justification.yaml
+  - include:
+      file: db/changelog/init/attendance/004-absence-declaration.yaml

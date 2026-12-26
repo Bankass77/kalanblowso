@@ -12,6 +12,7 @@ import ml.kalanblowso.reporting.domain.vo.ReportId;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
@@ -33,21 +34,25 @@ public class ReportingController {
     }
 
     @GetMapping("/establishment")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<DashboardDto> getEstablishmentDashboard(@RequestParam String establishment) {
         return toResponse(reportingFacade.findDashboard(establishment));
     }
 
     @GetMapping("/group")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<DashboardDto> getGroupDashboard(@RequestParam String group) {
         return toResponse(reportingFacade.findGroupDashboard(group));
     }
 
     @GetMapping("/authority")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<DashboardDto> getAuthorityDashboard(@RequestParam String authority) {
         return toResponse(reportingFacade.findAuthorityDashboard(authority));
     }
 
     @PostMapping("/generate")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ReportId> generate(@RequestBody GenerateDashboardCmd cmd) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(generateDashboardUseCase.generate(cmd));
@@ -57,6 +62,7 @@ public class ReportingController {
     }
 
     @PostMapping(value = "/export", produces = MediaType.TEXT_PLAIN_VALUE)
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<String> export(@RequestBody ExportReportCmd cmd) {
         try {
             // Aucun contexte de securite n'existe encore (serie I1-I6 en attente) :

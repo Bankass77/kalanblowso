@@ -29,7 +29,7 @@ public class AssessmentController {
     }
 
     @PostMapping("/report-cards/{id}/publish")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
+    @PreAuthorize("hasRole('ENSEIGNANT')")
     public ResponseEntity<Object> publish(@PathVariable UUID id) {
         // Publication/immutabilite du bulletin non implementees (pas de statut publie sur ReportCard) :
         // 501 explicite plutot qu'un faux succes.

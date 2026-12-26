@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-absence-declaration
+      author: kalanblowso
+      comment: Creation de la table absence_declaration pour les absences declarees
+      changes:
+        - createTable:
+            tableName: absence_declaration
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: learner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enrollment_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: absence_date
+                  type: date
+                  constraints:
+                    nullable: false
+        - createIndex:
+            indexName: idx_absence_declaration_learner_id
+            tableName: absence_declaration
+            columns:
+              - column:
+                  name: learner_id

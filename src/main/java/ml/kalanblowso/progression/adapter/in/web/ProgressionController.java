@@ -5,6 +5,7 @@ import ml.kalanblowso.progression.application.port.in.RecordProgressionDecisionU
 import ml.kalanblowso.progression.api.ProgressionFacade;
 import ml.kalanblowso.progression.api.ProgressionDecisionView;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +28,7 @@ public class ProgressionController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<ProgressionDecisionView>> listDecisions(
             @RequestParam UUID campaign,
             @RequestParam String learner) {

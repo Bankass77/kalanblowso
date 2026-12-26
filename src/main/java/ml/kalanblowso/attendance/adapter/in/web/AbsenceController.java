@@ -18,13 +18,13 @@ public class AbsenceController {
     }
 
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('VIE_SCOLAIRE') or hasRole('ENSEIGNANT')")
     public ResponseEntity<List<AbsenceUseCase.AbsenceView>> listerAbsences() {
         return ResponseEntity.ok(absenceUseCase.listerAbsences());
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('VIE_SCOLAIRE') or hasRole('ENSEIGNANT')")
     public ResponseEntity<Void> creerAbsence(@RequestBody AbsenceUseCase.CreerAbsenceCmd cmd) {
         absenceUseCase.creerAbsence(cmd);
         return ResponseEntity.noContent().build();

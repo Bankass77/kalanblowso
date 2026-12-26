@@ -86,4 +86,16 @@ class AccountAccessGuardInputPortTest {
         assertThatThrownBy(() -> guard.assertCanWriteLearnerAsStudent(accountId.toString(), learnerId))
                 .isInstanceOf(SecurityException.class);
     }
+
+    @Test
+    void readAllowedForAdminEvenWithoutLink() {
+        UUID accountId = UUID.randomUUID();
+        UUID learnerId = UUID.randomUUID();
+        when(accountRepository.findById(new AccountId(accountId))).thenReturn(Optional.of(
+                new Account(new AccountId(accountId), "admin@ex.ml", AccountStatus.ACTIVE, new PersonRef("STAFF", UUID.randomUUID()))));
+        when(roleAssignmentRepository.findByAccountId(new AccountId(accountId)))
+                .thenReturn(List.of(new RoleAssignment(new AccountId(accountId), "ADMIN", "PLATFORM", "GLOBAL", LocalDate.now().minusDays(1), null)));
+
+        assertThatCode(() -> guard.assertCanReadLearner(accountId.toString(), learnerId)).doesNotThrowAnyException();
+    }
 }

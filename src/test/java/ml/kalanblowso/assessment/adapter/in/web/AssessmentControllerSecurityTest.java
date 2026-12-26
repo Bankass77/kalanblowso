@@ -18,9 +18,11 @@ class AssessmentControllerSecurityTest {
     }
 
     @Test
-    void publishReportCardRequiresTeacherOrAdmin() throws Exception {
+    void publishReportCardRequiresTeacherOnly() throws Exception {
         Method method = AssessmentController.class.getMethod("publish", UUID.class);
         PreAuthorize preAuthorize = method.getAnnotation(PreAuthorize.class);
         assertThat(preAuthorize).isNotNull();
+        assertThat(preAuthorize.value()).contains("hasRole('ENSEIGNANT')");
+        assertThat(preAuthorize.value()).doesNotContain("ADMIN");
     }
 }

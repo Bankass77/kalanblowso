@@ -12,10 +12,13 @@ import ml.kalanblowso.attendance.application.port.in.AbsenceUseCase;
 class AbsenceControllerSecurityTest {
 
     @Test
-    void listerAbsencesRequiresAuthenticatedRole() throws Exception {
+    void listerAbsencesRequiresStaffRole() throws Exception {
         Method method = AbsenceController.class.getMethod("listerAbsences");
         PreAuthorize preAuthorize = method.getAnnotation(PreAuthorize.class);
         assertThat(preAuthorize).isNotNull();
+        assertThat(preAuthorize.value()).contains("hasRole('ADMIN')");
+        assertThat(preAuthorize.value()).contains("hasRole('ENSEIGNANT')");
+        assertThat(preAuthorize.value()).doesNotContain("isAuthenticated()");
     }
 
     @Test
@@ -23,5 +26,8 @@ class AbsenceControllerSecurityTest {
         Method method = AbsenceController.class.getMethod("creerAbsence", AbsenceUseCase.CreerAbsenceCmd.class);
         PreAuthorize preAuthorize = method.getAnnotation(PreAuthorize.class);
         assertThat(preAuthorize).isNotNull();
+        assertThat(preAuthorize.value()).contains("hasRole('ADMIN')");
+        assertThat(preAuthorize.value()).contains("hasRole('ENSEIGNANT')");
+        assertThat(preAuthorize.value()).contains("hasRole('VIE_SCOLAIRE')");
     }
 }

@@ -30,4 +30,13 @@ class BffHomeControllerSecurityTest {
         assertThat(preAuthorize).isNotNull();
         assertThat(preAuthorize.value()).contains("isAuthenticated");
     }
+
+    @Test
+    void absencesPreAuthorizeRequiresAuthentication() throws Exception {
+        Method method = BffHomeController.class.getMethod(
+                "absences", UUID.class, HttpServletRequest.class);
+        PreAuthorize preAuthorize = method.getAnnotation(PreAuthorize.class);
+        assertThat(preAuthorize).isNotNull();
+        assertThat(preAuthorize.value()).contains("isAuthenticated");
+    }
 }
