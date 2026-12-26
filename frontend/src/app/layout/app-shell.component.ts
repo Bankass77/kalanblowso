@@ -1,9 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterOutlet } from '@angular/router';
 import { AppMenuComponent } from './app-menu.component';
 import { CurrentUser } from '../core/current-user.model';
+import { RoleService } from '../core/role.service';
+import { RoleConfig } from '../core/role-config';
 
 @Component({
   selector: 'app-shell',
@@ -17,7 +19,7 @@ import { CurrentUser } from '../core/current-user.model';
           <span class="logo" aria-hidden="true">KB</span>
           <div>
             <p class="school">KalanBlow</p>
-            <h1 class="title">Accueil élève</h1>
+            <h1 class="title">{{ pageTitle }}</h1>
           </div>
         </div>
         <div class="shell__user" *ngIf="user">
@@ -30,8 +32,8 @@ import { CurrentUser } from '../core/current-user.model';
             </select>
           </label>
           <div class="identity">
-            <span class="name">{{ user.login }}</span>
-            <span class="role">{{ user.role }}</span>
+            <span class="email">{{ user.login }}</span>
+            <span class="role-badge">{{ roleConfig?.badge }}</span>
           </div>
           <div class="avatar" aria-label="Avatar utilisateur">{{ user.login.charAt(0).toUpperCase() }}</div>
         </div>
@@ -53,6 +55,9 @@ import { CurrentUser } from '../core/current-user.model';
     .shell__user { display:flex; gap:12px; align-items:center; }
     .child-select { display:flex; flex-direction:column; font-size:0.9rem; }
     .child-select select { min-height:44px; }
+    .identity { display:flex; flex-direction:column; gap:2px; }
+    .email { font-size:0.9rem; color:#444; }
+    .role-badge { font-size:0.75rem; background:#eef4ff; color:#1f5eff; padding:2px 8px; border-radius:12px; font-weight:600; }
     .avatar { width:44px; height:44px; border-radius:50%; background:#eee; display:grid; place-items:center; font-weight:700; }
     .shell__body { display:grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 73px); }
     .shell__content { padding:16px; }
@@ -68,4 +73,14 @@ export class AppShellComponent {
   @Input() selectedLearnerId: string | null = null;
   @Output() selectedLearnerChange = new EventEmitter<string>();
   menuOpen = false;
+
+  private readonly roleService = inject(RoleService);
+
+  get roleConfig(): RoleConfig | null {
+    return this.user ? this.roleService.getConfig(this.user.role) : null;
+  }
+
+  get pageTitle(): string {
+    return this.roleConfig?.title ?? 'Accueil';
+  }
 }
