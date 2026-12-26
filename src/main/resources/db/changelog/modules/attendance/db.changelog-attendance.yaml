@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/init/attendance/003-absence-justification.yaml
   - include:
       file: db/changelog/init/attendance/004-absence-declaration.yaml
+  - include:
+      file: db/changelog/init/attendance/005-teacher-absence.yaml

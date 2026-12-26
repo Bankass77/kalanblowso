@@ -1,10 +1,24 @@
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { DashboardCardComponent } from '../../shared/dashboard-card.component';
 import { TimetableCardComponent } from './timetable-card.component';
 import { LearnerContextService } from '../../core/learner-context.service';
 import { RoleService } from '../../core/role.service';
 import { CardConfig } from '../../core/role-config';
+
+const CARD_ROUTE: Record<string, string> = {
+  'Absences des élèves': '/absences',
+  'Absences et punitions': '/absences',
+  'Notes': '/grades',
+  'Notes et devoirs': '/grades',
+  'Utilisateurs': '/users',
+  'Classes et matières': '/classes',
+  'Mes classes': '/classes',
+  'Absences des enseignants': '/teacher-absences',
+  'Discussions': '/discussions',
+  'Discussions et cantine': '/discussions',
+};
 
 const CARD_EMPTY: Record<string, string> = {
   'Emploi du temps': 'Pas de cours ce jour',
@@ -36,7 +50,7 @@ const CARD_EMPTY: Record<string, string> = {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [CommonModule, DashboardCardComponent, TimetableCardComponent],
+  imports: [CommonModule, RouterLink, DashboardCardComponent, TimetableCardComponent],
   template: `
     <div class="dashboard">
       <section class="dashboard__header">
@@ -53,7 +67,10 @@ const CARD_EMPTY: Record<string, string> = {
             <app-dashboard-card [title]="card.title">
               <p class="card-desc">{{ card.description }}</p>
               <p class="empty">{{ emptyFor(card.title) }}</p>
-              <p class="action"><span>{{ card.action }}</span></p>
+              <p class="action">
+                <a *ngIf="routeFor(card.title) as r" [routerLink]="r">{{ card.action }}</a>
+                <span *ngIf="!routeFor(card.title)">{{ card.action }}</span>
+              </p>
             </app-dashboard-card>
           </ng-template>
         </ng-container>
@@ -69,6 +86,7 @@ const CARD_EMPTY: Record<string, string> = {
     .card-desc { margin: 0; color: #444; font-size: 14px; }
     .empty { margin: 0; color: #666; font-size: 14px; }
     .action { margin: 0; color: #1f5eff; font-size: 14px; font-weight: 600; }
+    .action a { color: #1f5eff; text-decoration: none; }
   `]
 })
 export class HomePage {
@@ -82,5 +100,9 @@ export class HomePage {
 
   emptyFor(title: string): string {
     return CARD_EMPTY[title] ?? 'Aucune donnée.';
+  }
+
+  routeFor(title: string): string | null {
+    return CARD_ROUTE[title] ?? null;
   }
 }

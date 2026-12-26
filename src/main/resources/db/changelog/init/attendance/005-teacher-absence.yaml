@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-teacher-absence
+      author: kalanblowso
+      comment: Absences des enseignants
+      changes:
+        - createTable:
+            tableName: teacher_absence
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: teacher_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(500)
+              - column:
+                  name: status
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+        - createIndex:
+            indexName: idx_teacher_absence_teacher_id
+            tableName: teacher_absence
+            columns:
+              - column:
+                  name: teacher_id

@@ -79,6 +79,12 @@ export const routes: Routes = [
     data: { roles: ['ADMIN', 'VIE_SCOLAIRE', 'ENSEIGNANT', 'PARENT', 'ELEVE'] },
   },
   {
+    path: 'teacher-absences',
+    loadComponent: () => import('./features/teacher-absences/teacher-absence-list.component').then((m) => m.TeacherAbsenceListComponent),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN', 'ENSEIGNANT'] },
+  },
+  {
     path: 'discussions',
     loadComponent: () => import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
     canActivate: [authGuard, roleGuard],
