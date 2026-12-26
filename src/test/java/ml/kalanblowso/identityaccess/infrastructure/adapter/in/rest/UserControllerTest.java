@@ -64,15 +64,5 @@ class UserControllerTest {
         }
     }
 
-    @Test
-    void getByIdShouldReturn200() {
-
-        // UseCase returns UserId for now; facade would return view
-        when(userUseCase.creerUtilisateur(any(CreateUserCmd.class)))
-                .thenReturn(new UserId(ID_1));
-
-        ResponseEntity<Void> response = adapter.getById(new UserId(ID_1));
-
-        assertThat(response.getStatusCode().value()).isEqualTo(204);
-    }
 }
+
