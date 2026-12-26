@@ -5,6 +5,7 @@ import ml.kalanblowso.communication.api.CommunicationFacade;
 import ml.kalanblowso.communication.api.NotificationView;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -40,7 +41,16 @@ public class CommunicationController {
     public ResponseEntity<List<NotificationView>> listNotifications(
             @RequestParam String recipientId,
             @RequestParam(required = false) String channel,
-            @RequestParam(required = false) String period) {
+            @RequestParam(required = false) String period,
+            Authentication authentication) {
+        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()) || "ROLE_VIE_SCOLAIRE".equals(a.getAuthority()));
+        if (!isAdmin) {
+            String current = authentication == null ? null : authentication.getName();
+            if (current == null || !current.equals(recipientId)) {
+                return ResponseEntity.status(403).build();
+            }
+        }
         return ResponseEntity.ok(communicationFacade.findNotifications(recipientId).orElse(List.of()));
     }
 }
