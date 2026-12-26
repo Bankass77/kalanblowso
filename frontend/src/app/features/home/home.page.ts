@@ -1,6 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { DashboardCardComponent } from '../../shared/dashboard-card.component';
 import { TimetableCardComponent } from './timetable-card.component';
 import { LearnerContextService } from '../../core/learner-context.service';
@@ -89,16 +90,34 @@ const CARD_EMPTY: Record<string, string> = {
     .action a { color: #1f5eff; text-decoration: none; }
   `]
 })
-export class HomePage {
+export class HomePage implements OnInit {
   private readonly learnerContext = inject(LearnerContextService);
   private readonly roleService = inject(RoleService);
+  private readonly http = inject(HttpClient);
+  readonly summary = signal<any>(null);
 
   selectedLearnerId = this.learnerContext.selectedLearnerId;
 
   roleTitle = computed(() => this.roleService.getConfig(this.roleService.currentRole)?.title ?? 'Accueil');
   visibleCards = computed<CardConfig[]>(() => this.roleService.getConfig(this.roleService.currentRole)?.cards ?? []);
 
+  ngOnInit(): void {
+    const role = this.roleService.currentRole;
+    if (role === 'ADMIN' || role === 'VIE_SCOLAIRE') {
+      this.http.get<any>('/api/attendance/summary').subscribe({ next: v => this.summary.set({ ...(this.summary() ?? {}), ...v }), error: () => {} });
+    }
+    if (role === 'ADMIN') {
+      this.http.get<any[]>('/api/1/users').subscribe({ next: users => this.summary.set({ ...(this.summary() ?? {}), users: users.length }), error: () => {} });
+    }
+  }
+
   emptyFor(title: string): string {
+    const s = this.summary();
+    if (s) {
+      if (title === 'Utilisateurs') return `${s.users ?? 0} utilisateur(s)`;
+      if (title === 'Absences des élèves') return `${s.studentAbsences ?? 0} absence(s) déclarée(s)`;
+      if (title === 'Absences des enseignants') return `${s.teacherAbsences ?? 0} absence(s), ${s.teacherAbsencesPending ?? 0} à valider`;
+    }
     return CARD_EMPTY[title] ?? 'Aucune donnée.';
   }
 
