@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -10,6 +10,7 @@ import { TagModule } from 'primeng/tag';
 import { SelectModule } from 'primeng/select';
 import { SubjectService, SubjectView, CoefficientView } from './subject.service';
 import { RoleService } from '../../core/role.service';
+import { EstablishmentService, EstablishmentView } from '../../core/establishment.service';
 
 @Component({
   selector: 'app-subject-list',
@@ -27,11 +28,13 @@ import { RoleService } from '../../core/role.service';
 
       <div class="card">
         <div class="row">
-          <label style="min-width:280px">Établissement (ID)
-            <input pInputText [(ngModel)]="etablissementId" placeholder="UUID établissement" />
+          <label style="min-width:320px">Établissement
+            <p-select [options]="establishmentOptions" [(ngModel)]="etablissementId" optionLabel="label" optionValue="id"
+              placeholder="Sélectionner un établissement" (onChange)="loadSubjects()" [style]="{'width':'100%'}" />
           </label>
           <div class="actions"><p-button label="Charger les matières" icon="pi pi-search" (onClick)="loadSubjects()" size="small" /></div>
         </div>
+        <p class="empty" *ngIf="establishments.length === 0 && establishmentsLoaded">Aucun établissement disponible.</p>
       </div>
 
       <div class="card" *ngIf="isAdmin">
@@ -136,14 +139,17 @@ import { RoleService } from '../../core/role.service';
     :host ::ng-deep .p-datatable .p-datatable-tbody > tr > td { padding: 0.5rem 0.75rem; font-size: 13px; }
   `]
 })
-export class SubjectListComponent {
+export class SubjectListComponent implements OnInit {
   private readonly subjectService = inject(SubjectService);
   private readonly http = inject(HttpClient);
   private readonly roleService = inject(RoleService);
+  private readonly establishmentService = inject(EstablishmentService);
 
   get isAdmin() { return this.roleService.currentRole === 'ADMIN'; }
 
   etablissementId = '';
+  establishments: EstablishmentView[] = [];
+  establishmentsLoaded = false;
   subjects: SubjectView[] = [];
   subjectsLoaded = false;
   subjectForm = { code: '', libelle: '', obligatoire: true, actif: true };
@@ -163,6 +169,23 @@ export class SubjectListComponent {
   get programOptions() { return this.programs.map(p => ({ id: p.id, label: `${p.code} - ${p.nom}` })); }
   get levelOptions() { return this.levels.map(l => ({ id: l.id, label: `${l.libelle} (ordre ${l.ordre})` })); }
   get subjectOptions() { return this.subjects.map(s => ({ id: s.id, label: `${s.code} - ${s.libelle}` })); }
+  get establishmentOptions() { return this.establishments.map(e => ({ id: e.id, label: e.code ? `${e.nom} (${e.code})` : e.nom })); }
+
+  ngOnInit() { this.loadEstablishments(); }
+
+  private loadEstablishments() {
+    this.establishmentService.list().subscribe({
+      next: list => {
+        this.establishments = list;
+        this.establishmentsLoaded = true;
+        if (!this.etablissementId && list.length === 1) {
+          this.etablissementId = list[0].id;
+          this.loadSubjects();
+        }
+      },
+      error: () => { this.establishmentsLoaded = true; this.errorMessage = "Impossible de charger les établissements."; }
+    });
+  }
 
   get subjectLibelles() { return new Map(this.subjects.map(s => [s.id, s])); }
   getSubjectLibelle(subjectId: string) {

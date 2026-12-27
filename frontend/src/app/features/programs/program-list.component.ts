@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -7,7 +7,9 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TagModule } from 'primeng/tag';
+import { SelectModule } from 'primeng/select';
 import { RoleService } from '../../core/role.service';
+import { EstablishmentService, EstablishmentView } from '../../core/establishment.service';
 
 interface ProgramRow { id: string; code: string; nom: string; etablissementId: string; actif: boolean; }
 interface LevelRow { id: string; programId: string; libelle: string; ordre: number; actif: boolean; }
@@ -15,7 +17,7 @@ interface LevelRow { id: string; programId: string; libelle: string; ordre: numb
 @Component({
   selector: 'app-program-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TableModule, ButtonModule, InputTextModule, CheckboxModule, TagModule],
+  imports: [CommonModule, FormsModule, TableModule, ButtonModule, InputTextModule, CheckboxModule, TagModule, SelectModule],
   template: `
     <div class="page">
       <div class="page__header">
@@ -28,11 +30,13 @@ interface LevelRow { id: string; programId: string; libelle: string; ordre: numb
 
       <div class="card">
         <div class="row">
-          <label style="min-width:280px">Établissement (ID)
-            <input pInputText [(ngModel)]="etablissementId" placeholder="UUID établissement" />
+          <label style="min-width:320px">Établissement
+            <p-select [options]="establishmentOptions" [(ngModel)]="etablissementId" optionLabel="label" optionValue="id"
+              placeholder="Sélectionner un établissement" (onChange)="loadPrograms()" [style]="{'width':'100%'}" />
           </label>
           <div class="actions"><p-button label="Charger les programmes" icon="pi pi-search" (onClick)="loadPrograms()" size="small" /></div>
         </div>
+        <p class="empty" *ngIf="establishments.length === 0 && establishmentsLoaded">Aucun établissement disponible.</p>
       </div>
 
       <form class="card" (ngSubmit)="saveProgram()" *ngIf="isAdmin">
@@ -71,7 +75,7 @@ interface LevelRow { id: string; programId: string; libelle: string; ordre: numb
           </ng-template>
         </p-table>
         <p class="empty" *ngIf="loaded && programs.length === 0">Aucun programme pour cet établissement.</p>
-        <p class="empty" *ngIf="!loaded">Chargez un établissement pour voir les programmes.</p>
+        <p class="empty" *ngIf="!loaded">Sélectionnez un établissement pour voir les programmes.</p>
       </div>
 
       <div class="card" *ngIf="selectedProgram">
@@ -116,11 +120,14 @@ interface LevelRow { id: string; programId: string; libelle: string; ordre: numb
     :host ::ng-deep .p-datatable .p-datatable-tbody > tr > td { padding: 0.5rem 0.75rem; font-size: 13px; }
   `]
 })
-export class ProgramListComponent {
+export class ProgramListComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly roleService = inject(RoleService);
+  private readonly establishmentService = inject(EstablishmentService);
 
   etablissementId = '';
+  establishments: EstablishmentView[] = [];
+  establishmentsLoaded = false;
   programs: ProgramRow[] = [];
   levels: LevelRow[] = [];
   selectedProgram: ProgramRow | null = null;
@@ -136,6 +143,23 @@ export class ProgramListComponent {
   levelForm = { libelle: '', ordre: 1, actif: true };
 
   get isAdmin() { return this.roleService.currentRole === 'ADMIN'; }
+  get establishmentOptions() { return this.establishments.map(e => ({ id: e.id, label: e.code ? `${e.nom} (${e.code})` : e.nom })); }
+
+  ngOnInit() { this.loadEstablishments(); }
+
+  private loadEstablishments() {
+    this.establishmentService.list().subscribe({
+      next: list => {
+        this.establishments = list;
+        this.establishmentsLoaded = true;
+        if (!this.etablissementId && list.length === 1) {
+          this.etablissementId = list[0].id;
+          this.loadPrograms();
+        }
+      },
+      error: () => { this.establishmentsLoaded = true; this.errorMessage = "Impossible de charger les établissements."; }
+    });
+  }
 
   loadPrograms() {
     this.clearMessages();
