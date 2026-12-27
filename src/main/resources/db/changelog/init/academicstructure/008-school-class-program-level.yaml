@@ -1,0 +1,112 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-school-class-program-level
+      author: kalanblowso
+      comment: >
+        Ajout de la FK explicite school_class.program_level_id (nullable).
+        Pas de reprise automatique : les échelles program_level.ordre et
+        school_class.niveau_ordre ne sont pas confirmées par les données
+        (voir contrôles). Affectation manuelle requise.
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: school_class
+        - tableExists:
+            tableName: program_level
+        - tableExists:
+            tableName: program
+      changes:
+        - addColumn:
+            tableName: school_class
+            columns:
+              - column:
+                  name: program_level_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+
+        - addForeignKeyConstraint:
+            baseTableName: school_class
+            baseColumnNames: program_level_id
+            referencedTableName: program_level
+            referencedColumnNames: id
+            constraintName: fk_school_class_program_level
+
+        - createIndex:
+            tableName: school_class
+            indexName: idx_school_class_program_level_id
+            columns:
+              - column:
+                  name: program_level_id
+
+        - sql:
+            splitStatements: false
+            stripComments: false
+            sql: |
+              -- Garde-fou : une classe ne peut pointer qu'un niveau de son établissement.
+              -- NULL autorisé (affectation manuelle en attente).
+              CREATE OR REPLACE FUNCTION academicstructure_check_school_class_program_level()
+              RETURNS trigger
+              LANGUAGE plpgsql
+              AS $$
+              DECLARE
+                  v_program_etablissement_id text;
+              BEGIN
+                  IF NEW.program_level_id IS NULL THEN
+                      RETURN NEW;
+                  END IF;
+
+                  SELECT lower(p.etablissement_id::text)
+                    INTO v_program_etablissement_id
+                    FROM program_level pl
+                    JOIN program p ON p.id = pl.program_id
+                   WHERE pl.id = NEW.program_level_id;
+
+                  IF NOT FOUND THEN
+                      RAISE EXCEPTION
+                          'program_level_id % introuvable (school_class.id=%)',
+                          NEW.program_level_id, NEW.id;
+                  END IF;
+
+                  IF v_program_etablissement_id IS DISTINCT FROM lower(NEW.etablissement_id::text) THEN
+                      RAISE EXCEPTION
+                          'program_level_id % appartient à l''établissement %, incompatible avec la classe (school_class.id=%, etablissement_id=%)',
+                          NEW.program_level_id, v_program_etablissement_id, NEW.id, lower(NEW.etablissement_id::text);
+                  END IF;
+
+                  RETURN NEW;
+              END;
+              $$;
+
+        - sql:
+            splitStatements: false
+            stripComments: false
+            sql: |
+              DROP TRIGGER IF EXISTS trg_school_class_program_level_etablissement ON school_class;
+
+              CREATE TRIGGER trg_school_class_program_level_etablissement
+              BEFORE INSERT OR UPDATE OF program_level_id, etablissement_id
+              ON school_class
+              FOR EACH ROW
+              EXECUTE FUNCTION academicstructure_check_school_class_program_level();
+
+      rollback:
+        - sql:
+            splitStatements: false
+            stripComments: false
+            sql: |
+              DROP TRIGGER IF EXISTS trg_school_class_program_level_etablissement ON school_class;
+        - sql:
+            splitStatements: false
+            stripComments: false
+            sql: |
+              DROP FUNCTION IF EXISTS academicstructure_check_school_class_program_level();
+        - dropIndex:
+            tableName: school_class
+            indexName: idx_school_class_program_level_id
+        - dropForeignKeyConstraint:
+            baseTableName: school_class
+            constraintName: fk_school_class_program_level
+        - dropColumn:
+            tableName: school_class
+            columnName: program_level_id

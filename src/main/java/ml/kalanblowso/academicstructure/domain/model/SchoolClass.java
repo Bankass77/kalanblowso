@@ -14,7 +14,8 @@ public record SchoolClass(
         int niveauOrdre,
         boolean actif,
         UUID schoolYearId,
-        Integer capacite
+        Integer capacite,
+        UUID programLevelId
 ) {
     public SchoolClass {
         ModelValidation.requiredId(id, "L'identifiant");
@@ -25,6 +26,7 @@ public record SchoolClass(
         if (capacite < 1) {
             throw new IllegalArgumentException("La capacité doit être supérieure ou égale à 1");
         }
+        // programLevelId nullable: choisi par l'admin; absence refusée au calcul de moyenne.
     }
 
     public boolean aDeLaPlace(long effectifActuel) {

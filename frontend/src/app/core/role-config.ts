@@ -25,6 +25,7 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     menu: [
       { label: 'Utilisateurs et rôles', path: '/users', permission: 'users:read' },
       { label: 'Classes et matières', path: '/classes', permission: 'classes:read' },
+      { label: 'Programmes et niveaux', path: '/programs', permission: 'programs:read' },
       { label: 'Inscriptions', path: '/enrollments', permission: 'enrollments:read' },
       { label: 'Emplois du temps', path: '/timetables', permission: 'timetables:read' },
       { label: 'Vie scolaire', path: '/absences', permission: 'absences:read' },
@@ -46,7 +47,9 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     ],
     permissions: [
       'users:read', 'users:create', 'users:update', 'users:delete',
-      'classes:read', 'classes:create', 'classes:update', 'classes:delete',
+      'classes:read',
+      'programs:read', 'classes:create', 'classes:update', 'classes:delete',
+      'programs:read', 'programs:create', 'programs:update', 'programs:delete',
       'enrollments:read', 'enrollments:create', 'enrollments:update', 'enrollments:delete',
       'timetables:read', 'timetables:create', 'timetables:update', 'timetables:delete',
       'absences:read', 'absences:create', 'absences:update', 'absences:delete',
@@ -80,6 +83,7 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     badge: 'ENSEIGNANT',
     menu: [
       { label: 'Mes classes', path: '/classes', permission: 'classes:read' },
+      { label: 'Programmes et niveaux', path: '/programs', permission: 'programs:read' },
       { label: 'Emploi du temps', path: '/timetables', permission: 'timetables:read' },
       { label: 'Cahier de textes', path: '/homework', permission: 'homework:read' },
       { label: 'Notes', path: '/grades', permission: 'grades:read' },

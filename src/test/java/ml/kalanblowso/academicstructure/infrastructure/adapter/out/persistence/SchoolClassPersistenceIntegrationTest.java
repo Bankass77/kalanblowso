@@ -29,7 +29,7 @@ class SchoolClassPersistenceIntegrationTest {
     @Test
     void savePuisFindByIdDoitRetournerLaMemeClasseAvecAnnee() {
         SchoolClass classe = new SchoolClass(
-                new SchoolClassId(ID_1), ETABLISSEMENT_ID, "6A", 6, true, UUID.fromString("11111111-1111-1111-1111-111111111002"), 30
+                new SchoolClassId(ID_1), ETABLISSEMENT_ID, "6A", 6, true, UUID.fromString("11111111-1111-1111-1111-111111111002"), 30, null
         );
 
         repository.save(classe);

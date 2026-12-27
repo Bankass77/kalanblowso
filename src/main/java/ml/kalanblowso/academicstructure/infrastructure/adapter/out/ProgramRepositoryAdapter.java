@@ -39,11 +39,21 @@ public class ProgramRepositoryAdapter implements ProgramRepository, SchoolClassR
     }
 
     @Override
+    public List<Program> findByEtablissementId(String etablissementId) {
+        return programJpaRepository.findByEtablissementId(etablissementId).stream().map(ProgramEntity::toDomaine).toList();
+    }
+
+    @Override
     public void save(Program program) {
         programJpaRepository.save(new ProgramEntity(
                 program.id().getId(), program.code(), program.nom(),
                 program.etablissementId(), program.actif()
         ));
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        programJpaRepository.deleteById(id);
     }
 
     @Override
@@ -63,7 +73,7 @@ public class ProgramRepositoryAdapter implements ProgramRepository, SchoolClassR
         schoolClassJpaRepository.save(new SchoolClassEntity(
                 schoolClass.id().getId(), schoolClass.etablissementId(),
                 schoolClass.codeClasse(), schoolClass.niveauOrdre(), schoolClass.actif(),
-                schoolClass.schoolYearId(), schoolClass.capacite()
+                schoolClass.schoolYearId(), schoolClass.capacite(), schoolClass.programLevelId()
         ));
     }
 }

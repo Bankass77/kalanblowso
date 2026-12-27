@@ -90,6 +90,12 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['ADMIN', 'VIE_SCOLAIRE', 'ENSEIGNANT', 'PARENT', 'ELEVE'], title: 'Communication' },
   },
+  {
+    path: 'programs',
+    loadComponent: () => import('./features/programs/program-list.component').then((m) => m.ProgramListComponent),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN', 'ENSEIGNANT'] },
+  },
   { path: 'unauthorized', component: UnauthorizedPageComponent },
   { path: '**', redirectTo: '' },
 ];

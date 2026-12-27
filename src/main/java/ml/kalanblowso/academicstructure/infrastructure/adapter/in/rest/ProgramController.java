@@ -1,0 +1,191 @@
+package ml.kalanblowso.academicstructure.infrastructure.adapter.in.rest;
+
+import ml.kalanblowso.academicstructure.application.command.CreateProgramCmd;
+import ml.kalanblowso.academicstructure.application.command.CreateProgramLevelCmd;
+import ml.kalanblowso.academicstructure.application.command.UpdateProgramCmd;
+import ml.kalanblowso.academicstructure.application.command.UpdateProgramLevelCmd;
+import ml.kalanblowso.academicstructure.application.usecases.ConfigureProgramUseCase;
+import ml.kalanblowso.academicstructure.domain.model.Program;
+import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
+import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
+import ml.kalanblowso.identityaccess.domain.vo.AccountId;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/programs")
+public class ProgramController {
+
+    private final ConfigureProgramUseCase configureProgramUseCase;
+    private final EstablishmentPerimeterApi establishmentPerimeterApi;
+
+    public ProgramController(ConfigureProgramUseCase configureProgramUseCase,
+                             EstablishmentPerimeterApi establishmentPerimeterApi) {
+        this.configureProgramUseCase = configureProgramUseCase;
+        this.establishmentPerimeterApi = establishmentPerimeterApi;
+    }
+
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
+    public ResponseEntity<List<Map<String, Object>>> list(@RequestParam String etablissementId) {
+        assertPerimeter(etablissementId);
+        var list = configureProgramUseCase.listerProgrammes(etablissementId).stream()
+                .map(p -> Map.<String, Object>of(
+                        "id", p.id().getId().toString(),
+                        "code", p.code(),
+                        "nom", p.nom(),
+                        "etablissementId", p.etablissementId(),
+                        "actif", p.actif()
+                )).toList();
+        return ResponseEntity.ok(list);
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Map<String, Object>> create(@RequestBody Map<String, Object> body) {
+        String etablissementId = (String) body.get("etablissementId");
+        assertPerimeter(etablissementId);
+        var id = configureProgramUseCase.creerProgramme(new CreateProgramCmd(
+                etablissementId,
+                (String) body.get("code"),
+                (String) body.get("nom")
+        ));
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id.getId().toString()));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> update(@PathVariable UUID id, @RequestBody Map<String, Object> body) {
+        Program existing = configureProgramUseCase.getProgramme(id);
+        assertPerimeter(existing.etablissementId());
+        String targetEtab = (String) body.get("etablissementId");
+        if (targetEtab != null) {
+            assertPerimeter(targetEtab);
+        }
+        configureProgramUseCase.modifierProgramme(new UpdateProgramCmd(
+                id,
+                (String) body.get("code"),
+                (String) body.get("nom"),
+                targetEtab,
+                Boolean.TRUE.equals(body.get("actif"))
+        ));
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        Program existing = configureProgramUseCase.getProgramme(id);
+        assertPerimeter(existing.etablissementId());
+        try {
+            configureProgramUseCase.supprimerProgramme(id);
+            return ResponseEntity.noContent().build();
+        } catch (DataIntegrityViolationException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+    }
+
+    @GetMapping("/{programId}/levels")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
+    public ResponseEntity<List<Map<String, Object>>> listLevels(@PathVariable UUID programId) {
+        Program program = configureProgramUseCase.getProgramme(programId);
+        assertPerimeter(program.etablissementId());
+        var list = configureProgramUseCase.listerNiveaux(programId).stream()
+                .map(l -> Map.<String, Object>of(
+                        "id", l.id().toString(),
+                        "programId", l.programId().getId().toString(),
+                        "libelle", l.libelle(),
+                        "ordre", l.ordre(),
+                        "actif", l.actif()
+                )).toList();
+        return ResponseEntity.ok(list);
+    }
+
+    @PostMapping("/{programId}/levels")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Map<String, Object>> createLevel(@PathVariable UUID programId, @RequestBody Map<String, Object> body) {
+        Program program = configureProgramUseCase.getProgramme(programId);
+        assertPerimeter(program.etablissementId());
+        var level = configureProgramUseCase.ajouterNiveau(new CreateProgramLevelCmd(
+                programId,
+                (String) body.get("libelle"),
+                ((Number) body.get("ordre")).intValue()
+        ));
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", level.id().toString()));
+    }
+
+    @PutMapping("/{programId}/levels/{levelId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> updateLevel(@PathVariable UUID programId, @PathVariable UUID levelId, @RequestBody Map<String, Object> body) {
+        Program program = configureProgramUseCase.getProgramme(programId);
+        assertPerimeter(program.etablissementId());
+        configureProgramUseCase.modifierNiveau(new UpdateProgramLevelCmd(
+                levelId,
+                programId,
+                (String) body.get("libelle"),
+                ((Number) body.get("ordre")).intValue(),
+                Boolean.TRUE.equals(body.get("actif"))
+        ));
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{programId}/levels/{levelId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteLevel(@PathVariable UUID programId, @PathVariable UUID levelId) {
+        Program program = configureProgramUseCase.getProgramme(programId);
+        assertPerimeter(program.etablissementId());
+        try {
+            configureProgramUseCase.supprimerNiveau(programId, levelId);
+            return ResponseEntity.noContent().build();
+        } catch (DataIntegrityViolationException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+    }
+
+    @ExceptionHandler(EstablishmentPerimeterNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handlePerimeterNotFound(EstablishmentPerimeterNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Ressource introuvable"));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Accès refusé"));
+    }
+
+    private void assertPerimeter(String etablissementId) {
+        UUID accountId = currentAccountId();
+        establishmentPerimeterApi.assertCanAccess(accountId, etablissementId);
+    }
+
+    private UUID currentAccountId() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getPrincipal() == null) {
+            throw new AccessDeniedException("Non authentifié");
+        }
+        Object principal = auth.getPrincipal();
+        if (principal instanceof AccountId aid) {
+            return aid.getId();
+        }
+        String raw = principal instanceof UserDetails ud ? ud.getUsername() : principal.toString();
+        try {
+            return UUID.fromString(raw);
+        } catch (Exception e) {
+            throw new AccessDeniedException("Sujet invalide");
+        }
+    }
+}
