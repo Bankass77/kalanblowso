@@ -6,7 +6,9 @@ import ml.kalanblowso.teaching.application.command.CreateTimetableCmd;
 import ml.kalanblowso.teaching.application.port.in.CreateTimetableUseCase;
 import ml.kalanblowso.teaching.application.port.output.TimetableRepository;
 import ml.kalanblowso.teaching.domain.model.Timetable;
+import ml.kalanblowso.teaching.domain.service.TimetableConflictDetector;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -20,9 +22,6 @@ public class CreateTimetableService implements CreateTimetableUseCase {
 
     @Override
     public UUID create(CreateTimetableCmd cmd) {
-        if (timetableRepository.existsByRoomAndPeriod(cmd.roomId(), cmd.period())) {
-            throw new IllegalStateException("conflit de salle sur la periode " + cmd.period());
-        }
         Timetable timetable = new Timetable(
                 cmd.id(),
                 cmd.classId(),
@@ -36,6 +35,15 @@ public class CreateTimetableService implements CreateTimetableUseCase {
                 cmd.status(),
                 cmd.movedNote()
         );
+        List<String> conflicts = TimetableConflictDetector.conflicts(
+                timetable,
+                timetableRepository.findByClassIdAndDayDateOrderByStartTimeAsc(cmd.classId(), cmd.dayDate()),
+                timetableRepository.findByTeacherIdAndDayDate(cmd.teacherId(), cmd.dayDate()),
+                timetableRepository.findByRoomIdAndDayDate(cmd.roomId(), cmd.dayDate())
+        );
+        if (!conflicts.isEmpty()) {
+            throw new IllegalStateException(String.join(" ", conflicts));
+        }
         timetableRepository.save(timetable);
         return cmd.id();
     }

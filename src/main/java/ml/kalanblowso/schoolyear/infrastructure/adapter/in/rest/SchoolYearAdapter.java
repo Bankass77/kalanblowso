@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/school-years", version = "1")
+@RequestMapping(value = "/api/{version}/school-years")
 public class SchoolYearAdapter implements SchoolYearFacade {
 
     private final OpenSchoolYearUseCase openUseCase;

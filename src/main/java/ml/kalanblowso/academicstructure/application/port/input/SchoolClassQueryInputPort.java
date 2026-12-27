@@ -28,9 +28,9 @@ public class SchoolClassQueryInputPort implements SchoolClassQueryUseCase {
     }
 
     @Override
-    public List<SchoolClass> findClassesByEtablissement(UUID etablissementId, String anneeScolaire) {
+    public List<SchoolClass> findClassesByEtablissement(UUID etablissementId, UUID schoolYearId) {
         return schoolClassRepository.findByEtablissementId(etablissementId).stream()
-                .filter(c -> c.anneeScolaire().equals(anneeScolaire))
+                .filter(c -> c.schoolYearId().equals(schoolYearId))
                 .toList();
     }
 }

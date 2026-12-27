@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/enrollments", version = "1")
+@RequestMapping(value = "/api/{version}/enrollments")
 public class EnrollmentAdapter implements EnrollmentFacade {
 
     private final InscriptionInputPort inscriptionUseCase;

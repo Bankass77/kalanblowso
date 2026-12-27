@@ -12,5 +12,5 @@ import java.util.UUID;
 public interface AcademicStructureFacade {
     Optional<SchoolClassView> findSchoolClass(SchoolClassId id);
 
-    List<SchoolClassView> findClassesByEtablissement(UUID etablissementId, String anneeScolaire);
+    List<SchoolClassView> findClassesByEtablissement(UUID etablissementId, UUID schoolYearId);
 }

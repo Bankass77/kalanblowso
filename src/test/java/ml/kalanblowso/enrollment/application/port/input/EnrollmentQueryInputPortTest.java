@@ -1,53 +1,51 @@
 package ml.kalanblowso.enrollment.application.port.input;
 
-import ml.kalanblowso.enrollment.application.port.output.ClassAssignmentRepository;
-import ml.kalanblowso.enrollment.application.port.output.EnrollmentRepository;
-import ml.kalanblowso.enrollment.domain.model.ClassAssignment;
-import ml.kalanblowso.enrollment.domain.model.Enrollment;
-import ml.kalanblowso.enrollment.domain.model.EnrollmentStatus;
-import ml.kalanblowso.enrollment.domain.vo.EnrollmentId;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import ml.kalanblowso.enrollment.application.port.output.ClassAssignmentRepository;
+import ml.kalanblowso.enrollment.application.port.output.EnrollmentRepository;
+import ml.kalanblowso.enrollment.domain.model.EnrollmentStatus;
+import org.junit.jupiter.api.Test;
 
 class EnrollmentQueryInputPortTest {
 
     @Test
-    void returnsCurrentClassIdForActiveEnrollment() {
+    void countValidatedByClass_delegatesToRepositoryActiveOnly() {
         EnrollmentRepository enrollmentRepository = mock(EnrollmentRepository.class);
         ClassAssignmentRepository classAssignmentRepository = mock(ClassAssignmentRepository.class);
         EnrollmentQueryInputPort port = new EnrollmentQueryInputPort(enrollmentRepository, classAssignmentRepository);
 
-        UUID learnerId = UUID.randomUUID();
-        UUID enrollmentId = UUID.randomUUID();
+        UUID schoolYearId = UUID.randomUUID();
         UUID classId = UUID.randomUUID();
-        when(enrollmentRepository.findActiveByLearnerId(learnerId)).thenReturn(List.of(
-                new Enrollment(new EnrollmentId(enrollmentId), learnerId, UUID.randomUUID(), EnrollmentStatus.ACTIVE, LocalDate.now())
-        ));
-        when(classAssignmentRepository.findActiveByEnrollmentId(enrollmentId)).thenReturn(Optional.of(
-                new ClassAssignment(UUID.randomUUID(), enrollmentId, classId, LocalDate.now().minusDays(1), null, true)
-        ));
+        when(classAssignmentRepository.countActiveValidatedBySchoolYear(schoolYearId))
+                .thenReturn(List.of(new ClassAssignmentRepository.ClassEnrollmentCount(classId, 12)));
 
-        Optional<UUID> result = port.findCurrentClassIdForLearner(learnerId);
+        var result = port.countValidatedByClass(schoolYearId);
 
-        assertThat(result).contains(classId);
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).classId()).isEqualTo(classId);
+        assertThat(result.get(0).total()).isEqualTo(12);
+        verify(classAssignmentRepository).countActiveValidatedBySchoolYear(schoolYearId);
+        verify(classAssignmentRepository, never()).countBySchoolYearAndStatus(any(), eq(EnrollmentStatus.PENDING));
     }
 
     @Test
-    void returnsEmptyWhenNoActiveEnrollment() {
+    void countPendingByClass_usesPendingStatusOnly() {
         EnrollmentRepository enrollmentRepository = mock(EnrollmentRepository.class);
         ClassAssignmentRepository classAssignmentRepository = mock(ClassAssignmentRepository.class);
         EnrollmentQueryInputPort port = new EnrollmentQueryInputPort(enrollmentRepository, classAssignmentRepository);
-        UUID learnerId = UUID.randomUUID();
-        when(enrollmentRepository.findActiveByLearnerId(learnerId)).thenReturn(List.of());
 
-        assertThat(port.findCurrentClassIdForLearner(learnerId)).isEmpty();
+        UUID schoolYearId = UUID.randomUUID();
+        when(classAssignmentRepository.countBySchoolYearAndStatus(schoolYearId, EnrollmentStatus.PENDING))
+                .thenReturn(List.of());
+
+        var result = port.countPendingByClass(schoolYearId);
+
+        assertThat(result).isEmpty();
+        verify(classAssignmentRepository).countBySchoolYearAndStatus(schoolYearId, EnrollmentStatus.PENDING);
     }
 }

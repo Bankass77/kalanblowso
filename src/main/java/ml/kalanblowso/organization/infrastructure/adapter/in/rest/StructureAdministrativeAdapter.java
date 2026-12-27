@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/structures-administratives", version = "1")
+@RequestMapping(value = "/api/{version}/structures-administratives")
 public class StructureAdministrativeAdapter {
 
     private final StructureAdministrativeUseCase structureAdministrativeUseCase;

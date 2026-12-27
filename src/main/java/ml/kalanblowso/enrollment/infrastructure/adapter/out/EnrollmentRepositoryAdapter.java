@@ -43,6 +43,16 @@ public class EnrollmentRepositoryAdapter implements EnrollmentRepository {
     }
 
     @Override
+    public List<Enrollment> findBySchoolYear(UUID schoolYearId) {
+        return jpaRepository.findBySchoolYearId(schoolYearId).stream().map(EnrollmentEntity::toDomaine).toList();
+    }
+
+    @Override
+    public List<Enrollment> findBySchoolYearAndStatus(UUID schoolYearId, EnrollmentStatus status) {
+        return jpaRepository.findBySchoolYearIdAndStatut(schoolYearId, status).stream().map(EnrollmentEntity::toDomaine).toList();
+    }
+
+    @Override
     public void save(Enrollment enrollment) {
         jpaRepository.save(new EnrollmentEntity(
                 enrollment.id().getId(), enrollment.learnerId(), enrollment.schoolYearId(),

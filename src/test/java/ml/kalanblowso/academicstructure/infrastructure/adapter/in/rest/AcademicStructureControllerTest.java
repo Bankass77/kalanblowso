@@ -3,7 +3,12 @@ package ml.kalanblowso.academicstructure.infrastructure.adapter.in.rest;
 import ml.kalanblowso.academicstructure.application.usecases.SchoolClassQueryUseCase;
 import ml.kalanblowso.academicstructure.domain.model.SchoolClass;
 import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
+import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,52 +22,56 @@ class AcademicStructureControllerTest {
     private static final UUID ETABLISSEMENT_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
     private final SchoolClassQueryUseCase queryUseCase = mock(SchoolClassQueryUseCase.class);
-    private final AcademicStructureAdapter adapter = new AcademicStructureAdapter(queryUseCase);
+    private final EstablishmentPerimeterApi perimeterApi = mock(EstablishmentPerimeterApi.class);
+    private final AcademicStructureAdapter adapter = new AcademicStructureAdapter(queryUseCase, perimeterApi);
+
+    @BeforeEach
+    void setUp() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("11111111-1111-1111-1111-111111111060", null, List.of()));
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+    }
 
     private static SchoolClass uneClasse() {
         return new SchoolClass(
                 new SchoolClassId(UUID.fromString("11111111-1111-1111-1111-111111111111")),
-                ETABLISSEMENT_ID, "6A", 6, true, "2025-2026"
+                ETABLISSEMENT_ID, "6A", 6, true, UUID.fromString("11111111-1111-1111-1111-111111111002"), 30, null
         );
     }
 
     @Test
     void shouldListClassesByEstablishmentAndYear() {
-        // given une classe de l'etablissement
-        when(queryUseCase.findClassesByEtablissement(ETABLISSEMENT_ID, "2025-2026")).thenReturn(List.of(uneClasse()));
+        when(queryUseCase.findClassesByEtablissement(ETABLISSEMENT_ID, UUID.fromString("11111111-1111-1111-1111-111111111002"))).thenReturn(List.of(uneClasse()));
 
-        // when GET /api/school-classes?establishment=...&year=...
-        var response = adapter.listeClasses(ETABLISSEMENT_ID.toString(), "2025-2026");
+        var response = adapter.listeClasses(ETABLISSEMENT_ID.toString(), UUID.fromString("11111111-1111-1111-1111-111111111002"));
 
-        // then 200 avec la liste
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).hasSize(1);
         assertThat(response.getBody().get(0).codeClasse()).isEqualTo("6A");
-        assertThat(response.getBody().get(0).anneeScolaire()).isEqualTo("2025-2026");
-        verify(queryUseCase).findClassesByEtablissement(ETABLISSEMENT_ID, "2025-2026");
+        assertThat(response.getBody().get(0).schoolYearId()).isEqualTo(UUID.fromString("11111111-1111-1111-1111-111111111002"));
+        verify(queryUseCase).findClassesByEtablissement(ETABLISSEMENT_ID, UUID.fromString("11111111-1111-1111-1111-111111111002"));
+        verify(perimeterApi).assertCanAccess(any(), eq(ETABLISSEMENT_ID.toString()));
     }
 
     @Test
     void shouldReturn404WhenClassUnknown() {
-        // given aucun etablissement ne correspond
         when(queryUseCase.findSchoolClass(any(SchoolClassId.class))).thenReturn(Optional.empty());
 
-        // when GET /api/school-classes/{id}
         var response = adapter.getSchoolClass("11111111-1111-1111-1111-111111111111");
 
-        // then 404
         assertThat(response.getStatusCode().value()).isEqualTo(404);
     }
 
     @Test
     void shouldReturnSchoolClassById() {
-        // given une classe existante
         SchoolClass classe = uneClasse();
         when(queryUseCase.findSchoolClass(classe.id())).thenReturn(Optional.of(classe));
 
-        // when GET /api/school-classes/{id}
         var response = adapter.getSchoolClass(classe.id().getId().toString());
-        // then 200 avec la vue
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody().id()).isEqualTo(classe.id());
         assertThat(response.getBody().codeClasse()).isEqualTo("6A");

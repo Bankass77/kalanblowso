@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-26-003-school-class-capacity-required
+      author: opencode
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: school_class
+      changes:
+        - addDefaultValue:
+            tableName: school_class
+            columnName: capacity
+            defaultValueNumeric: 1
+        - update:
+            tableName: school_class
+            columns:
+              - column:
+                  name: capacity
+                  valueNumeric: 1
+            where: capacity IS NULL
+        - addNotNullConstraint:
+            tableName: school_class
+            columnName: capacity
+            columnDataType: integer

@@ -30,14 +30,22 @@ public class LearnerEntity {
     @Column(name = "statut_actif", nullable = false)
     private boolean statutActif;
 
+    @Column(name = "sex")
+    private String sex;
+
     public LearnerEntity() {
     }
 
     public LearnerEntity(UUID id, UUID personneId, String matricule, boolean statutActif) {
+        this(id, personneId, matricule, statutActif, "NON_RENSEIGNE");
+    }
+
+    public LearnerEntity(UUID id, UUID personneId, String matricule, boolean statutActif, String sex) {
         this.id = id;
         this.personneId = personneId;
         this.matricule = matricule;
         this.statutActif = statutActif;
+        this.sex = sex;
     }
 
     public Learner toDomaine() {
@@ -50,7 +58,8 @@ public class LearnerEntity {
                 new Person(personneId, "", ""),
                 matricule,
                 statutActif,
-                responsableIds
+                responsableIds,
+                ml.kalanblowso.studentregistry.domain.model.Sexe.ofNullable(sex)
         );
     }
 }

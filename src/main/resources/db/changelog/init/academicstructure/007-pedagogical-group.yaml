@@ -1,0 +1,73 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-26-007-pedagogical-group
+      author: opencode
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: pedagogical_group
+      changes:
+        - createTable:
+            tableName: pedagogical_group
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: school_class_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: libelle
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actif
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: pedagogical_group_membership
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: group_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: learner_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_debut
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_fin
+                  type: date
+              - column:
+                  name: actif
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false

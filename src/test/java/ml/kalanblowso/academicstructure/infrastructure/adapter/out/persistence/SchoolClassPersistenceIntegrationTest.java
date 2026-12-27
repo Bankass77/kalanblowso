@@ -29,7 +29,7 @@ class SchoolClassPersistenceIntegrationTest {
     @Test
     void savePuisFindByIdDoitRetournerLaMemeClasseAvecAnnee() {
         SchoolClass classe = new SchoolClass(
-                new SchoolClassId(ID_1), ETABLISSEMENT_ID, "6A", 6, true, "2025-2026"
+                new SchoolClassId(ID_1), ETABLISSEMENT_ID, "6A", 6, true, UUID.fromString("11111111-1111-1111-1111-111111111002"), 30, null
         );
 
         repository.save(classe);
@@ -42,6 +42,6 @@ class SchoolClassPersistenceIntegrationTest {
         assertThat(retrouve.get().niveauOrdre()).isEqualTo(6);
         assertThat(retrouve.get().actif()).isTrue();
         assertThat(retrouve.get().etablissementId()).isEqualTo(ETABLISSEMENT_ID);
-        assertThat(retrouve.get().anneeScolaire()).isEqualTo("2025-2026");
+        assertThat(retrouve.get().schoolYearId()).isEqualTo(UUID.fromString("11111111-1111-1111-1111-111111111002"));
     }
 }

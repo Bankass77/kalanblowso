@@ -1,14 +1,6 @@
 spring:
   application:
     name: kalanblowso
-  mvc:
-    apiversion:
-      # Pas de path-segment : il rejetait tout chemin non /api/v1/* (dont /login,
-      # pages de l'AS). Version par defaut 1, non requise pour les chemins sans version.
-      required: false
-      default-version: "1"
-      use:
-        header: X-API-Version
   docker:
     compose:
       enabled: true  # Docker compose est désactivé pour l'instant

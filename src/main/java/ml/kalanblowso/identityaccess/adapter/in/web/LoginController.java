@@ -68,11 +68,11 @@ public class LoginController {
                     .profiles{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:320px}
                     .profiles li{background:rgba(255,255,255,.14);padding:12px 14px;border-radius:8px}
                     .right{flex:1;display:flex;align-items:center;justify-content:center;padding:32px}
-                    .card{width:100%;max-width:420px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:28px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+                    .card{width:100%%;max-width:420px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:28px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
                     .card h2{margin:0 0 20px;font-size:28px;color:#1f5eff}
                     label{display:block;margin-bottom:14px;font-size:14px;font-weight:600}
-                    input{width:100%;margin-top:6px;padding:12px;border:1px solid #cfd7e3;border-radius:8px;font-size:15px}
-                    button{width:100%;min-height:44px;padding:12px;background:#1f5eff;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}
+                    input{width:100%%;margin-top:6px;padding:12px;border:1px solid #cfd7e3;border-radius:8px;font-size:15px}
+                    button{width:100%%;min-height:44px;padding:12px;background:#1f5eff;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}
                     .forgot{display:inline-block;margin-top:14px;color:#1f5eff;text-decoration:none;font-size:14px}
                     .error{background:#fdecea;color:#b42318;padding:10px 12px;border-radius:8px;margin:0 0 14px;font-size:14px}
                     .info{background:#eef4ff;color:#1a3a7a;padding:10px 12px;border-radius:8px;margin:0 0 14px;font-size:14px}
@@ -127,11 +127,11 @@ public class LoginController {
                   <title>KalanBlow - Vérification</title>
                   <style>
                     *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#1a1a1a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-                    .card{width:100%;max-width:420px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:28px}
+                    .card{width:100%%;max-width:420px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:28px}
                     h1{margin:0 0 16px;font-size:28px;color:#1f5eff}p{margin:0 0 16px;color:#444}
                     label{display:block;margin-bottom:14px;font-size:14px;font-weight:600}
-                    input{width:100%;margin-top:6px;padding:12px;border:1px solid #cfd7e3;border-radius:8px;font-size:15px}
-                    button{width:100%;min-height:44px;padding:12px;background:#1f5eff;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}
+                    input{width:100%%;margin-top:6px;padding:12px;border:1px solid #cfd7e3;border-radius:8px;font-size:15px}
+                    button{width:100%%;min-height:44px;padding:12px;background:#1f5eff;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}
                     .error{background:#fdecea;color:#b42318;padding:10px 12px;border-radius:8px;margin:0 0 14px;font-size:14px}
                   </style>
                 </head>

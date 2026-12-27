@@ -24,52 +24,41 @@ describe('HomePage', () => {
   it('shows no cards when no user role is set', () => {
     roleService.setRole(null);
     const fixture = TestBed.createComponent(HomePage);
-    fixture.componentInstance.user = null;
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelectorAll('app-dashboard-card').length).toBe(0);
+    expect(el.querySelectorAll('app-timetable-card').length).toBe(0);
   });
 
-  it('shows only ELEVE cards for ELEVE role', () => {
+  it('shows ELEVE cards for ELEVE role', () => {
     roleService.setRole('ELEVE');
     const fixture = TestBed.createComponent(HomePage);
-    fixture.componentInstance.user = {
-      accountId: 'a', login: 'eleve@kalanblowso.ml', role: 'ELEVE', children: []
-    };
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const cards = el.querySelectorAll('app-dashboard-card');
-    // ELEVE has 10 cards in config, all displayed
-    expect(cards.length).toBe(10);
+    expect(el.textContent).toContain('Accueil élève');
     expect(el.textContent).toContain('Emploi du temps');
-    expect(el.textContent).toContain('Dernières notes');
+    expect(el.textContent).toContain('Notes');
+    expect(el.querySelectorAll('app-timetable-card').length).toBe(1);
   });
 
-  it('shows all cards for ADMIN role', () => {
+  it('shows ADMIN cards for ADMIN role', () => {
     roleService.setRole('ADMIN');
     const fixture = TestBed.createComponent(HomePage);
-    fixture.componentInstance.user = {
-      accountId: 'a', login: 'admin@kalanblowso.ml', role: 'ADMIN', children: []
-    };
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const cards = el.querySelectorAll('app-dashboard-card');
-    expect(cards.length).toBe(10);
-    expect(el.textContent).toContain('Emploi du temps');
-    expect(el.textContent).toContain('Jour');
-    expect(el.textContent).toContain('Période');
+    expect(el.textContent).toContain('Accueil administrateur');
+    expect(el.textContent).toContain('Utilisateurs');
+    expect(el.textContent).toContain('Absences des enseignants');
+    expect(el.querySelectorAll('app-dashboard-card').length).toBe(10);
   });
 
-  it('shows PARENT cards with child selector context', () => {
+  it('shows PARENT cards for PARENT role', () => {
     roleService.setRole('PARENT');
     const fixture = TestBed.createComponent(HomePage);
-    fixture.componentInstance.user = {
-      accountId: 'a', login: 'parent@kalanblowso.ml', role: 'PARENT',
-      children: [{ learnerId: 'l1', matricule: 'M1', actif: true }]
-    };
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const cards = el.querySelectorAll('app-dashboard-card');
-    expect(cards.length).toBe(10);
+    expect(el.textContent).toContain('Accueil parent');
+    expect(el.textContent).toContain('Absences et punitions');
+    expect(el.querySelectorAll('app-timetable-card').length).toBe(1);
   });
 });

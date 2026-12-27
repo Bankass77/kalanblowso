@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-26-002-school-class-capacity
+      author: opencode
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: school_class
+      changes:
+        - addColumn:
+            tableName: school_class
+            columns:
+              - column:
+                  name: capacity
+                  type: integer

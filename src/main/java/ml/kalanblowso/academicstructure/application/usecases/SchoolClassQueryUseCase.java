@@ -14,5 +14,5 @@ public interface SchoolClassQueryUseCase {
 
     Optional<SchoolClass> findSchoolClass(SchoolClassId id);
 
-    List<SchoolClass> findClassesByEtablissement(UUID etablissementId, String anneeScolaire);
+    List<SchoolClass> findClassesByEtablissement(UUID etablissementId, UUID schoolYearId);
 }

@@ -41,4 +41,24 @@ public record Enrollment(
             }
         }
     }
+
+    public Enrollment valider() {
+        if (this.statut == EnrollmentStatus.ACTIVE) {
+            return this;
+        }
+        if (this.statut == EnrollmentStatus.CLOSED || this.statut == EnrollmentStatus.TRANSFERRED || this.statut == EnrollmentStatus.CANCELLED) {
+            throw new IllegalStateException("Impossible de valider une inscription clôturée, transférée ou annulée");
+        }
+        return new Enrollment(id, learnerId, schoolYearId, EnrollmentStatus.ACTIVE, dateInscription);
+    }
+
+    public Enrollment annuler() {
+        if (this.statut == EnrollmentStatus.CANCELLED) {
+            return this;
+        }
+        if (this.statut == EnrollmentStatus.CLOSED || this.statut == EnrollmentStatus.TRANSFERRED) {
+            throw new IllegalStateException("Impossible d'annuler une inscription clôturée ou transférée");
+        }
+        return new Enrollment(id, learnerId, schoolYearId, EnrollmentStatus.CANCELLED, dateInscription);
+    }
 }

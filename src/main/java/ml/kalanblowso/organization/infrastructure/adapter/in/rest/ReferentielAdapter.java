@@ -24,7 +24,7 @@ import java.net.URI;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/referentiels", version = "1")
+@RequestMapping(value = "/api/{version}/referentiels")
 public class ReferentielAdapter {
 
     public static final String MODIFICATION_VIA_API_REST = "Modification via API REST";

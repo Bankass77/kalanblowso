@@ -25,7 +25,7 @@ export class AbsenceService {
   }
 
   getAbsencesForLearner(learnerId: string): Observable<AbsenceView[]> {
-    return this.http.get<AbsenceView[]>(`/bff/home/absences?learnerId=${encodeURIComponent(learnerId)}`);
+    return this.http.get<AbsenceView[]>('/bff/home/absences', { params: { learnerId } });
   }
 
   createAbsence(payload: CreateAbsencePayload): Observable<unknown> {

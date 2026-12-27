@@ -13,12 +13,23 @@ public record SchoolClass(
         String codeClasse,
         int niveauOrdre,
         boolean actif,
-        String anneeScolaire
+        UUID schoolYearId,
+        Integer capacite,
+        UUID programLevelId
 ) {
     public SchoolClass {
         ModelValidation.requiredId(id, "L'identifiant");
         etablissementId = ModelValidation.requiredId(etablissementId, "L'etablissement");
         codeClasse = ModelValidation.requiredText(codeClasse, "Le code classe");
-        anneeScolaire = ModelValidation.requiredText(anneeScolaire, "L'annee scolaire");
+        schoolYearId = ModelValidation.requiredId(schoolYearId, "L'année scolaire");
+        capacite = ModelValidation.requiredId(capacite, "La capacité");
+        if (capacite < 1) {
+            throw new IllegalArgumentException("La capacité doit être supérieure ou égale à 1");
+        }
+        // programLevelId nullable: choisi par l'admin; absence refusée au calcul de moyenne.
+    }
+
+    public boolean aDeLaPlace(long effectifActuel) {
+        return effectifActuel < capacite;
     }
 }

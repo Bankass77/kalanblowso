@@ -13,6 +13,6 @@ public record SchoolClassView(
         String codeClasse,
         int niveauOrdre,
         boolean actif,
-        String anneeScolaire
+        UUID schoolYearId
 ) {
 }

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/{version}/users", version = "1")
+@RequestMapping(value = "/api/{version}/users")
 public class UserController {
 
     private final UserUseCase userUseCase;

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-26-006-school-class-school-year-id-not-null
+      author: opencode
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: school_class
+        - sqlCheck:
+            expectedResult: "0"
+            sql: "SELECT COUNT(*) FROM school_class WHERE school_year_id IS NULL"
+      changes:
+        - addNotNullConstraint:
+            tableName: school_class
+            columnName: school_year_id
+            columnDataType: uuid

@@ -3,6 +3,12 @@ import { RoleConfig, ROLE_CONFIGS } from './role-config';
 
 @Injectable({ providedIn: 'root' })
 export class RoleService {
+  currentRole: string | null = null;
+
+  setRole(role: string | null): void {
+    this.currentRole = role;
+  }
+
   getConfig(role: string | null | undefined): RoleConfig | null {
     if (!role) {
       return null;

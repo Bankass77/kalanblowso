@@ -11,7 +11,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 
 @RestController
-@RequestMapping(value = "/api/{version}/learners", version = "1")
+@RequestMapping(value = "/api/{version}/learners")
 public class StudentRegistryAdapter {
 
     private final StudentRegistryUseCase useCase;

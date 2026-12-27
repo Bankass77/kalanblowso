@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AbsenceService, AbsenceView } from './absence.service';
 import { RoleService } from '../../core/role.service';
 import { LearnerContextService } from '../../core/learner-context.service';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-absence-list',
@@ -83,6 +84,7 @@ export class AbsenceListComponent implements OnInit {
   private readonly absenceService = inject(AbsenceService);
   private readonly roleService = inject(RoleService);
   private readonly learnerContext = inject(LearnerContextService);
+  private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
 
   absences: AbsenceView[] = [];
@@ -108,18 +110,32 @@ export class AbsenceListComponent implements OnInit {
     const role = this.roleService.currentRole;
     if (role === 'ELEVE' || role === 'PARENT') {
       const learnerId = this.learnerContext.selectedLearnerId();
-      if (!learnerId) {
-        this.errorMessage = "Aucun élève sélectionné.";
+      if (learnerId) {
+        this.loadForLearner(learnerId);
         return;
       }
-      this.absenceService.getAbsencesForLearner(learnerId).subscribe({
-        next: absences => this.absences = absences,
-        error: () => this.errorMessage = 'Impossible de charger les absences.'
+      // contexte pas encore prêt (me() async) : on le recharge
+      this.auth.me().subscribe({
+        next: user => {
+          const id = this.learnerContext.selectedLearnerId() ?? user.children?.[0]?.learnerId ?? null;
+          if (!id) { this.errorMessage = "Aucun élève sélectionné."; return; }
+          this.learnerContext.select(id);
+          this.loadForLearner(id);
+        },
+        error: () => this.errorMessage = "Aucun élève sélectionné."
       });
       return;
     }
 
     this.absenceService.getAbsences().subscribe({
+      next: absences => this.absences = absences,
+      error: () => this.errorMessage = 'Impossible de charger les absences.'
+    });
+  }
+
+  private loadForLearner(learnerId: string): void {
+    this.errorMessage = '';
+    this.absenceService.getAbsencesForLearner(learnerId).subscribe({
       next: absences => this.absences = absences,
       error: () => this.errorMessage = 'Impossible de charger les absences.'
     });

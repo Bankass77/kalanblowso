@@ -7,4 +7,5 @@ import ml.kalanblowso.enrollment.domain.vo.EnrollmentId;
  */
 public interface ValidateEnrollmentUseCase {
     void valider(EnrollmentId id);
+    void annuler(EnrollmentId id);
 }

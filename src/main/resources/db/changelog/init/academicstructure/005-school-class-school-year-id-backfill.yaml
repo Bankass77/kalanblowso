@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-26-005-school-class-school-year-id-backfill
+      author: opencode
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: school_class
+        - tableExists:
+            tableName: school_year
+      changes:
+        - sql:
+            comment: "Backfill school_year_id from UUID string when possible"
+            sql: |
+              UPDATE school_class
+              SET school_year_id = CAST(annee_scolaire AS uuid)
+              WHERE school_year_id IS NULL
+                AND annee_scolaire ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+        - sql:
+            comment: "Backfill by matching school_year label and establishment"
+            sql: |
+              UPDATE school_class sc
+              SET school_year_id = sy.id
+              FROM school_year sy
+              WHERE sc.school_year_id IS NULL
+                AND sc.etablissement_id = sy.etablissement_id
+                AND sc.annee_scolaire = sy.libelle;
