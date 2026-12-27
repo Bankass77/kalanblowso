@@ -212,6 +212,151 @@ class ProgramControllerMockMvcTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    @WithMockUser(username = ADMIN_ACCOUNT, roles = "ADMIN")
+    void creerEtListerCoefficients_201_200() throws Exception {
+        // programme + niveau
+        String p = mockMvc.perform(post("/api/programs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("etablissementId", ETAB_A, "code", "PC", "nom", "Prog C"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String programId = objectMapper.readTree(p).get("id").asText();
+        String l = mockMvc.perform(post("/api/programs/" + programId + "/levels")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("libelle", "6e", "ordre", 6))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String levelId = objectMapper.readTree(l).get("id").asText();
+
+        // matière dans le même établissement
+        String s = mockMvc.perform(post("/api/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "etablissementId", ETAB_A, "code", "MC", "libelle", "Matiere C",
+                                "obligatoire", true, "actif", true))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String subjectId = objectMapper.readTree(s).get("id").asText();
+
+        // créer coefficient
+        mockMvc.perform(post("/api/programs/" + programId + "/levels/" + levelId + "/coefficients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("matiereId", subjectId, "coefficient", "3.5"))))
+                .andExpect(status().isCreated());
+
+        // lister coefficients
+        mockMvc.perform(get("/api/programs/" + programId + "/levels/" + levelId + "/coefficients"))
+                .andExpect(status().isOk())
+                .andExpect(result -> {
+                    String content = result.getResponse().getContentAsString();
+                    org.junit.jupiter.api.Assertions.assertTrue(content.contains(subjectId));
+                    org.junit.jupiter.api.Assertions.assertTrue(content.contains("3.5"));
+                });
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN_ACCOUNT, roles = "ADMIN")
+    void supprimerCoefficient_204() throws Exception {
+        String p = mockMvc.perform(post("/api/programs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("etablissementId", ETAB_A, "code", "PD", "nom", "Prog D"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String programId = objectMapper.readTree(p).get("id").asText();
+        String l = mockMvc.perform(post("/api/programs/" + programId + "/levels")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("libelle", "5e", "ordre", 5))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String levelId = objectMapper.readTree(l).get("id").asText();
+        String s = mockMvc.perform(post("/api/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "etablissementId", ETAB_A, "code", "MD", "libelle", "Matiere D",
+                                "obligatoire", true, "actif", true))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String subjectId = objectMapper.readTree(s).get("id").asText();
+
+        mockMvc.perform(post("/api/programs/" + programId + "/levels/" + levelId + "/coefficients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("matiereId", subjectId, "coefficient", "2"))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(delete("/api/programs/" + programId + "/levels/" + levelId + "/coefficients/" + subjectId))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN_ACCOUNT, roles = "ADMIN")
+    void coefficient_matiereAutreEtablissement_404() throws Exception {
+        // programme + niveau dans A
+        String p = mockMvc.perform(post("/api/programs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("etablissementId", ETAB_A, "code", "PE", "nom", "Prog E"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String programId = objectMapper.readTree(p).get("id").asText();
+        String l = mockMvc.perform(post("/api/programs/" + programId + "/levels")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("libelle", "4e", "ordre", 4))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String levelId = objectMapper.readTree(l).get("id").asText();
+
+        // matière dans B (nécessite un programme/niveau dans B pour avoir une matière de B)
+        insertRoleAssignment(UUID.randomUUID().toString(), ADMIN_ACCOUNT, "ADMIN", "ETABLISSEMENT", ETAB_B, LocalDate.now().minusDays(1), null);
+        String pB = mockMvc.perform(post("/api/programs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("etablissementId", ETAB_B, "code", "PEB", "nom", "Prog EB"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String programB = objectMapper.readTree(pB).get("id").asText();
+        String lB = mockMvc.perform(post("/api/programs/" + programB + "/levels")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("libelle", "3e", "ordre", 3))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String levelB = objectMapper.readTree(lB).get("id").asText();
+        String sB = mockMvc.perform(post("/api/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "etablissementId", ETAB_B, "code", "MEB", "libelle", "Matiere EB",
+                                "obligatoire", true, "actif", true))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String subjectB = objectMapper.readTree(sB).get("id").asText();
+
+        // tenter de lier la matière de B au niveau de A -> 404
+        mockMvc.perform(post("/api/programs/" + programId + "/levels/" + levelId + "/coefficients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("matiereId", subjectB, "coefficient", "2"))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN_ACCOUNT, roles = "ADMIN")
+    void coefficient_invalide_400() throws Exception {
+        String p = mockMvc.perform(post("/api/programs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("etablissementId", ETAB_A, "code", "PF", "nom", "Prog F"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String programId = objectMapper.readTree(p).get("id").asText();
+        String l = mockMvc.perform(post("/api/programs/" + programId + "/levels")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("libelle", "2e", "ordre", 2))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String levelId = objectMapper.readTree(l).get("id").asText();
+        String s = mockMvc.perform(post("/api/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "etablissementId", ETAB_A, "code", "MF", "libelle", "Matiere F",
+                                "obligatoire", true, "actif", true))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String subjectId = objectMapper.readTree(s).get("id").asText();
+
+        // coefficient <= 0
+        mockMvc.perform(post("/api/programs/" + programId + "/levels/" + levelId + "/coefficients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("matiereId", subjectId, "coefficient", "0"))))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/programs/" + programId + "/levels/" + levelId + "/coefficients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("matiereId", subjectId, "coefficient", "-1"))))
+                .andExpect(status().isBadRequest());
+    }
+
     private void insertRoleAssignment(String id, String accountId, String role, String scopeType, String scopeId, LocalDate validFrom, LocalDate validTo) {
         roleAssignmentRepository.save(new RoleAssignment(new AccountId(UUID.fromString(accountId)), role, scopeType, scopeId, validFrom, validTo));
     }

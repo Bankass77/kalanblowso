@@ -80,7 +80,7 @@ interface LevelRow { id: string; libelle: string; ordre: number; actif: boolean;
 
       <div class="card" *ngIf="tab==='matieres'">
         <h3>Matières</h3>
-        <p class="empty">Aucune matière disponible. Référentiel matières non branché (API à confirmer).</p>
+        <p class="empty">Gérez les matières depuis l'écran "Matières et coefficients".</p>
       </div>
 
       <div class="card" *ngIf="tab==='inscriptions'">

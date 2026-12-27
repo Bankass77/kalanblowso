@@ -10,6 +10,8 @@ public record Subject(
         String code,
         String libelle,
         boolean obligatoire,
+        boolean actif,
+        UUID etablissementId,
         /**
          * Obsolète : le coefficient sera porté par la liaison
          * programme-niveau-matière (program_level_subject). Ne pas utiliser
@@ -21,5 +23,6 @@ public record Subject(
     public Subject {
         code = ModelValidation.requiredText(code, "Le code");
         libelle = ModelValidation.requiredText(libelle, "Le libelle");
+        etablissementId = ModelValidation.requiredId(etablissementId, "L'etablissement");
     }
 }

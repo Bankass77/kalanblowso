@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-subject-etablissement
+      author: kalanblowso
+      comment: >
+        Ajout de etablissement_id sur subject. Backfill automatique sur le
+        premier etablissement trouve (si des matières existent). Jamais
+        d'etablissement_id NULL. Unicite (etablissement_id, code).
+        FK vers etablissement.
+      changes:
+        - addColumn:
+            tableName: subject
+            columns:
+              - column:
+                  name: etablissement_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+        - sql:
+            splitStatements: false
+            stripComments: false
+            sql: |
+              UPDATE subject
+              SET etablissement_id = (SELECT id FROM etablissement LIMIT 1)
+              WHERE etablissement_id IS NULL;
+        - addNotNullConstraint:
+            tableName: subject
+            columnName: etablissement_id
+        - addUniqueConstraint:
+            tableName: subject
+            columnNames: etablissement_id, code
+            constraintName: uk_subject_etablissement_code
+        - addForeignKeyConstraint:
+            baseTableName: subject
+            baseColumnNames: etablissement_id
+            referencedTableName: etablissement
+            referencedColumnNames: id
+            constraintName: fk_subject_etablissement
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: subject
+            constraintName: fk_subject_etablissement
+        - dropUniqueConstraint:
+            tableName: subject
+            constraintName: uk_subject_etablissement_code
+        - dropColumn:
+            tableName: subject
+            columnName: etablissement_id

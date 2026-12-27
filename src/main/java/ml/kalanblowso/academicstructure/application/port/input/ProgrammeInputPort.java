@@ -3,13 +3,19 @@ package ml.kalanblowso.academicstructure.application.port.input;
 import ml.kalanblowso.academicstructure.application.command.ConfigureCoefficientCmd;
 import ml.kalanblowso.academicstructure.application.command.CreateProgramCmd;
 import ml.kalanblowso.academicstructure.application.command.CreateProgramLevelCmd;
+import ml.kalanblowso.academicstructure.application.command.CreateSubjectCmd;
 import ml.kalanblowso.academicstructure.application.command.UpdateProgramCmd;
 import ml.kalanblowso.academicstructure.application.command.UpdateProgramLevelCmd;
+import ml.kalanblowso.academicstructure.application.command.UpdateSubjectCmd;
 import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelRepository;
+import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelSubjectRepository;
 import ml.kalanblowso.academicstructure.application.port.output.ProgramRepository;
+import ml.kalanblowso.academicstructure.application.port.output.SubjectRepository;
 import ml.kalanblowso.academicstructure.application.usecases.ConfigureProgramUseCase;
 import ml.kalanblowso.academicstructure.domain.model.Program;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevel;
+import ml.kalanblowso.academicstructure.domain.model.ProgramLevelSubject;
+import ml.kalanblowso.academicstructure.domain.model.Subject;
 import ml.kalanblowso.academicstructure.domain.vo.ProgramId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,11 +30,20 @@ public class ProgrammeInputPort implements ConfigureProgramUseCase {
 
     private final ProgramRepository programRepository;
     private final ProgramLevelRepository programLevelRepository;
+    private final ProgramLevelSubjectRepository programLevelSubjectRepository;
+    private final SubjectRepository subjectRepository;
 
-    public ProgrammeInputPort(ProgramRepository programRepository, ProgramLevelRepository programLevelRepository) {
+    public ProgrammeInputPort(ProgramRepository programRepository,
+                              ProgramLevelRepository programLevelRepository,
+                              ProgramLevelSubjectRepository programLevelSubjectRepository,
+                              SubjectRepository subjectRepository) {
         this.programRepository = programRepository;
         this.programLevelRepository = programLevelRepository;
+        this.programLevelSubjectRepository = programLevelSubjectRepository;
+        this.subjectRepository = subjectRepository;
     }
+
+    /* ---------- Programmes ---------- */
 
     @Override
     public ProgramId creerProgramme(CreateProgramCmd cmd) {
@@ -70,6 +85,8 @@ public class ProgrammeInputPort implements ConfigureProgramUseCase {
                 .orElseThrow(() -> new IllegalArgumentException("Programme introuvable : " + programId));
     }
 
+    /* ---------- Niveaux ---------- */
+
     @Override
     public ProgramLevel ajouterNiveau(CreateProgramLevelCmd cmd) {
         programRepository.findById(new ProgramId(cmd.programId()))
@@ -103,6 +120,7 @@ public class ProgrammeInputPort implements ConfigureProgramUseCase {
         if (!existing.programId().getId().equals(programId)) {
             throw new IllegalArgumentException("Le niveau n'appartient pas au programme indiqué");
         }
+        programLevelSubjectRepository.deleteByProgramLevelId(levelId);
         programLevelRepository.deleteById(levelId);
     }
 
@@ -111,10 +129,112 @@ public class ProgrammeInputPort implements ConfigureProgramUseCase {
         return programLevelRepository.findByProgramId(programId);
     }
 
+    /* ---------- Coefficients ---------- */
+
     @Override
     public void configurerCoefficient(ConfigureCoefficientCmd cmd) {
         if (cmd.coefficient() == null || cmd.coefficient().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Le coefficient doit etre positif");
+            throw new IllegalArgumentException("Le coefficient doit etre strictement positif");
         }
+
+        Program program = programRepository.findById(new ProgramId(cmd.programmeId()))
+                .orElseThrow(() -> new IllegalArgumentException("Programme introuvable : " + cmd.programmeId()));
+
+        ProgramLevel level = programLevelRepository.findById(cmd.niveauId())
+                .orElseThrow(() -> new IllegalArgumentException("Niveau introuvable : " + cmd.niveauId()));
+        if (!level.programId().getId().equals(cmd.programmeId())) {
+            throw new IllegalArgumentException("Le niveau n'appartient pas au programme indique");
+        }
+
+        Subject subject = subjectRepository.findById(cmd.matiereId())
+                .orElseThrow(() -> new IllegalArgumentException("Matiere introuvable : " + cmd.matiereId()));
+        if (!subject.etablissementId().toString().equals(program.etablissementId())) {
+            throw new IllegalArgumentException("La matiere n'appartient pas au meme etablissement que le programme");
+        }
+        if (!subject.actif()) {
+            throw new IllegalArgumentException("La matiere est inactive, aucune liaison ne peut etre creee");
+        }
+
+        var existing = programLevelSubjectRepository.findByProgramLevelAndSubject(cmd.niveauId(), cmd.matiereId());
+        if (existing.isPresent()) {
+            ProgramLevelSubject updated = new ProgramLevelSubject(
+                    existing.get().id(), cmd.niveauId(), cmd.matiereId(), cmd.coefficient()
+            );
+            programLevelSubjectRepository.save(updated);
+        } else {
+            ProgramLevelSubject liaison = new ProgramLevelSubject(
+                    UUID.randomUUID(), cmd.niveauId(), cmd.matiereId(), cmd.coefficient()
+            );
+            programLevelSubjectRepository.save(liaison);
+        }
+    }
+
+    @Override
+    public List<ProgramLevelSubject> listerCoefficients(UUID programLevelId) {
+        return programLevelSubjectRepository.findByProgramLevelId(programLevelId);
+    }
+
+    @Override
+    public void supprimerCoefficient(UUID programLevelId, UUID subjectId) {
+        var liaison = programLevelSubjectRepository.findByProgramLevelAndSubject(programLevelId, subjectId)
+                .orElseThrow(() -> new IllegalArgumentException("Liaison niveau-matiere introuvable"));
+        programLevelSubjectRepository.deleteById(liaison.id());
+    }
+
+    /* ---------- Matieres ---------- */
+
+    @Override
+    public UUID creerMatiere(CreateSubjectCmd cmd) {
+        String code = cmd.code().toUpperCase();
+        if (subjectRepository.findByEtablissementAndCode(cmd.etablissementId(), code).isPresent()) {
+            throw new IllegalStateException("Une matiere avec ce code existe deja dans cet etablissement");
+        }
+        Subject subject = new Subject(
+                UUID.randomUUID(),
+                code,
+                cmd.libelle(),
+                cmd.obligatoire(),
+                cmd.actif(),
+                cmd.etablissementId(),
+                null
+        );
+        subjectRepository.save(subject);
+        return subject.id();
+    }
+
+    @Override
+    public void modifierMatiere(UpdateSubjectCmd cmd) {
+        Subject existing = subjectRepository.findById(cmd.id())
+                .orElseThrow(() -> new IllegalArgumentException("Matiere introuvable : " + cmd.id()));
+        String code = cmd.code().toUpperCase();
+        var doublon = subjectRepository.findByEtablissementAndCode(existing.etablissementId(), code);
+        if (doublon.isPresent() && !doublon.get().id().equals(cmd.id())) {
+            throw new IllegalStateException("Une matiere avec ce code existe deja dans cet etablissement");
+        }
+        Subject updated = new Subject(
+                existing.id(),
+                code,
+                cmd.libelle(),
+                cmd.obligatoire(),
+                cmd.actif(),
+                existing.etablissementId(),
+                existing.coefficient()
+        );
+        subjectRepository.save(updated);
+    }
+
+    @Override
+    public void supprimerMatiere(UUID subjectId) {
+        Subject subject = subjectRepository.findById(subjectId)
+                .orElseThrow(() -> new IllegalArgumentException("Matiere introuvable : " + subjectId));
+        if (programLevelSubjectRepository.existsBySubjectId(subjectId)) {
+            throw new IllegalStateException("Impossible de supprimer la matiere : elle est liee a un ou plusieurs niveaux");
+        }
+        subjectRepository.deleteById(subjectId);
+    }
+
+    @Override
+    public List<Subject> listerMatieres(String etablissementId) {
+        return subjectRepository.findByEtablissementId(UUID.fromString(etablissementId));
     }
 }
