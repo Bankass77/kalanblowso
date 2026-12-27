@@ -27,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SubjectControllerMockMvcTest {
 
     private static final String ADMIN_ACCOUNT = "aaaaaaaa-0000-0000-0000-000000000021";
+    private static final String TEACHER_ACCOUNT = "aaaaaaaa-0000-0000-0000-000000000023";
     private static final String OTHER_ACCOUNT = "aaaaaaaa-0000-0000-0000-000000000022";
     private static final String ETAB_A = "11111111-1111-1111-1111-111111111001";
     private static final String ETAB_B = "22222222-2222-2222-2222-222222222222";
@@ -38,6 +39,7 @@ class SubjectControllerMockMvcTest {
     @BeforeEach
     void setUp() {
         roleAssignmentRepository.save(new RoleAssignment(new AccountId(UUID.fromString(ADMIN_ACCOUNT)), "ADMIN", "ETABLISSEMENT", ETAB_A, LocalDate.now().minusDays(1), null));
+        roleAssignmentRepository.save(new RoleAssignment(new AccountId(UUID.fromString(TEACHER_ACCOUNT)), "ENSEIGNANT", "ETABLISSEMENT", ETAB_A, LocalDate.now().minusDays(1), null));
     }
 
     @Test
@@ -162,5 +164,62 @@ class SubjectControllerMockMvcTest {
         // supprimer la matiere liee -> 409
         mockMvc.perform(delete("/api/subjects/" + subjectId))
                 .andExpect(status().isConflict());
+    }
+
+    /* ---------- Enseignant : 403 en ecriture ---------- */
+
+    @Test
+    @WithMockUser(username = TEACHER_ACCOUNT, roles = "ENSEIGNANT")
+    void enseignant_createSubject_403() throws Exception {
+        mockMvc.perform(post("/api/subjects")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "etablissementId", ETAB_A, "code", "T1", "libelle", "Test 1",
+                                "obligatoire", true, "actif", true))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = TEACHER_ACCOUNT, roles = "ENSEIGNANT")
+    void enseignant_updateSubject_403() throws Exception {
+        mockMvc.perform(put("/api/subjects/" + UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "etablissementId", ETAB_A, "code", "T2", "libelle", "Test 2",
+                                "obligatoire", true, "actif", true))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = TEACHER_ACCOUNT, roles = "ENSEIGNANT")
+    void enseignant_deleteSubject_403() throws Exception {
+        mockMvc.perform(delete("/api/subjects/" + UUID.randomUUID()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = TEACHER_ACCOUNT, roles = "ENSEIGNANT")
+    void enseignant_createCoefficient_403() throws Exception {
+        mockMvc.perform(post("/api/programs/" + UUID.randomUUID() + "/levels/" + UUID.randomUUID() + "/coefficients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "matiereId", UUID.randomUUID().toString(),
+                                "coefficient", "2"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = TEACHER_ACCOUNT, roles = "ENSEIGNANT")
+    void enseignant_deleteCoefficient_403() throws Exception {
+        mockMvc.perform(delete("/api/programs/" + UUID.randomUUID()
+                + "/levels/" + UUID.randomUUID() + "/coefficients/" + UUID.randomUUID()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = TEACHER_ACCOUNT, roles = "ENSEIGNANT")
+    void enseignant_listSubjects_200() throws Exception {
+        mockMvc.perform(get("/api/subjects?etablissementId=" + ETAB_A))
+                .andExpect(status().isOk());
     }
 }
