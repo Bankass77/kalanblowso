@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-subject-actif
+      author: kalanblowso
+      comment: >
+        Ajout du statut actif sur subject. Défaut DB true uniquement pour
+        initialiser les lignes existantes lors de l'ajout de colonne NOT NULL ;
+        le métier doit gérer explicitement le statut ensuite.
+      changes:
+        - addColumn:
+            tableName: subject
+            columns:
+              - column:
+                  name: actif
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: subject
+            columnName: actif

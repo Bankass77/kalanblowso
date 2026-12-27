@@ -96,6 +96,12 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['ADMIN', 'ENSEIGNANT'] },
   },
+  {
+    path: 'subjects',
+    loadComponent: () => import('./features/subjects/subject-list.component').then((m) => m.SubjectListComponent),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN', 'ENSEIGNANT'] },
+  },
   { path: 'unauthorized', component: UnauthorizedPageComponent },
   { path: '**', redirectTo: '' },
 ];

@@ -2,6 +2,11 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { TableModule } from 'primeng/table';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { CheckboxModule } from 'primeng/checkbox';
+import { TagModule } from 'primeng/tag';
 import { RoleService } from '../../core/role.service';
 
 interface ProgramRow { id: string; code: string; nom: string; etablissementId: string; actif: boolean; }
@@ -10,54 +15,61 @@ interface LevelRow { id: string; programId: string; libelle: string; ordre: numb
 @Component({
   selector: 'app-program-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TableModule, ButtonModule, InputTextModule, CheckboxModule, TagModule],
   template: `
     <div class="page">
       <div class="page__header">
         <h2>Programmes et niveaux</h2>
-        <p class="muted">Convention : niveau « 3e » = ordre 3. Données réelles uniquement.</p>
+        <p class="muted">Convention : niveau « 3e » = ordre 3.</p>
       </div>
 
       <p class="feedback feedback--success" *ngIf="successMessage">{{ successMessage }}</p>
       <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
 
-      <div class="card filters">
-        <label>Établissement (ID)
-          <input [(ngModel)]="etablissementId" placeholder="UUID établissement" />
-        </label>
-        <div class="actions"><button type="button" (click)="loadPrograms()">Charger les programmes</button></div>
+      <div class="card">
+        <div class="row">
+          <label style="min-width:280px">Établissement (ID)
+            <input pInputText [(ngModel)]="etablissementId" placeholder="UUID établissement" />
+          </label>
+          <div class="actions"><p-button label="Charger les programmes" icon="pi pi-search" (onClick)="loadPrograms()" size="small" /></div>
+        </div>
       </div>
 
-      <form class="card form" (ngSubmit)="saveProgram()" *ngIf="isAdmin">
+      <form class="card" (ngSubmit)="saveProgram()" *ngIf="isAdmin">
         <h3>{{ editingProgramId ? 'Modifier le programme' : 'Créer un programme' }}</h3>
         <div class="grid">
-          <label>Code <input [(ngModel)]="programForm.code" name="pcode" required /></label>
-          <label>Nom <input [(ngModel)]="programForm.nom" name="pnom" required /></label>
-          <label class="check" *ngIf="editingProgramId"><input type="checkbox" [(ngModel)]="programForm.actif" name="pactif" /> Actif</label>
+          <label>Code <input pInputText [(ngModel)]="programForm.code" name="pcode" required /></label>
+          <label>Nom <input pInputText [(ngModel)]="programForm.nom" name="pnom" required /></label>
+          <label class="check" *ngIf="editingProgramId" style="padding-top:22px">
+            <p-checkbox [(ngModel)]="programForm.actif" name="pactif" [binary]="true" inputId="pactif" />
+            <span>Actif</span>
+          </label>
         </div>
         <div class="actions">
-          <button type="submit">{{ editingProgramId ? 'Enregistrer' : 'Créer' }}</button>
-          <button type="button" class="secondary" *ngIf="editingProgramId" (click)="cancelProgramEdit()">Annuler</button>
+          <p-button [label]="editingProgramId ? 'Enregistrer' : 'Créer'" icon="pi pi-check" type="submit" size="small" />
+          <p-button label="Annuler" icon="pi pi-times" severity="secondary" size="small" *ngIf="editingProgramId" (onClick)="cancelProgramEdit()" />
         </div>
       </form>
 
       <div class="card">
         <h3>Programmes</h3>
-        <table class="table" *ngIf="programs.length > 0">
-          <thead><tr><th>Code</th><th>Nom</th><th>Actif</th><th>Actions</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let p of programs" [class.selected]="selectedProgram?.id === p.id">
+        <p-table [value]="programs" *ngIf="programs.length > 0" [tableStyle]="{'min-width':'40rem'}" size="small" [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr><th>Code</th><th>Nom</th><th>Statut</th><th style="width:18rem">Actions</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-p>
+            <tr [class.selected]="selectedProgram?.id === p.id">
               <td>{{ p.code }}</td>
               <td>{{ p.nom }}</td>
-              <td>{{ p.actif ? 'Oui' : 'Non' }}</td>
+              <td><p-tag [value]="p.actif ? 'Actif' : 'Inactif'" [severity]="p.actif ? 'success' : 'secondary'" /></td>
               <td class="row-actions">
-                <button type="button" class="secondary" (click)="selectProgram(p)">Niveaux</button>
-                <button type="button" class="secondary" *ngIf="isAdmin" (click)="startEditProgram(p)">Modifier</button>
-                <button type="button" class="danger" *ngIf="isAdmin" (click)="deleteProgram(p)">Supprimer</button>
+                <p-button label="Niveaux" icon="pi pi-sitemap" severity="secondary" size="small" [text]="true" (onClick)="selectProgram(p)" />
+                <p-button label="Modifier" icon="pi pi-pencil" severity="secondary" size="small" [text]="true" *ngIf="isAdmin" (onClick)="startEditProgram(p)" />
+                <p-button label="Supprimer" icon="pi pi-trash" severity="danger" size="small" [text]="true" *ngIf="isAdmin" (onClick)="deleteProgram(p)" />
               </td>
             </tr>
-          </tbody>
-        </table>
+          </ng-template>
+        </p-table>
         <p class="empty" *ngIf="loaded && programs.length === 0">Aucun programme pour cet établissement.</p>
         <p class="empty" *ngIf="!loaded">Chargez un établissement pour voir les programmes.</p>
       </div>
@@ -66,55 +78,42 @@ interface LevelRow { id: string; programId: string; libelle: string; ordre: numb
         <h3>Niveaux — {{ selectedProgram.code }} ({{ selectedProgram.nom }})</h3>
 
         <form class="row" (ngSubmit)="saveLevel()" *ngIf="isAdmin">
-          <label>Libellé <input [(ngModel)]="levelForm.libelle" name="llibelle" placeholder="ex: 3e" required /></label>
-          <label>Ordre <input [(ngModel)]="levelForm.ordre" name="lordre" type="number" min="1" required /></label>
-          <label class="check" *ngIf="editingLevelId"><input type="checkbox" [(ngModel)]="levelForm.actif" name="lactif" /> Actif</label>
+          <label>Libellé <input pInputText [(ngModel)]="levelForm.libelle" name="llibelle" placeholder="ex: 3e" required /></label>
+          <label style="max-width:120px">Ordre <input pInputText [(ngModel)]="levelForm.ordre" name="lordre" type="number" min="1" required /></label>
+          <label class="check" *ngIf="editingLevelId" style="padding-top:22px">
+            <p-checkbox [(ngModel)]="levelForm.actif" name="lactif" [binary]="true" inputId="lactif" />
+            <span>Actif</span>
+          </label>
           <div class="actions">
-            <button type="submit">{{ editingLevelId ? 'Enregistrer niveau' : 'Ajouter niveau' }}</button>
-            <button type="button" class="secondary" *ngIf="editingLevelId" (click)="cancelLevelEdit()">Annuler</button>
+            <p-button [label]="editingLevelId ? 'Enregistrer' : 'Ajouter niveau'" icon="pi pi-plus" type="submit" size="small" />
+            <p-button label="Annuler" severity="secondary" size="small" *ngIf="editingLevelId" (onClick)="cancelLevelEdit()" />
           </div>
         </form>
 
-        <table class="table" *ngIf="levels.length > 0">
-          <thead><tr><th>Libellé</th><th>Ordre</th><th>Actif</th><th *ngIf="isAdmin">Actions</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let l of levels">
+        <p-table [value]="levels" *ngIf="levels.length > 0" size="small" [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr><th>Libellé</th><th>Ordre</th><th>Statut</th><th *ngIf="isAdmin" style="width:14rem">Actions</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-l>
+            <tr>
               <td>{{ l.libelle }}</td>
               <td>{{ l.ordre }}</td>
-              <td>{{ l.actif ? 'Oui' : 'Non' }}</td>
+              <td><p-tag [value]="l.actif ? 'Actif' : 'Inactif'" [severity]="l.actif ? 'success' : 'secondary'" /></td>
               <td class="row-actions" *ngIf="isAdmin">
-                <button type="button" class="secondary" (click)="startEditLevel(l)">Modifier</button>
-                <button type="button" class="danger" (click)="deleteLevel(l)">Supprimer</button>
+                <p-button label="Modifier" icon="pi pi-pencil" severity="secondary" size="small" [text]="true" (onClick)="startEditLevel(l)" />
+                <p-button label="Supprimer" icon="pi pi-trash" severity="danger" size="small" [text]="true" (onClick)="deleteLevel(l)" />
               </td>
             </tr>
-          </tbody>
-        </table>
+          </ng-template>
+        </p-table>
         <p class="empty" *ngIf="levelsLoaded && levels.length === 0">Aucun niveau pour ce programme.</p>
       </div>
     </div>
   `,
   styles: [`
-    .page { display: grid; gap: 16px; }
-    .page__header h2, h3 { margin: 0; color: #1f5eff; }
-    .muted { margin: 0; color: #555; }
-    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; display: grid; gap: 12px; }
-    .filters { grid-template-columns: minmax(260px, 420px) auto; align-items: end; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
-    label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
-    input { padding: 10px; border: 1px solid #cfd7e3; border-radius: 8px; min-height: 40px; font-size: 14px; }
-    .check { align-items: center; grid-template-columns: auto 1fr; margin-top: 28px; }
-    .actions, .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
-    button { min-height: 40px; padding: 8px 14px; border: none; border-radius: 8px; background: #1f5eff; color: #fff; cursor: pointer; }
-    button.secondary { background: #eef2f7; color: #1a1a1a; }
-    button.danger { background: #d93025; }
-    .table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #eef0f3; text-align: left; font-size: 14px; }
-    .empty { margin: 0; color: #666; }
-    .feedback { margin: 0; padding: 10px 12px; border-radius: 8px; }
-    .feedback--success { background: #e8f5e9; color: #1e7a3a; }
-    .feedback--error { background: #fdecea; color: #b42318; }
-    tr.selected td { background: #f3f7ff; }
+    :host ::ng-deep .p-inputtext { width: 100%; }
+    :host ::ng-deep .p-datatable .p-datatable-thead > tr > th { padding: 0.6rem 0.75rem; font-size: 13px; }
+    :host ::ng-deep .p-datatable .p-datatable-tbody > tr > td { padding: 0.5rem 0.75rem; font-size: 13px; }
   `]
 })
 export class ProgramListComponent {

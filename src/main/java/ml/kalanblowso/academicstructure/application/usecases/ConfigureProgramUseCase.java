@@ -3,12 +3,17 @@ package ml.kalanblowso.academicstructure.application.usecases;
 import ml.kalanblowso.academicstructure.application.command.ConfigureCoefficientCmd;
 import ml.kalanblowso.academicstructure.application.command.CreateProgramCmd;
 import ml.kalanblowso.academicstructure.application.command.CreateProgramLevelCmd;
+import ml.kalanblowso.academicstructure.application.command.CreateSubjectCmd;
 import ml.kalanblowso.academicstructure.application.command.UpdateProgramCmd;
 import ml.kalanblowso.academicstructure.application.command.UpdateProgramLevelCmd;
+import ml.kalanblowso.academicstructure.application.command.UpdateSubjectCmd;
 import ml.kalanblowso.academicstructure.domain.model.Program;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevel;
+import ml.kalanblowso.academicstructure.domain.model.ProgramLevelSubject;
+import ml.kalanblowso.academicstructure.domain.model.Subject;
 import ml.kalanblowso.academicstructure.domain.vo.ProgramId;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -28,4 +33,11 @@ public interface ConfigureProgramUseCase {
     List<ProgramLevel> listerNiveaux(UUID programId);
 
     void configurerCoefficient(ConfigureCoefficientCmd cmd);
+    List<ProgramLevelSubject> listerCoefficients(UUID programLevelId);
+    void supprimerCoefficient(UUID programLevelId, UUID subjectId);
+
+    UUID creerMatiere(CreateSubjectCmd cmd);
+    void modifierMatiere(UpdateSubjectCmd cmd);
+    void supprimerMatiere(UUID subjectId);
+    List<Subject> listerMatieres(String etablissementId);
 }

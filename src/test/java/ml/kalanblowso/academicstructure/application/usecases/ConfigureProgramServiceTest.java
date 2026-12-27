@@ -7,7 +7,9 @@ import ml.kalanblowso.academicstructure.application.command.UpdateProgramCmd;
 import ml.kalanblowso.academicstructure.application.command.UpdateProgramLevelCmd;
 import ml.kalanblowso.academicstructure.application.port.input.ProgrammeInputPort;
 import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelRepository;
+import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelSubjectRepository;
 import ml.kalanblowso.academicstructure.application.port.output.ProgramRepository;
+import ml.kalanblowso.academicstructure.application.port.output.SubjectRepository;
 import ml.kalanblowso.academicstructure.domain.model.Program;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevel;
 import ml.kalanblowso.academicstructure.domain.vo.ProgramId;
@@ -34,6 +36,10 @@ class ConfigureProgramServiceTest {
     private ProgramRepository programRepository;
     @Mock
     private ProgramLevelRepository programLevelRepository;
+    @Mock
+    private ProgramLevelSubjectRepository programLevelSubjectRepository;
+    @Mock
+    private SubjectRepository subjectRepository;
 
     @InjectMocks
     private ProgrammeInputPort service;
@@ -46,7 +52,7 @@ class ConfigureProgramServiceTest {
 
         assertThatThrownBy(() -> service.configurerCoefficient(cmd))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Le coefficient doit etre positif");
+                .hasMessageContaining("Le coefficient doit etre strictement positif");
 
         verify(programRepository, never()).save(any());
     }

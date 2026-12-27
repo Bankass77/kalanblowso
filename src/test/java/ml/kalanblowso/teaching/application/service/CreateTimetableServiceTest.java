@@ -3,11 +3,13 @@ package ml.kalanblowso.teaching.application.service;
 import ml.kalanblowso.teaching.application.command.CreateTimetableCmd;
 import ml.kalanblowso.teaching.application.port.in.CreateTimetableUseCase;
 import ml.kalanblowso.teaching.application.port.output.TimetableRepository;
+import ml.kalanblowso.teaching.domain.model.Timetable;
 import ml.kalanblowso.teaching.domain.model.TimetableStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,13 +23,31 @@ class CreateTimetableServiceTest {
         TimetableRepository timetableRepository = mock(TimetableRepository.class);
         CreateTimetableUseCase service = new CreateTimetableService(timetableRepository);
 
+        UUID classId = UUID.randomUUID();
+        UUID teacherId = UUID.randomUUID();
+        LocalDate day = LocalDate.of(2026, 9, 1);
+
         CreateTimetableCmd cmd = new CreateTimetableCmd(
                 UUID.randomUUID(),
-                UUID.randomUUID(),
-                LocalDate.of(2026, 9, 1),
+                classId,
+                day,
                 LocalTime.of(8, 0),
                 LocalTime.of(9, 0),
                 "Maths",
+                teacherId,
+                "SALLE-101",
+                "periode-1",
+                TimetableStatus.PLANNED,
+                null
+        );
+
+        Timetable existingRoomSlot = new Timetable(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                day,
+                LocalTime.of(8, 30),
+                LocalTime.of(9, 30),
+                "Histoire",
                 UUID.randomUUID(),
                 "SALLE-101",
                 "periode-1",
@@ -35,12 +55,13 @@ class CreateTimetableServiceTest {
                 null
         );
 
-        when(timetableRepository.existsByRoomAndPeriod("SALLE-101", "periode-1"))
-                .thenReturn(true);
+        when(timetableRepository.findByClassIdAndDayDateOrderByStartTimeAsc(classId, day)).thenReturn(List.of());
+        when(timetableRepository.findByTeacherIdAndDayDate(teacherId, day)).thenReturn(List.of());
+        when(timetableRepository.findByRoomIdAndDayDate("SALLE-101", day)).thenReturn(List.of(existingRoomSlot));
 
         assertThatThrownBy(() -> service.create(cmd))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("conflit");
+                .hasMessageContaining("Conflit salle");
         verify(timetableRepository, never()).save(any());
     }
 
@@ -50,22 +71,26 @@ class CreateTimetableServiceTest {
         CreateTimetableUseCase service = new CreateTimetableService(timetableRepository);
         UUID id = UUID.randomUUID();
         UUID classId = UUID.randomUUID();
+        UUID teacherId = UUID.randomUUID();
+        LocalDate day = LocalDate.of(2026, 9, 1);
 
         CreateTimetableCmd cmd = new CreateTimetableCmd(
                 id,
                 classId,
-                LocalDate.of(2026, 9, 1),
+                day,
                 LocalTime.of(8, 0),
                 LocalTime.of(9, 0),
                 "Maths",
-                UUID.randomUUID(),
+                teacherId,
                 "SALLE-101",
                 "periode-1",
                 TimetableStatus.PLANNED,
                 null
         );
 
-        when(timetableRepository.existsByRoomAndPeriod("SALLE-101", "periode-1")).thenReturn(false);
+        when(timetableRepository.findByClassIdAndDayDateOrderByStartTimeAsc(classId, day)).thenReturn(List.of());
+        when(timetableRepository.findByTeacherIdAndDayDate(teacherId, day)).thenReturn(List.of());
+        when(timetableRepository.findByRoomIdAndDayDate("SALLE-101", day)).thenReturn(List.of());
 
         UUID result = service.create(cmd);
 

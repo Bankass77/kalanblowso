@@ -22,15 +22,17 @@ import { MenuItem } from '../core/role-config';
     </nav>
   `,
   styles: [`
-    .app-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-    .app-menu a { display: block; padding: 10px 12px; min-height: 44px; color: #1a1a1a; text-decoration: none; border-radius: 8px; font-size: 14px; }
-    .app-menu a.active { background: #e8f0ff; color: #1f5eff; font-weight: 700; }
+    :host { display: block; background: #fff; border-right: 1px solid #e5e7eb; }
+    .app-menu { padding: 10px 8px; }
+    .app-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .app-menu a { display: flex; align-items: center; padding: 8px 10px; min-height: 36px; color: #374151; text-decoration: none; border-radius: 6px; font-size: 13px; line-height: 1.3; }
+    .app-menu a:hover { background: #f3f4f6; color: #111827; }
+    .app-menu a.active { background: #eff6ff; color: #2563eb; font-weight: 600; }
     .app-menu__close { display: none; }
-    .empty { margin: 12px 0 0; color: #666; font-size: 14px; }
-    @media (max-width: 800px) {
-      .app-menu { display: none; position: fixed; top: 68px; left: 0; bottom: 0; width: min(280px, 85vw); background: #fff; border-right: 1px solid #e5e7eb; padding: 16px; overflow-y: auto; z-index: 10; }
+    @media (max-width: 1023px) {
+      .app-menu { display: none; position: fixed; top: 56px; left: 0; bottom: 0; width: min(260px, 85vw); background: #fff; border-right: 1px solid #e5e7eb; padding: 10px 8px; overflow-y: auto; z-index: 10; box-shadow: 4px 0 12px rgba(0,0,0,.06); }
       .app-menu.app-menu--open { display: block; }
-      .app-menu__close { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px; padding: 8px 12px; background: #eef2f7; border: none; border-radius: 8px; cursor: pointer; }
+      .app-menu__close { display: inline-flex; align-items: center; min-height: 36px; margin-bottom: 8px; padding: 6px 10px; background: #f3f4f6; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
     }
   `]
 })

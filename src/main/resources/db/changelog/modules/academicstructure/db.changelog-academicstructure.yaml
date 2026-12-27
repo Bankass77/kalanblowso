@@ -25,3 +25,9 @@ databaseChangeLog:
       file: db/changelog/init/academicstructure/007-pedagogical-group.yaml
   - include:
       file: db/changelog/init/academicstructure/008-school-class-program-level.yaml
+  - include:
+      file: db/changelog/init/academicstructure/009-subject-actif.yaml
+  - include:
+      file: db/changelog/init/academicstructure/010-program-level-subject.yaml
+  - include:
+      file: db/changelog/init/academicstructure/011-subject-etablissement.yaml

@@ -2,6 +2,12 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { TableModule } from 'primeng/table';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { CheckboxModule } from 'primeng/checkbox';
+import { TagModule } from 'primeng/tag';
+import { SelectModule } from 'primeng/select';
 import { RoleService } from '../../core/role.service';
 
 type Tab = 'classes' | 'matieres' | 'inscriptions' | 'groupes';
@@ -13,7 +19,7 @@ interface LevelRow { id: string; libelle: string; ordre: number; actif: boolean;
 @Component({
   selector: 'app-class-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TableModule, ButtonModule, InputTextModule, CheckboxModule, TagModule, SelectModule],
   template: `
     <div class="page">
       <div class="page__header">
@@ -24,63 +30,61 @@ interface LevelRow { id: string; libelle: string; ordre: number; actif: boolean;
       <p class="feedback feedback--success" *ngIf="message">{{ message }}</p>
       <p class="feedback feedback--error" *ngIf="error">{{ error }}</p>
 
-      <div class="filters card">
-        <label>Année académique (ID) <input [(ngModel)]="filters.schoolYearId" placeholder="UUID année scolaire" /></label>
-        <label>Établissement (ID) <input [(ngModel)]="filters.establishmentId" placeholder="UUID établissement" /></label>
-        <div class="actions"><button type="button" (click)="loadAll()">Charger</button></div>
+      <div class="card">
+        <div class="row">
+          <label style="min-width:240px">Année académique (ID) <input pInputText [(ngModel)]="filters.schoolYearId" placeholder="UUID année scolaire" /></label>
+          <label style="min-width:240px">Établissement (ID) <input pInputText [(ngModel)]="filters.establishmentId" placeholder="UUID établissement" /></label>
+          <div class="actions"><p-button label="Charger" icon="pi pi-search" (onClick)="loadAll()" size="small" /></div>
+        </div>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Rubriques">
-        <button type="button" [class.active]="tab==='classes'" (click)="tab='classes'">Classes</button>
-        <button type="button" [class.active]="tab==='matieres'" (click)="tab='matieres'">Matières</button>
-        <button type="button" [class.active]="tab==='inscriptions'" (click)="tab='inscriptions'">Inscriptions</button>
-        <button type="button" [class.active]="tab==='groupes'" (click)="tab='groupes'">Groupes pédagogiques</button>
+        <button type="button" class="tab-btn" [class.active]="tab==='classes'" (click)="tab='classes'">Classes</button>
+        <button type="button" class="tab-btn" [class.active]="tab==='matieres'" (click)="tab='matieres'">Matières</button>
+        <button type="button" class="tab-btn" [class.active]="tab==='inscriptions'" (click)="tab='inscriptions'">Inscriptions</button>
+        <button type="button" class="tab-btn" [class.active]="tab==='groupes'" (click)="tab='groupes'">Groupes pédagogiques</button>
       </div>
 
       <div class="card" *ngIf="tab==='classes'">
         <h3>Classes</h3>
 
         <form class="row" (ngSubmit)="saveClass()" *ngIf="isAdmin && filters.establishmentId && filters.schoolYearId">
-          <label>Code <input [(ngModel)]="classForm.codeClasse" name="ccode" required /></label>
-          <label>Niveau (ordre) <input type="number" [(ngModel)]="classForm.niveauOrdre" name="cordre" required /></label>
-          <label>Capacité <input type="number" min="1" max="32" [(ngModel)]="classForm.capacite" name="ccap" required /></label>
-          <label>Programme
-            <select [(ngModel)]="selectedProgramId" name="cprog" (change)="loadLevels()">
-              <option value="">(aucun)</option>
-              <option *ngFor="let p of programs" [value]="p.id">{{p.code}} - {{p.nom}}</option>
-            </select>
+          <label>Code <input pInputText [(ngModel)]="classForm.codeClasse" name="ccode" required /></label>
+          <label style="max-width:110px">Niveau (ordre) <input pInputText type="number" [(ngModel)]="classForm.niveauOrdre" name="cordre" required /></label>
+          <label style="max-width:110px">Capacité <input pInputText type="number" min="1" max="32" [(ngModel)]="classForm.capacite" name="ccap" required /></label>
+          <label style="min-width:200px">Programme
+            <p-select [options]="programOptions" [(ngModel)]="selectedProgramId" name="cprog" optionLabel="label" optionValue="id" placeholder="(aucun)" (onChange)="loadLevels()" [style]="{'width':'100%'}" />
           </label>
-          <label>Niveau programme
-            <select [(ngModel)]="classForm.programLevelId" name="clevel">
-              <option value="">(non défini)</option>
-              <option *ngFor="let l of levels" [value]="l.id">{{l.libelle}} (ordre {{l.ordre}})</option>
-            </select>
+          <label style="min-width:200px">Niveau programme
+            <p-select [options]="levelOptions" [(ngModel)]="classForm.programLevelId" name="clevel" optionLabel="label" optionValue="id" placeholder="(non défini)" [style]="{'width':'100%'}" />
           </label>
-          <label class="check" *ngIf="editingClassId"><input type="checkbox" [(ngModel)]="classForm.actif" name="cactif" /> Actif</label>
+          <label class="check" *ngIf="editingClassId" style="padding-top:22px"><p-checkbox [(ngModel)]="classForm.actif" name="cactif" [binary]="true" inputId="cactif" /> <span>Actif</span></label>
           <div class="actions">
-            <button type="submit">{{ editingClassId ? 'Enregistrer' : 'Créer la classe' }}</button>
-            <button type="button" class="secondary" *ngIf="editingClassId" (click)="cancelEdit()">Annuler</button>
+            <p-button [label]="editingClassId ? 'Enregistrer' : 'Créer la classe'" icon="pi pi-check" type="submit" size="small" />
+            <p-button label="Annuler" severity="secondary" size="small" *ngIf="editingClassId" (onClick)="cancelEdit()" />
           </div>
         </form>
 
         <p class="empty" *ngIf="!filters.schoolYearId || !filters.establishmentId">Sélectionnez une année académique et un établissement puis chargez.</p>
-        <table class="table" *ngIf="classes.length>0">
-          <thead><tr><th>Code</th><th>Ordre</th><th>Capacité</th><th>Niveau programme</th><th>Active</th><th *ngIf="isAdmin">Actions</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let c of classes">
+        <p-table [value]="classes" *ngIf="classes.length>0" size="small" [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr><th>Code</th><th>Ordre</th><th>Capacité</th><th>Niveau programme</th><th>Statut</th><th *ngIf="isAdmin">Actions</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-c>
+            <tr>
               <td>{{c.codeClasse}}</td><td>{{c.niveauOrdre}}</td><td>{{c.capacite}}</td>
               <td>{{ levelLabel(c.programLevelId) }}</td>
-              <td>{{c.actif ? 'Oui':'Non'}}</td>
-              <td *ngIf="isAdmin"><button type="button" class="secondary" (click)="startEdit(c)">Modifier</button></td>
+              <td><p-tag [value]="c.actif ? 'Active' : 'Inactive'" [severity]="c.actif ? 'success' : 'secondary'" /></td>
+              <td *ngIf="isAdmin"><p-button label="Modifier" icon="pi pi-pencil" severity="secondary" size="small" [text]="true" (onClick)="startEdit(c)" /></td>
             </tr>
-          </tbody>
-        </table>
+          </ng-template>
+        </p-table>
         <p class="empty" *ngIf="filters.schoolYearId && filters.establishmentId && classes.length===0 && loaded">Aucune classe trouvée pour ce contexte.</p>
       </div>
 
       <div class="card" *ngIf="tab==='matieres'">
         <h3>Matières</h3>
-        <p class="empty">Aucune matière disponible. Référentiel matières non branché (API à confirmer).</p>
+        <p class="empty">Gérez les matières depuis l'écran "Matières et coefficients".</p>
       </div>
 
       <div class="card" *ngIf="tab==='inscriptions'">
@@ -90,45 +94,32 @@ interface LevelRow { id: string; libelle: string; ordre: number; actif: boolean;
 
       <div class="card" *ngIf="tab==='groupes'">
         <h3>Groupes pédagogiques</h3>
-        <label>Classe
-          <select [(ngModel)]="selectedClassId" (change)="loadGroups()">
-            <option value="">Sélectionner une classe</option>
-            <option *ngFor="let c of classes" [value]="c.id">{{c.codeClasse}}</option>
-          </select>
+        <label style="max-width:320px">Classe
+          <p-select [options]="classOptions" [(ngModel)]="selectedClassId" optionLabel="label" optionValue="id" placeholder="Sélectionner une classe" (onChange)="loadGroups()" [style]="{'width':'100%'}" />
         </label>
         <form class="row" (ngSubmit)="createGroup()" *ngIf="isAdmin && selectedClassId">
-          <label>Code <input [(ngModel)]="newGroup.code" name="gcode" required /></label>
-          <label>Libellé <input [(ngModel)]="newGroup.libelle" name="glibelle" required /></label>
-          <button type="submit">Créer le groupe</button>
+          <label>Code <input pInputText [(ngModel)]="newGroup.code" name="gcode" required /></label>
+          <label>Libellé <input pInputText [(ngModel)]="newGroup.libelle" name="glibelle" required /></label>
+          <div class="actions"><p-button label="Créer le groupe" icon="pi pi-plus" type="submit" size="small" /></div>
         </form>
-        <table class="table" *ngIf="groups.length>0">
-          <thead><tr><th>Code</th><th>Libellé</th><th>Actif</th></tr></thead>
-          <tbody><tr *ngFor="let g of groups"><td>{{g.code}}</td><td>{{g.libelle}}</td><td>{{g.actif ? 'Oui':'Non'}}</td></tr></tbody>
-        </table>
+        <p-table [value]="groups" *ngIf="groups.length>0" size="small">
+          <ng-template pTemplate="header"><tr><th>Code</th><th>Libellé</th><th>Statut</th></tr></ng-template>
+          <ng-template pTemplate="body" let-g>
+            <tr><td>{{g.code}}</td><td>{{g.libelle}}</td><td><p-tag [value]="g.actif ? 'Actif' : 'Inactif'" [severity]="g.actif ? 'success' : 'secondary'" /></td></tr>
+          </ng-template>
+        </p-table>
         <p class="empty" *ngIf="selectedClassId && groups.length===0 && groupsLoaded">Aucun groupe pédagogique pour cette classe.</p>
         <p class="empty" *ngIf="!selectedClassId">Sélectionnez une classe pour consulter les groupes.</p>
       </div>
     </div>
   `,
   styles: [`
-    .page{display:grid;gap:16px} h2,h3{margin:0;color:#1f5eff} .muted{margin:0;color:#555}
-    .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;display:grid;gap:12px}
-    .filters{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-    label{display:grid;gap:6px;font-size:14px;font-weight:600}
-    input,select{padding:10px;border:1px solid #cfd7e3;border-radius:8px;min-height:40px}
-    .tabs{display:flex;gap:8px;flex-wrap:wrap}
-    .tabs button{min-height:40px;padding:8px 14px;border:1px solid #cfd7e3;background:#fff;border-radius:8px;cursor:pointer}
-    .tabs button.active{background:#1f5eff;color:#fff;border-color:#1f5eff}
-    .row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
-    .actions,.row-actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
-    button{min-height:40px;padding:8px 14px;border:none;border-radius:8px;background:#1f5eff;color:#fff;cursor:pointer;width:fit-content}
-    button.secondary{background:#eef2f7;color:#1a1a1a}
-    .table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid #eef0f3;text-align:left;font-size:14px}
-    .empty{margin:0;color:#666}
-    .feedback { margin: 0; padding: 10px 12px; border-radius: 8px; }
-    .feedback--success { background: #e8f5e9; color: #1e7a3a; }
-    .feedback--error { background: #fdecea; color: #b42318; }
-    .check { align-items: center; grid-template-columns: auto 1fr; }
+    :host ::ng-deep .p-inputtext { width: 100%; }
+    :host ::ng-deep .p-datatable .p-datatable-thead > tr > th { padding: 0.6rem 0.75rem; font-size: 13px; }
+    :host ::ng-deep .p-datatable .p-datatable-tbody > tr > td { padding: 0.5rem 0.75rem; font-size: 13px; }
+    .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+    .tab-btn { min-height:34px; padding:6px 12px; border:1px solid #d1d5db; background:#fff; border-radius:6px; cursor:pointer; font-size:13px; color:#374151; }
+    .tab-btn.active { background:#3b82f6; color:#fff; border-color:#3b82f6; font-weight:600; }
   `]
 })
 export class ClassListComponent {
@@ -149,6 +140,10 @@ export class ClassListComponent {
   loaded = false; groupsLoaded = false;
   message = ''; error = '';
   get isAdmin() { return this.roleService.currentRole === 'ADMIN'; }
+
+  get programOptions() { return [{ id: '', label: '(aucun)' }, ...this.programs.map(p => ({ id: p.id, label: `${p.code} - ${p.nom}` }))]; }
+  get levelOptions() { return [{ id: '', label: '(non défini)' }, ...this.levels.map(l => ({ id: l.id, label: `${l.libelle} (ordre ${l.ordre})` }))]; }
+  get classOptions() { return this.classes.map(c => ({ id: c.id, label: c.codeClasse })); }
 
   loadAll() { this.loadClasses(); this.loadPrograms(); }
   loadClasses() {
@@ -179,15 +174,7 @@ export class ClassListComponent {
   }
   saveClass() {
     this.message = ''; this.error = '';
-    const payload = {
-      etablissementId: this.filters.establishmentId,
-      codeClasse: this.classForm.codeClasse,
-      niveauOrdre: Number(this.classForm.niveauOrdre),
-      schoolYearId: this.filters.schoolYearId,
-      capacite: Number(this.classForm.capacite),
-      programLevelId: this.classForm.programLevelId || null,
-      actif: this.classForm.actif
-    };
+    const payload = { etablissementId: this.filters.establishmentId, codeClasse: this.classForm.codeClasse, niveauOrdre: Number(this.classForm.niveauOrdre), schoolYearId: this.filters.schoolYearId, capacite: Number(this.classForm.capacite), programLevelId: this.classForm.programLevelId || null, actif: this.classForm.actif };
     if (this.editingClassId) {
       this.http.put(`/api/school-classes/${this.editingClassId}`, payload).subscribe({
         next: () => { this.message = 'Classe modifiée.'; this.cancelEdit(); this.loadClasses(); },

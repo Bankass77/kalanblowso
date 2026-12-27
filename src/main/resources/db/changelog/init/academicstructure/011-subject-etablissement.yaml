@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-subject-etablissement
+      author: kalanblowso
+      comment: >
+        Ajout de etablissement_id sur subject. Controle : echec si des
+        matieres existent et que le nombre d'etablissements est different
+        de 1 (aucun choix arbitraire par LIMIT 1). Backfill uniquement
+        sur l'etablissement unique. Jamais d'etablissement_id NULL.
+        Unicite (etablissement_id, code). FK vers etablissement.
+      changes:
+        - addColumn:
+            tableName: subject
+            columns:
+              - column:
+                  name: etablissement_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+        - sql:
+            splitStatements: false
+            stripComments: false
+            sql: |
+              DO $$
+              DECLARE
+                  nb_matieres int;
+                  nb_etablissements int;
+                  etablissement_unique uuid;
+              BEGIN
+                  SELECT count(*) INTO nb_matieres FROM subject;
+                  IF nb_matieres > 0 THEN
+                      SELECT count(*) INTO nb_etablissements FROM etablissement;
+                      IF nb_etablissements <> 1 THEN
+                          RAISE EXCEPTION
+                              'Migration 011 refusee : % matiere(s) existent mais il y a % etablissement(s) (attendu exactement 1).',
+                              nb_matieres, nb_etablissements;
+                      END IF;
+                      SELECT id INTO etablissement_unique FROM etablissement;
+                      UPDATE subject
+                      SET etablissement_id = etablissement_unique
+                      WHERE etablissement_id IS NULL;
+                  END IF;
+              END $$;
+        - addNotNullConstraint:
+            tableName: subject
+            columnName: etablissement_id
+        - addUniqueConstraint:
+            tableName: subject
+            columnNames: etablissement_id, code
+            constraintName: uk_subject_etablissement_code
+        - addForeignKeyConstraint:
+            baseTableName: subject
+            baseColumnNames: etablissement_id
+            referencedTableName: etablissement
+            referencedColumnNames: id
+            constraintName: fk_subject_etablissement
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: subject
+            constraintName: fk_subject_etablissement
+        - dropUniqueConstraint:
+            tableName: subject
+            constraintName: uk_subject_etablissement_code
+        - dropColumn:
+            tableName: subject
+            columnName: etablissement_id

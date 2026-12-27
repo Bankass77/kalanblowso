@@ -1,0 +1,73 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-program-level-subject
+      author: kalanblowso
+      comment: >
+        Liaison programme-niveau-matière. Le coefficient est porté par la liaison
+        (obligatoire, strictement positif, numeric(4,2)). Pas de défaut.
+      changes:
+        - createTable:
+            tableName: program_level_subject
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: program_level_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: subject_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: coefficient
+                  type: numeric(4,2)
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: program_level_subject
+            baseColumnNames: program_level_id
+            referencedTableName: program_level
+            referencedColumnNames: id
+            constraintName: fk_program_level_subject_program_level
+        - addForeignKeyConstraint:
+            baseTableName: program_level_subject
+            baseColumnNames: subject_id
+            referencedTableName: subject
+            referencedColumnNames: id
+            constraintName: fk_program_level_subject_subject
+        - addUniqueConstraint:
+            tableName: program_level_subject
+            columnNames: program_level_id, subject_id
+            constraintName: uk_program_level_subject_level_subject
+        - sql:
+            splitStatements: false
+            stripComments: false
+            sql: |
+              ALTER TABLE program_level_subject
+                ADD CONSTRAINT ck_program_level_subject_coefficient_positive
+                CHECK (coefficient > 0);
+      rollback:
+        - sql:
+            splitStatements: false
+            stripComments: false
+            sql: |
+              ALTER TABLE program_level_subject
+                DROP CONSTRAINT IF EXISTS ck_program_level_subject_coefficient_positive;
+        - dropUniqueConstraint:
+            tableName: program_level_subject
+            constraintName: uk_program_level_subject_level_subject
+        - dropForeignKeyConstraint:
+            baseTableName: program_level_subject
+            constraintName: fk_program_level_subject_subject
+        - dropForeignKeyConstraint:
+            baseTableName: program_level_subject
+            constraintName: fk_program_level_subject_program_level
+        - dropTable:
+            tableName: program_level_subject

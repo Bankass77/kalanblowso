@@ -6,6 +6,8 @@ databaseChangeLog:
   - include:
       file: db/changelog/modules/studentregistry/db.changelog-studentregistry.yaml
   - include:
+      file: db/changelog/modules/organization/db.changelog-organization.yaml
+  - include:
       file: db/changelog/modules/academicstructure/db.changelog-academicstructure.yaml
   - include:
       file: db/changelog/modules/schoolyear/db.changelog-schoolyear.yaml
@@ -27,5 +29,3 @@ databaseChangeLog:
       file: db/changelog/modules/examination/db.changelog-examination.yaml
   - include:
       file: db/changelog/modules/communication/db.changelog-communication.yaml
-  - include:
-      file: db/changelog/modules/organization/db.changelog-organization.yaml

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { UserListComponent } from './user-list.component';
 import { UserService } from './user.service';
 
@@ -8,7 +9,7 @@ describe('UserListComponent', () => {
 
   beforeEach(() => {
     userService = jasmine.createSpyObj('UserService', ['getUsers']);
-    userService.getUsers.and.returnValue(Promise.resolve([]));
+    userService.getUsers.and.returnValue(of([]));
 
     TestBed.configureTestingModule({
       imports: [UserListComponent],
@@ -23,7 +24,7 @@ describe('UserListComponent', () => {
 
   it('displays users from service', async () => {
     userService.getUsers.and.returnValue(
-      Promise.resolve([{ id: '1', login: 'admin@test.ml', actif: true }])
+      of([{ id: '1', login: 'admin@test.ml', actif: true }])
     );
     fixture = TestBed.createComponent(UserListComponent);
     fixture.detectChanges();

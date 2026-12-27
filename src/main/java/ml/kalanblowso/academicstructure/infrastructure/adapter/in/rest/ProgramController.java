@@ -1,11 +1,13 @@
 package ml.kalanblowso.academicstructure.infrastructure.adapter.in.rest;
 
+import ml.kalanblowso.academicstructure.application.command.ConfigureCoefficientCmd;
 import ml.kalanblowso.academicstructure.application.command.CreateProgramCmd;
 import ml.kalanblowso.academicstructure.application.command.CreateProgramLevelCmd;
 import ml.kalanblowso.academicstructure.application.command.UpdateProgramCmd;
 import ml.kalanblowso.academicstructure.application.command.UpdateProgramLevelCmd;
 import ml.kalanblowso.academicstructure.application.usecases.ConfigureProgramUseCase;
 import ml.kalanblowso.academicstructure.domain.model.Program;
+import ml.kalanblowso.academicstructure.domain.model.ProgramLevelSubject;
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
 import ml.kalanblowso.identityaccess.domain.vo.AccountId;
@@ -19,6 +21,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -153,6 +156,52 @@ public class ProgramController {
         } catch (DataIntegrityViolationException ex) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
+    }
+
+    @GetMapping("/{programId}/levels/{levelId}/coefficients")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
+    public ResponseEntity<List<Map<String, Object>>> listCoefficients(@PathVariable UUID programId, @PathVariable UUID levelId) {
+        Program program = configureProgramUseCase.getProgramme(programId);
+        assertPerimeter(program.etablissementId());
+        var list = configureProgramUseCase.listerCoefficients(levelId).stream()
+                .map(c -> Map.<String, Object>of(
+                        "id", c.id().toString(),
+                        "programLevelId", c.programLevelId().toString(),
+                        "subjectId", c.subjectId().toString(),
+                        "coefficient", c.coefficient()
+                )).toList();
+        return ResponseEntity.ok(list);
+    }
+
+    @PostMapping("/{programId}/levels/{levelId}/coefficients")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> createCoefficient(@PathVariable UUID programId, @PathVariable UUID levelId, @RequestBody Map<String, Object> body) {
+        Program program = configureProgramUseCase.getProgramme(programId);
+        assertPerimeter(program.etablissementId());
+        UUID subjectId = UUID.fromString((String) body.get("matiereId"));
+        // Ressource d'un autre etablissement : 404
+        var matiere = configureProgramUseCase.listerMatieres(program.etablissementId()).stream()
+                .filter(s -> s.id().equals(subjectId))
+                .findFirst();
+        if (matiere.isEmpty()) {
+            throw new EstablishmentPerimeterNotFoundException("Matiere introuvable dans cet etablissement");
+        }
+        configureProgramUseCase.configurerCoefficient(new ConfigureCoefficientCmd(
+                programId,
+                levelId,
+                subjectId,
+                new BigDecimal((String) body.get("coefficient"))
+        ));
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @DeleteMapping("/{programId}/levels/{levelId}/coefficients/{subjectId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteCoefficient(@PathVariable UUID programId, @PathVariable UUID levelId, @PathVariable UUID subjectId) {
+        Program program = configureProgramUseCase.getProgramme(programId);
+        assertPerimeter(program.etablissementId());
+        configureProgramUseCase.supprimerCoefficient(levelId, subjectId);
+        return ResponseEntity.noContent().build();
     }
 
     @ExceptionHandler(EstablishmentPerimeterNotFoundException.class)
