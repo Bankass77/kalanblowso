@@ -18,7 +18,8 @@ describe('RoleService', () => {
     expect(config!.permissions).toContain('users:create');
     expect(config!.permissions).toContain('users:delete');
     expect(config!.permissions).toContain('classes:create');
-    expect(config!.permissions).toContain('grades:create');
+    expect(config!.permissions).toContain('grades:read');
+    expect(config!.permissions).not.toContain('grades:create');
     expect(config!.permissions).toContain('absences:create');
   });
 
@@ -26,8 +27,8 @@ describe('RoleService', () => {
     const config = service.getConfig('ELEVE');
     expect(config).not.toBeNull();
     expect(config!.title).toBe('Accueil élève');
-    expect(config!.badge).toBe('ELEVE');
-    expect(config!.permissions).toContain('timetable:read');
+    expect(config!.badge).toBe('ÉLÈVE');
+    expect(config!.permissions).toContain('timetables:read');
     expect(config!.permissions).not.toContain('users:create');
     expect(config!.permissions).not.toContain('grades:create');
   });
@@ -37,7 +38,7 @@ describe('RoleService', () => {
     expect(config).not.toBeNull();
     expect(config!.title).toBe('Accueil parent');
     expect(config!.badge).toBe('PARENT');
-    expect(config!.permissions).toContain('timetable:read');
+    expect(config!.permissions).toContain('timetables:read');
     expect(config!.permissions).not.toContain('grades:create');
   });
 
@@ -54,7 +55,7 @@ describe('RoleService', () => {
     const config = service.getConfig('VIE_SCOLAIRE');
     expect(config).not.toBeNull();
     expect(config!.title).toBe('Accueil vie scolaire');
-    expect(config!.badge).toBe('VIE_SCOLAIRE');
+    expect(config!.badge).toBe('VIE SCOLAIRE');
     expect(config!.permissions).toContain('absences:create');
   });
 

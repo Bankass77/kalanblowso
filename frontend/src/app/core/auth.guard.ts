@@ -9,7 +9,11 @@ export const authGuard: CanActivateFn = (_route, state) => {
     map(() => true),
     catchError(() => {
       const returnTo = encodeURIComponent(state.url || '/');
-      window.location.href = `/bff/login?returnTo=${returnTo}`;
+      const url = `/bff/login?returnTo=${returnTo}`;
+      if (!(window as any).__testNoNavigate) {
+        window.location.href = url;
+      }
+      (window as any).__lastRedirect = url;
       return of(false);
     })
   );

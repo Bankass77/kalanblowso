@@ -15,16 +15,20 @@ describe('authGuard', () => {
   });
 
   it('redirects to BFF login when me() fails', async () => {
-    const originalLocation = window.location;
-    Object.defineProperty(window, 'location', { value: { href: '' }, writable: true, configurable: true });
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: AuthService, useValue: { me: () => throwError(() => new Error('401')) } },
-      ]
-    });
-    const result = await TestBed.runInInjectionContext(() => firstValueFrom(authGuard({} as any, { url: '/users' } as any) as any));
-    expect(result).toBeFalse();
-    expect(window.location.href).toContain('/bff/login?returnTo=%2Fusers');
-    Object.defineProperty(window, 'location', { value: originalLocation, writable: true, configurable: true });
+    (window as any).__testNoNavigate = true;
+    (window as any).__lastRedirect = '';
+    try {
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: AuthService, useValue: { me: () => throwError(() => new Error('401')) } },
+        ]
+      });
+      const result = await TestBed.runInInjectionContext(() => firstValueFrom(authGuard({} as any, { url: '/users' } as any) as any));
+      expect(result).toBeFalse();
+      expect((window as any).__lastRedirect).toContain('/bff/login?returnTo=%2Fusers');
+    } finally {
+      delete (window as any).__testNoNavigate;
+      delete (window as any).__lastRedirect;
+    }
   });
 });
