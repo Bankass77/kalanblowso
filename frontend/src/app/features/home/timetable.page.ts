@@ -11,7 +11,7 @@ import { RoleService } from '../../core/role.service';
   template: `
     <div class="page">
       <div class="page__header">
-        <h2>Emploi du temps</h2>
+        <h2 *ngIf="isAdmin()">Emploi du temps</h2>
         <p class="muted" *ngIf="isLearner()">Consultez votre emploi du temps par jour.</p>
       </div>
 

@@ -11,7 +11,7 @@ import { TimetableSlot } from './timetable.model';
   standalone: true,
   imports: [CommonModule, ButtonModule, TagModule, DashboardCardComponent],
   template: `
-    <app-dashboard-card [title]="''" [loading]="loading" [error]="error" [empty]="!loading && !error && slots.length === 0" [emptyMessage]="emptyMessage" (retry)="load()">
+    <app-dashboard-card [title]="showTitle ? 'Emploi du temps' : ''" [loading]="loading" [error]="error" [empty]="!loading && !error && slots.length === 0" [emptyMessage]="emptyMessage" (retry)="load()">
       <div class="tt">
         <div class="tt__nav">
           <p-button icon="pi pi-chevron-left" label="Préc." severity="secondary" size="small" [text]="true" (onClick)="shift(-1)" />
@@ -63,6 +63,7 @@ export class TimetableCardComponent implements OnChanges {
   private readonly api = inject(TimetableApi);
   @Input() learnerId: string | null = null;
   @Input() noLearnerMessage = 'Aucun élève sélectionné.';
+  @Input() showTitle = true;
 
   selectedDate = this.today();
   slots: TimetableSlot[] = [];
