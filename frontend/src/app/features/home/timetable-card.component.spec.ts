@@ -30,7 +30,7 @@ describe('TimetableCardComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Pas de cours ce jour');
+    expect(fixture.nativeElement.textContent).toContain('Aucun cours prévu pour cette date.');
   });
 
   it('shows error state', async () => {
@@ -45,5 +45,20 @@ describe('TimetableCardComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Impossible de charger');
+  });
+
+  it('formats selected date in French (2026-12-27 = dimanche)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [TimetableCardComponent],
+      providers: [{ provide: TimetableApi, useValue: { getDay: () => of([]) } }]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(TimetableCardComponent);
+    fixture.componentInstance.selectedDate = '2026-12-27';
+    fixture.detectChanges();
+    const label = fixture.componentInstance.selectedDateLabel;
+    expect(label.toLowerCase()).toContain('dimanche');
+    expect(label).toContain('27');
+    expect(label.toLowerCase()).toContain('décembre');
+    expect(label).toContain('2026');
   });
 });

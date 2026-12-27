@@ -2,13 +2,19 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { TableModule } from 'primeng/table';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { CheckboxModule } from 'primeng/checkbox';
+import { TagModule } from 'primeng/tag';
+import { SelectModule } from 'primeng/select';
 import { SubjectService, SubjectView, CoefficientView } from './subject.service';
 import { RoleService } from '../../core/role.service';
 
 @Component({
   selector: 'app-subject-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TableModule, ButtonModule, InputTextModule, CheckboxModule, TagModule, SelectModule],
   template: `
     <div class="page">
       <div class="page__header">
@@ -19,124 +25,115 @@ import { RoleService } from '../../core/role.service';
       <p class="feedback feedback--success" *ngIf="successMessage">{{ successMessage }}</p>
       <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
 
-      <div class="card filters">
-        <label>Établissement (ID) <input [(ngModel)]="etablissementId" placeholder="UUID établissement" /></label>
-        <div class="actions"><button type="button" (click)="loadSubjects()">Charger les matières</button></div>
+      <div class="card">
+        <div class="row">
+          <label style="min-width:280px">Établissement (ID)
+            <input pInputText [(ngModel)]="etablissementId" placeholder="UUID établissement" />
+          </label>
+          <div class="actions"><p-button label="Charger les matières" icon="pi pi-search" (onClick)="loadSubjects()" size="small" /></div>
+        </div>
       </div>
 
       <div class="card" *ngIf="isAdmin">
-        <h3>Matières</h3>
-        <form class="card form" (ngSubmit)="saveSubject()">
-          <h4>{{ editingSubjectId ? 'Modifier la matière' : 'Créer une matière' }}</h4>
-          <div class="grid">
-            <label>Code <input [(ngModel)]="subjectForm.code" name="scode" required /></label>
-            <label>Libellé <input [(ngModel)]="subjectForm.libelle" name="slibelle" required /></label>
-            <label class="check"><input type="checkbox" [(ngModel)]="subjectForm.obligatoire" name="sobligatoire" /> Obligatoire</label>
-            <label class="check"><input type="checkbox" [(ngModel)]="subjectForm.actif" name="sactif" /> Actif</label>
-          </div>
-          <div class="actions">
-            <button type="submit">{{ editingSubjectId ? 'Enregistrer' : 'Créer' }}</button>
-            <button type="button" class="secondary" *ngIf="editingSubjectId" (click)="cancelSubjectEdit()">Annuler</button>
-          </div>
+        <h3>{{ editingSubjectId ? 'Modifier la matière' : 'Créer une matière' }}</h3>
+        <form class="grid" (ngSubmit)="saveSubject()">
+          <label>Code <input pInputText [(ngModel)]="subjectForm.code" name="scode" required /></label>
+          <label>Libellé <input pInputText [(ngModel)]="subjectForm.libelle" name="slibelle" required /></label>
+          <label class="check" style="padding-top:22px"><p-checkbox [(ngModel)]="subjectForm.obligatoire" name="sobligatoire" [binary]="true" inputId="soblig" /> <span>Obligatoire</span></label>
+          <label class="check" style="padding-top:22px"><p-checkbox [(ngModel)]="subjectForm.actif" name="sactif" [binary]="true" inputId="sactif" /> <span>Actif</span></label>
         </form>
+        <div class="actions">
+          <p-button [label]="editingSubjectId ? 'Enregistrer' : 'Créer'" icon="pi pi-check" (onClick)="saveSubject()" size="small" />
+          <p-button label="Annuler" severity="secondary" size="small" *ngIf="editingSubjectId" (onClick)="cancelSubjectEdit()" />
+        </div>
 
-        <table class="table" *ngIf="subjects.length > 0">
-          <thead><tr><th>Code</th><th>Libellé</th><th>Obligatoire</th><th>Actif</th><th>Actions</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let s of subjects">
-              <td>{{ s.code }}</td><td>{{ s.libelle }}</td><td>{{ s.obligatoire ? 'Oui' : 'Non' }}</td>
-              <td>{{ s.actif ? 'Oui' : 'Non' }}</td>
+        <p-table [value]="subjects" *ngIf="subjects.length > 0" size="small" [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr><th>Code</th><th>Libellé</th><th>Obligatoire</th><th>Statut</th><th style="width:14rem">Actions</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-s>
+            <tr>
+              <td>{{ s.code }}</td>
+              <td>{{ s.libelle }}</td>
+              <td>{{ s.obligatoire ? 'Oui' : 'Non' }}</td>
+              <td><p-tag [value]="s.actif ? 'Actif' : 'Inactif'" [severity]="s.actif ? 'success' : 'secondary'" /></td>
               <td class="row-actions">
-                <button type="button" class="secondary" (click)="startEditSubject(s)">Modifier</button>
-                <button type="button" class="danger" (click)="deleteSubject(s)">Supprimer</button>
+                <p-button label="Modifier" icon="pi pi-pencil" severity="secondary" size="small" [text]="true" (onClick)="startEditSubject(s)" />
+                <p-button label="Supprimer" icon="pi pi-trash" severity="danger" size="small" [text]="true" (onClick)="deleteSubject(s)" />
               </td>
             </tr>
-          </tbody>
-        </table>
+          </ng-template>
+        </p-table>
         <p class="empty" *ngIf="subjectsLoaded && subjects.length === 0">Aucune matière pour cet établissement.</p>
       </div>
 
       <div class="card" *ngIf="!isAdmin">
         <h3>Matières (lecture)</h3>
-        <table class="table" *ngIf="subjects.length > 0">
-          <thead><tr><th>Code</th><th>Libellé</th><th>Obligatoire</th><th>Actif</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let s of subjects">
-              <td>{{ s.code }}</td><td>{{ s.libelle }}</td><td>{{ s.obligatoire ? 'Oui' : 'Non' }}</td><td>{{ s.actif ? 'Oui' : 'Non' }}</td>
+        <p-table [value]="subjects" *ngIf="subjects.length > 0" size="small">
+          <ng-template pTemplate="header">
+            <tr><th>Code</th><th>Libellé</th><th>Obligatoire</th><th>Statut</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-s>
+            <tr>
+              <td>{{ s.code }}</td><td>{{ s.libelle }}</td><td>{{ s.obligatoire ? 'Oui' : 'Non' }}</td>
+              <td><p-tag [value]="s.actif ? 'Actif' : 'Inactif'" [severity]="s.actif ? 'success' : 'secondary'" /></td>
             </tr>
-          </tbody>
-        </table>
+          </ng-template>
+        </p-table>
+        <p class="empty" *ngIf="subjectsLoaded && subjects.length === 0">Aucune matière pour cet établissement.</p>
       </div>
 
-      <div class="card coefficients">
+      <div class="card">
         <h3>Coefficients par programme et niveau</h3>
-        <label>Programme
-          <select [(ngModel)]="selectedProgramId" (change)="loadLevelsForProgram()">
-            <option value="">Sélectionner un programme</option>
-            <option *ngFor="let p of programs" [value]="p.id">{{ p.code }} - {{ p.nom }}</option>
-          </select>
-        </label>
-        <label>Niveau
-          <select [(ngModel)]="selectedLevelId" (change)="loadCoefficients()">
-            <option value="">Sélectionner un niveau</option>
-            <option *ngFor="let l of levels" [value]="l.id">{{ l.libelle }} (ordre {{ l.ordre }})</option>
-          </select>
-        </label>
+        <div class="row">
+          <label style="min-width:260px">Programme
+            <p-select [options]="programOptions" [(ngModel)]="selectedProgramId" optionLabel="label" optionValue="id" placeholder="Sélectionner un programme" (onChange)="loadLevelsForProgram()" [style]="{'width':'100%'}" />
+          </label>
+          <label style="min-width:260px">Niveau
+            <p-select [options]="levelOptions" [(ngModel)]="selectedLevelId" optionLabel="label" optionValue="id" placeholder="Sélectionner un niveau" (onChange)="loadCoefficients()" [style]="{'width':'100%'}" />
+          </label>
+        </div>
 
-        <table class="table" *ngIf="coefficients.length > 0 && selectedLevelId">
-          <thead><tr><th>Matière</th><th>Coefficient</th><th>Action</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let c of coefficients">
+        <p-table [value]="coefficients" *ngIf="coefficients.length > 0 && selectedLevelId" size="small">
+          <ng-template pTemplate="header">
+            <tr><th>Matière</th><th style="width:10rem">Coefficient</th><th style="width:14rem">Action</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-c>
+            <tr>
               <td>{{ getSubjectLibelle(c.subjectId) }}</td>
-              <td><input type="number" step="0.01" min="0" [(ngModel)]="c.coefficient" name="coef_{{c.subjectId}}" /></td>
+              <td><input pInputText type="number" step="0.01" min="0" [(ngModel)]="c.coefficient" [name]="'coef_'+c.subjectId" /></td>
               <td class="row-actions">
-                <button type="button" class="secondary" (click)="saveCoefficient(c)">Enregistrer</button>
-                <button type="button" class="danger" *ngIf="isAdmin" (click)="deleteCoefficient(c)">Supprimer</button>
+                <p-button label="Enregistrer" icon="pi pi-check" severity="secondary" size="small" [text]="true" (onClick)="saveCoefficient(c)" />
+                <p-button label="Supprimer" icon="pi pi-trash" severity="danger" size="small" [text]="true" *ngIf="isAdmin" (onClick)="deleteCoefficient(c)" />
               </td>
             </tr>
-          </tbody>
-        </table>
+          </ng-template>
+        </p-table>
         <p class="empty" *ngIf="selectedLevelId && coefficientsLoaded && coefficients.length === 0">Aucun coefficient pour ce niveau.</p>
 
         <div class="actions" *ngIf="isAdmin && selectedLevelId && !addingCoefficient">
-          <button type="button" (click)="addingCoefficient = true">Ajouter une matière</button>
+          <p-button label="Ajouter une matière" icon="pi pi-plus" size="small" (onClick)="addingCoefficient = true" />
         </div>
-        <form class="card form" *ngIf="addingCoefficient && selectedLevelId" (ngSubmit)="createCoefficient()">
+        <form class="card" *ngIf="addingCoefficient && selectedLevelId" (ngSubmit)="createCoefficient()" style="background:#f9fafb">
           <h4>Ajouter un coefficient</h4>
           <div class="grid">
             <label>Matière
-              <select [(ngModel)]="newCoefficientSubjectId" name="ncs" required>
-                <option value="">Sélectionner une matière</option>
-                <option *ngFor="let s of subjects" [value]="s.id">{{ s.code }} - {{ s.libelle }}</option>
-              </select>
+              <p-select [options]="subjectOptions" [(ngModel)]="newCoefficientSubjectId" name="ncs" optionLabel="label" optionValue="id" placeholder="Sélectionner une matière" [style]="{'width':'100%'}" />
             </label>
-            <label>Coefficient <input type="number" step="0.01" min="0" [(ngModel)]="newCoefficientValue" name="ncv" required /></label>
+            <label>Coefficient <input pInputText type="number" step="0.01" min="0" [(ngModel)]="newCoefficientValue" name="ncv" required /></label>
           </div>
           <div class="actions">
-            <button type="submit">Ajouter</button>
-            <button type="button" class="secondary" (click)="addingCoefficient = false">Annuler</button>
+            <p-button label="Ajouter" icon="pi pi-check" type="submit" size="small" />
+            <p-button label="Annuler" severity="secondary" size="small" (onClick)="addingCoefficient = false" />
           </div>
         </form>
       </div>
     </div>
   `,
   styles: [`
-    .page{display:grid;gap:16px} h2,h3,h4{margin:0;color:#1f5eff} .muted{margin:0;color:#555}
-    .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;display:grid;gap:12px}
-    .filters{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-    label{display:grid;gap:6px;font-size:14px;font-weight:600}
-    input,select{padding:10px;border:1px solid #cfd7e3;border-radius:8px;min-height:40px}
-    .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-    .check{align-items:center;grid-template-columns:auto 1fr}
-    .actions,.row-actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
-    button{min-height:40px;padding:8px 14px;border:none;border-radius:8px;background:#1f5eff;color:#fff;cursor:pointer;width:fit-content}
-    button.secondary{background:#eef2f7;color:#1a1a1a}
-    button.danger{background:#b42318}
-    .table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid #eef0f3;text-align:left;font-size:14px}
-    .empty{margin:0;color:#666}
-    .feedback{margin:0;padding:10px 12px;border-radius:8px}
-    .feedback--success{background:#e8f5e9;color:#1e7a3a}
-    .feedback--error{background:#fdecea;color:#b42318}
+    :host ::ng-deep .p-inputtext { width: 100%; }
+    :host ::ng-deep .p-datatable .p-datatable-thead > tr > th { padding: 0.6rem 0.75rem; font-size: 13px; }
+    :host ::ng-deep .p-datatable .p-datatable-tbody > tr > td { padding: 0.5rem 0.75rem; font-size: 13px; }
   `]
 })
 export class SubjectListComponent {
@@ -153,7 +150,6 @@ export class SubjectListComponent {
   editingSubjectId: string | null = null;
   successMessage = ''; errorMessage = '';
 
-  // Programmes / niveaux / coefficients
   programs: any[] = [];
   levels: any[] = [];
   selectedProgramId = '';
@@ -164,8 +160,11 @@ export class SubjectListComponent {
   newCoefficientSubjectId = '';
   newCoefficientValue = 0;
 
-  get subjectLibelles() { return new Map(this.subjects.map(s => [s.id, s])); }
+  get programOptions() { return this.programs.map(p => ({ id: p.id, label: `${p.code} - ${p.nom}` })); }
+  get levelOptions() { return this.levels.map(l => ({ id: l.id, label: `${l.libelle} (ordre ${l.ordre})` })); }
+  get subjectOptions() { return this.subjects.map(s => ({ id: s.id, label: `${s.code} - ${s.libelle}` })); }
 
+  get subjectLibelles() { return new Map(this.subjects.map(s => [s.id, s])); }
   getSubjectLibelle(subjectId: string) {
     const s = this.subjectLibelles.get(subjectId);
     return s ? `${s.code} - ${s.libelle}` : subjectId;
@@ -204,16 +203,8 @@ export class SubjectListComponent {
 
   saveSubject() {
     this.successMessage = ''; this.errorMessage = '';
-    const body = {
-      etablissementId: this.etablissementId,
-      code: this.subjectForm.code,
-      libelle: this.subjectForm.libelle,
-      obligatoire: this.subjectForm.obligatoire,
-      actif: this.subjectForm.actif
-    };
-    const obs = this.editingSubjectId
-      ? this.subjectService.updateSubject(this.editingSubjectId, body)
-      : this.subjectService.createSubject(body);
+    const body = { etablissementId: this.etablissementId, code: this.subjectForm.code, libelle: this.subjectForm.libelle, obligatoire: this.subjectForm.obligatoire, actif: this.subjectForm.actif };
+    const obs = this.editingSubjectId ? this.subjectService.updateSubject(this.editingSubjectId, body) : this.subjectService.createSubject(body);
     obs.subscribe({
       next: () => { this.successMessage = 'Matière enregistrée.'; this.cancelSubjectEdit(); this.loadSubjects(); },
       error: (e) => this.errorMessage = e?.error?.detail || e?.error?.message || 'Échec.'
@@ -228,18 +219,12 @@ export class SubjectListComponent {
     });
   }
 
-  startEditSubject(s: SubjectView) {
-    this.editingSubjectId = s.id;
-    this.subjectForm = { code: s.code, libelle: s.libelle, obligatoire: s.obligatoire, actif: s.actif };
-  }
+  startEditSubject(s: SubjectView) { this.editingSubjectId = s.id; this.subjectForm = { code: s.code, libelle: s.libelle, obligatoire: s.obligatoire, actif: s.actif }; }
   cancelSubjectEdit() { this.editingSubjectId = null; this.subjectForm = { code: '', libelle: '', obligatoire: true, actif: true }; }
 
   saveCoefficient(c: CoefficientView) {
     this.errorMessage = '';
-    this.subjectService.createCoefficient(this.selectedProgramId, this.selectedLevelId, {
-      matiereId: c.subjectId,
-      coefficient: c.coefficient
-    }).subscribe({
+    this.subjectService.createCoefficient(this.selectedProgramId, this.selectedLevelId, { matiereId: c.subjectId, coefficient: c.coefficient }).subscribe({
       next: () => { this.successMessage = 'Coefficient enregistré.'; this.loadCoefficients(); },
       error: (e) => this.errorMessage = e?.error?.detail || e?.error?.message || 'Échec.'
     });
@@ -247,19 +232,15 @@ export class SubjectListComponent {
 
   deleteCoefficient(c: CoefficientView) {
     this.errorMessage = '';
-    this.subjectService.deleteCoefficient(this.selectedProgramId, this.selectedLevelId, c.subjectId)
-      .subscribe({
-        next: () => { this.successMessage = 'Coefficient supprimé.'; this.loadCoefficients(); },
-        error: (e) => this.errorMessage = e?.error?.detail || e?.error?.message || 'Échec.'
-      });
+    this.subjectService.deleteCoefficient(this.selectedProgramId, this.selectedLevelId, c.subjectId).subscribe({
+      next: () => { this.successMessage = 'Coefficient supprimé.'; this.loadCoefficients(); },
+      error: (e) => this.errorMessage = e?.error?.detail || e?.error?.message || 'Échec.'
+    });
   }
 
   createCoefficient() {
     this.errorMessage = '';
-    this.subjectService.createCoefficient(this.selectedProgramId, this.selectedLevelId, {
-      matiereId: this.newCoefficientSubjectId,
-      coefficient: this.newCoefficientValue
-    }).subscribe({
+    this.subjectService.createCoefficient(this.selectedProgramId, this.selectedLevelId, { matiereId: this.newCoefficientSubjectId, coefficient: this.newCoefficientValue }).subscribe({
       next: () => { this.successMessage = 'Coefficient ajouté.'; this.addingCoefficient = false; this.newCoefficientSubjectId = ''; this.newCoefficientValue = 0; this.loadCoefficients(); },
       error: (e) => this.errorMessage = e?.error?.detail || e?.error?.message || 'Échec.'
     });

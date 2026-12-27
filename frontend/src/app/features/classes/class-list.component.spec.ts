@@ -1,20 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ClassListComponent } from './class-list.component';
-import { ClassService } from './class.service';
+import { RoleService } from '../../core/role.service';
 
 describe('ClassListComponent', () => {
   let fixture: ComponentFixture<ClassListComponent>;
-  let classService: jasmine.SpyObj<ClassService>;
+  let httpMock: HttpTestingController;
+  let roleService: RoleService;
 
   beforeEach(() => {
-    classService = jasmine.createSpyObj('ClassService', ['getClasses']);
-    classService.getClasses.and.returnValue(Promise.resolve([]));
-
+    localStorage.clear();
+    roleService = new RoleService();
+    roleService.setRole('ADMIN');
     TestBed.configureTestingModule({
       imports: [ClassListComponent],
-      providers: [{ provide: ClassService, useValue: classService }],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: RoleService, useValue: roleService }],
     });
+    httpMock = TestBed.inject(HttpTestingController);
   });
+
+  afterEach(() => httpMock.verify());
 
   it('creates successfully', () => {
     fixture = TestBed.createComponent(ClassListComponent);
@@ -22,10 +28,12 @@ describe('ClassListComponent', () => {
   });
 
   it('displays classes from service', async () => {
-    classService.getClasses.and.returnValue(
-      Promise.resolve([{ id: '1', codeClasse: '3A', niveauOrdre: 3, actif: true, anneeScolaire: '2026-2027' }])
-    );
     fixture = TestBed.createComponent(ClassListComponent);
+    const c = fixture.componentInstance;
+    c.filters = { schoolYearId: 'sy1', establishmentId: 'etab1' };
+    c.loadClasses();
+    const req = httpMock.expectOne(r => r.url.includes('/api/school-classes'));
+    req.flush([{ id: '1', codeClasse: '3A', niveauOrdre: 3, capacite: 32, actif: true, programLevelId: null, etablissementId: 'etab1', schoolYearId: 'sy1' }]);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
