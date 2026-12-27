@@ -1,4 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { HomePage } from './home.page';
 import { LearnerContextService } from '../../core/learner-context.service';
@@ -14,6 +17,9 @@ describe('HomePage', () => {
     await TestBed.configureTestingModule({
       imports: [HomePage],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
         LearnerContextService,
         { provide: TimetableApi, useValue: { getDay: () => of([]) } },
         { provide: RoleService, useValue: roleService },
