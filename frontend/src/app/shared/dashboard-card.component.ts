@@ -6,8 +6,8 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <section class="dashboard-card" [attr.aria-label]="title">
-      <header class="dashboard-card__header">
+    <section class="dashboard-card" [attr.aria-label]="title || null">
+      <header class="dashboard-card__header" *ngIf="title">
         <h2 class="dashboard-card__title">{{ title }}</h2>
       </header>
       <div class="dashboard-card__body">
@@ -22,7 +22,7 @@ import { CommonModule } from '@angular/common';
     </section>
   `,
   styles: [`
-    .dashboard-card { border: 1px solid #d9d9d9; border-radius: 8px; padding: 16px; background: #fff; min-height: 140px; }
+    .dashboard-card { border: 1px solid #d9d9d9; border-radius: 8px; padding: 16px; background: #fff; min-height: 140px; overflow-x: auto; }
     .dashboard-card__title { margin: 0 0 12px; font-size: 1rem; }
     .skeleton { min-height: 64px; background: #f2f2f2; border-radius: 4px; padding: 12px; }
     .retry-btn { min-width: 44px; min-height: 44px; padding: 8px 12px; }

@@ -11,7 +11,7 @@ import { TimetableSlot } from './timetable.model';
   standalone: true,
   imports: [CommonModule, ButtonModule, TagModule, DashboardCardComponent],
   template: `
-    <app-dashboard-card title="Emploi du temps" [loading]="loading" [error]="error" [empty]="!loading && !error && slots.length === 0" [emptyMessage]="emptyMessage" (retry)="load()">
+    <app-dashboard-card [title]="''" [loading]="loading" [error]="error" [empty]="!loading && !error && slots.length === 0" [emptyMessage]="emptyMessage" (retry)="load()">
       <div class="tt">
         <div class="tt__nav">
           <p-button icon="pi pi-chevron-left" label="Préc." severity="secondary" size="small" [text]="true" (onClick)="shift(-1)" />
@@ -37,10 +37,16 @@ import { TimetableSlot } from './timetable.model';
     </app-dashboard-card>
   `,
   styles: [`
+    .tt { min-width: 0; }
     .tt__nav { display:flex; gap:6px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
-    .tt__date { font-size:13px; color:#6b7280; margin-left:8px; font-weight:500; text-transform: capitalize; }
+    .tt__date { font-size:13px; color:#6b7280; margin-left:8px; font-weight:500; text-transform: capitalize; min-width: 0; overflow-wrap: anywhere; }
     .tt__list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-    .tt__item { display:grid; grid-template-columns: 110px 1fr; gap:10px; padding:10px 12px; border:1px solid #e5e7eb; border-radius:8px; background:#fff; }
+    .tt__item { display:grid; grid-template-columns: 110px 1fr; gap:10px; padding:10px 12px; border:1px solid #e5e7eb; border-radius:8px; background:#fff; min-width:0; }
+    .tt__main { min-width:0; overflow-wrap:anywhere; }
+    @media (max-width: 640px) {
+      .tt__item { grid-template-columns: 1fr; gap:4px; }
+      .tt__date { margin-left:0; width:100%; }
+    }
     .tt__item--cancelled { opacity:0.65; }
     .tt__item--cancelled .tt__subject, .tt__item--cancelled .tt__time { text-decoration: line-through; }
     .tt__item--moved { border-color:#f59e0b; background:#fffbeb; }
@@ -56,6 +62,7 @@ import { TimetableSlot } from './timetable.model';
 export class TimetableCardComponent implements OnChanges {
   private readonly api = inject(TimetableApi);
   @Input() learnerId: string | null = null;
+  @Input() noLearnerMessage = 'Aucun élève sélectionné.';
 
   selectedDate = this.today();
   slots: TimetableSlot[] = [];
@@ -72,7 +79,7 @@ export class TimetableCardComponent implements OnChanges {
   }
 
   get emptyMessage(): string {
-    if (!this.learnerId) return 'Aucun élève sélectionné.';
+    if (!this.learnerId) return this.noLearnerMessage;
     return 'Aucun cours prévu pour cette date.';
   }
 
