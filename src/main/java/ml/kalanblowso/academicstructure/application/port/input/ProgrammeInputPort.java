@@ -11,6 +11,7 @@ import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelRepo
 import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelSubjectRepository;
 import ml.kalanblowso.academicstructure.application.port.output.ProgramRepository;
 import ml.kalanblowso.academicstructure.application.port.output.SubjectRepository;
+import ml.kalanblowso.teaching.api.SubjectTimetableUsagePort;
 import ml.kalanblowso.academicstructure.application.usecases.ConfigureProgramUseCase;
 import ml.kalanblowso.academicstructure.domain.model.Program;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevel;
@@ -32,15 +33,18 @@ public class ProgrammeInputPort implements ConfigureProgramUseCase {
     private final ProgramLevelRepository programLevelRepository;
     private final ProgramLevelSubjectRepository programLevelSubjectRepository;
     private final SubjectRepository subjectRepository;
+    private final SubjectTimetableUsagePort subjectTimetableUsagePort;
 
     public ProgrammeInputPort(ProgramRepository programRepository,
                               ProgramLevelRepository programLevelRepository,
                               ProgramLevelSubjectRepository programLevelSubjectRepository,
-                              SubjectRepository subjectRepository) {
+                              SubjectRepository subjectRepository,
+                              SubjectTimetableUsagePort subjectTimetableUsagePort) {
         this.programRepository = programRepository;
         this.programLevelRepository = programLevelRepository;
         this.programLevelSubjectRepository = programLevelSubjectRepository;
         this.subjectRepository = subjectRepository;
+        this.subjectTimetableUsagePort = subjectTimetableUsagePort;
     }
 
     /* ---------- Programmes ---------- */
@@ -229,6 +233,9 @@ public class ProgrammeInputPort implements ConfigureProgramUseCase {
                 .orElseThrow(() -> new IllegalArgumentException("Matiere introuvable : " + subjectId));
         if (programLevelSubjectRepository.existsBySubjectId(subjectId)) {
             throw new IllegalStateException("Impossible de supprimer la matiere : elle est liee a un ou plusieurs niveaux");
+        }
+        if (subjectTimetableUsagePort.isUsedByTimetable(subjectId)) {
+            throw new IllegalStateException("Impossible de supprimer la matiere : elle est utilisee par un creneau");
         }
         subjectRepository.deleteById(subjectId);
     }
