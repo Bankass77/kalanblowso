@@ -16,8 +16,8 @@ import { EstablishmentService, EstablishmentView } from '../../core/establishmen
   selector: 'app-subject-list',
   standalone: true,
   imports: [CommonModule, FormsModule, TableModule, ButtonModule, InputTextModule, CheckboxModule, TagModule, SelectModule],
-  templateUrl: './subject-list.component.html',
-  styleUrl: './subject-list.component.scss'
+  templateUrl: './subject-list.page.html',
+  styleUrl: './subject-list.page.scss'
 })
 export class SubjectListComponent implements OnInit {
   private readonly subjectService = inject(SubjectService);

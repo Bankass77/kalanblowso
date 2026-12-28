@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { TimetableCardComponent } from './timetable-card.component';
+import { TimetableCardComponent } from './timetable-card';
 import { TimetableApi } from './timetable.api';
 
 describe('TimetableCardComponent', () => {

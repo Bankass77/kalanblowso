@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { ClassListComponent } from './class-list.component';
+import { ClassListComponent } from './class-list.page';
 import { RoleService } from '../../core/role.service';
 
 describe('ClassListComponent', () => {

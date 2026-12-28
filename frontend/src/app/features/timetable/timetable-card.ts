@@ -10,8 +10,8 @@ import { TimetableSlot } from './timetable.model';
   selector: 'app-timetable-card',
   standalone: true,
   imports: [CommonModule, ButtonModule, TagModule, DashboardCardComponent],
-  templateUrl: './timetable-card.component.html',
-  styleUrl: './timetable-card.component.scss'
+  templateUrl: './timetable-card.html',
+  styleUrl: './timetable-card.scss'
 })
 export class TimetableCardComponent implements OnChanges {
   private readonly api = inject(TimetableApi);

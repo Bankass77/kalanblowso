@@ -15,8 +15,8 @@ interface SexRow { classId: string; sex: string; total: number; }
   selector: 'app-enrollment-admin',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './enrollment-admin.component.html',
-  styleUrl: './enrollment-admin.component.scss'
+  templateUrl: './enrollment-admin.page.html',
+  styleUrl: './enrollment-admin.page.scss'
 })
 export class EnrollmentAdminComponent implements OnInit {
   private readonly http = inject(HttpClient);

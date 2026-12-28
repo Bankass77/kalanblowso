@@ -9,8 +9,8 @@ interface GradeRow { eleve: string; matiere: string; evaluation: string; note: s
   selector: 'app-grade-list',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './grade-list.component.html',
-  styleUrl: './grade-list.component.scss'
+  templateUrl: './grade-list.page.html',
+  styleUrl: './grade-list.page.scss'
 })
 
 export class GradeListComponent {

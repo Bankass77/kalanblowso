@@ -7,8 +7,8 @@ import { UserService, UserView } from './user.service';
   selector: 'app-user-list',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './user-list.component.html',
-  styleUrl: './user-list.component.scss'
+  templateUrl: './user-list.page.html',
+  styleUrl: './user-list.page.scss'
 })
 
 export class UserListComponent implements OnInit {

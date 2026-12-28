@@ -18,8 +18,8 @@ interface LevelRow { id: string; programId: string; libelle: string; ordre: numb
   selector: 'app-program-list',
   standalone: true,
   imports: [CommonModule, FormsModule, TableModule, ButtonModule, InputTextModule, CheckboxModule, TagModule, SelectModule],
-  templateUrl: './program-list.component.html',
-  styleUrl: './program-list.component.scss'
+  templateUrl: './program-list.page.html',
+  styleUrl: './program-list.page.scss'
 })
 export class ProgramListComponent implements OnInit {
   private readonly http = inject(HttpClient);

@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TimetableCardComponent } from './timetable-card.component';
+import { TimetableCardComponent } from './timetable-card';
 import { LearnerContextService } from '../../core/learner-context.service';
 import { RoleService } from '../../core/role.service';
 

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { DashboardCardComponent } from '../../shared/dashboard-card.component';
-import { TimetableCardComponent } from '../timetable/timetable-card.component';
+import { TimetableCardComponent } from '../timetable/timetable-card';
 import { LearnerContextService } from '../../core/learner-context.service';
 import { RoleService } from '../../core/role.service';
 import { CardConfig } from '../../core/role-config';

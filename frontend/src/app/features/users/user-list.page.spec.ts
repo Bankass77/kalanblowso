@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { UserListComponent } from './user-list.component';
+import { UserListComponent } from './user-list.page';
 import { UserService } from './user.service';
 
 describe('UserListComponent', () => {

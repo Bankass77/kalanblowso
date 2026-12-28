@@ -8,8 +8,8 @@ import { RoleService } from '../../core/role.service';
   selector: 'app-teacher-absence-list',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './teacher-absence-list.component.html',
-  styleUrl: './teacher-absence-list.component.scss'
+  templateUrl: './teacher-absence-list.page.html',
+  styleUrl: './teacher-absence-list.page.scss'
 })
 
 export class TeacherAbsenceListComponent implements OnInit {

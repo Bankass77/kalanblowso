@@ -21,8 +21,8 @@ interface LevelRow { id: string; libelle: string; ordre: number; actif: boolean;
   selector: 'app-class-list',
   standalone: true,
   imports: [CommonModule, FormsModule, TableModule, ButtonModule, InputTextModule, CheckboxModule, TagModule, SelectModule],
-  templateUrl: './class-list.component.html',
-  styleUrl: './class-list.component.scss'
+  templateUrl: './class-list.page.html',
+  styleUrl: './class-list.page.scss'
 })
 export class ClassListComponent implements OnInit {
   private readonly roleService = inject(RoleService);

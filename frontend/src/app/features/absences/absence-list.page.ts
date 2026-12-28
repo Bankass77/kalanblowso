@@ -15,8 +15,8 @@ interface EnrollmentOptionRow { id: string; learnerId: string; status: string; d
   selector: 'app-absence-list',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, SelectModule],
-  templateUrl: './absence-list.component.html',
-  styleUrl: './absence-list.component.scss'
+  templateUrl: './absence-list.page.html',
+  styleUrl: './absence-list.page.scss'
 })
 export class AbsenceListComponent implements OnInit {
   private readonly absenceService = inject(AbsenceService);
