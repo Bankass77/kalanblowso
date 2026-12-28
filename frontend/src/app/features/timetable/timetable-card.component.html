@@ -1,0 +1,24 @@
+    <app-dashboard-card [title]="showTitle ? 'Emploi du temps' : ''" [loading]="loading" [error]="error" [empty]="!loading && !error && slots.length === 0" [emptyMessage]="emptyMessage" (retry)="load()">
+      <div class="tt">
+        <div class="tt__nav">
+          <p-button icon="pi pi-chevron-left" label="Préc." severity="secondary" size="small" [text]="true" (onClick)="shift(-1)" />
+          <p-button label="Aujourd'hui" severity="secondary" size="small" [outlined]="true" (onClick)="goToday()" />
+          <p-button icon="pi pi-chevron-right" iconPos="right" label="Suiv." severity="secondary" size="small" [text]="true" (onClick)="shift(1)" />
+          <span class="tt__date">{{ selectedDateLabel }}</span>
+        </div>
+        <ul class="tt__list" *ngIf="slots.length > 0">
+          <li *ngFor="let slot of slots" class="tt__item" [class.tt__item--cancelled]="slot.status==='CANCELLED'" [class.tt__item--moved]="slot.status==='MOVED'" [class.tt__item--current]="isCurrent(slot)" [class.tt__item--next]="isNext(slot)">
+            <div class="tt__time">{{ slot.startTime }} - {{ slot.endTime }}</div>
+            <div class="tt__main">
+              <div class="tt__subject">{{ slot.subjectLabel }}</div>
+              <div class="tt__meta">
+                <span><i class="pi pi-map-marker" style="font-size:12px"></i> Salle {{ slot.roomId }}</span>
+                <span *ngIf="slot.teacherId"><i class="pi pi-user" style="font-size:12px"></i> {{ slot.teacherId }}</span>
+              </div>
+              <div class="tt__status" *ngIf="slot.status==='CANCELLED'"><p-tag value="Annulé" severity="danger" /></div>
+              <div class="tt__status" *ngIf="slot.status==='MOVED'"><p-tag value="Déplacé" severity="warn" /><span *ngIf="slot.movedNote" class="tt__note"> — {{ slot.movedNote }}</span></div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </app-dashboard-card>
