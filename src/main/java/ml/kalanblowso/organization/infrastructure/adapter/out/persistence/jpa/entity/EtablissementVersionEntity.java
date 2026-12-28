@@ -48,6 +48,9 @@ public class EtablissementVersionEntity {
     @Column(name = "statut_juridique_id", columnDefinition = "UUID", nullable = false)
     private UUID statutJuridiqueId;
 
+    public void setStatutJuridiqueId(UUID statutJuridiqueId) { this.statutJuridiqueId = statutJuridiqueId; }
+    public UUID getStatutJuridiqueId() { return statutJuridiqueId; }
+
     @Enumerated(EnumType.STRING)
     @Column(name = "statut", nullable = false)
     private StatutEtablissement statut;
