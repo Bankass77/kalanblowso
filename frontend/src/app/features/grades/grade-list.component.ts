@@ -9,45 +9,10 @@ interface GradeRow { eleve: string; matiere: string; evaluation: string; note: s
   selector: 'app-grade-list',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  template: `
-    <div class="page">
-      <h2>Notes et évaluations</h2>
-      <p class="muted">Consultez et saisissez les notes selon votre profil.</p>
-
-      <form class="card" [formGroup]="form" (ngSubmit)="save()" *ngIf="canManage">
-        <h3>Saisir une note</h3>
-        <div class="grid">
-          <label>Élève <input formControlName="eleve" placeholder="Nom Prénom" /></label>
-          <label>Matière <input formControlName="matiere" placeholder="Mathématiques" /></label>
-          <label>Évaluation <input formControlName="evaluation" placeholder="Contrôle 1" /></label>
-          <label>Note /20 <input formControlName="note" placeholder="15/20" /></label>
-        </div>
-        <div class="actions"><button type="submit" [disabled]="form.invalid">Enregistrer</button></div>
-        <p class="error" *ngIf="formError">{{ formError }}</p>
-        <p class="ok" *ngIf="message">{{message}}</p>
-      </form>
-
-      <div class="card">
-        <table class="table">
-          <thead><tr><th>Élève</th><th>Matière</th><th>Évaluation</th><th>Note</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let g of rows"><td>{{g.eleve}}</td><td>{{g.matiere}}</td><td>{{g.evaluation}}</td><td>{{g.note}}</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .page{display:grid;gap:16px} h2,h3{margin:0;color:#1f5eff} .muted{margin:0;color:#555}
-    .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;display:grid;gap:12px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-    label{display:grid;gap:6px;font-size:14px;font-weight:600}
-    input{padding:10px;border:1px solid #cfd7e3;border-radius:8px}
-    button{min-height:40px;padding:8px 14px;border:none;border-radius:8px;background:#1f5eff;color:#fff;cursor:pointer;width:fit-content}
-    .table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid #eef0f3;text-align:left}
-    .ok{margin:0;color:#1e7a3a} .error{margin:0;color:#b42318}
-  `]
+  templateUrl: './grade-list.component.html',
+  styleUrl: './grade-list.component.scss'
 })
+
 export class GradeListComponent {
   private readonly roleService = inject(RoleService);
   private readonly fb = inject(FormBuilder);
