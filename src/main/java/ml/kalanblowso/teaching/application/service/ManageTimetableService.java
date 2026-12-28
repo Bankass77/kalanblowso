@@ -102,6 +102,9 @@ public class ManageTimetableService {
         if (existing.isCancelled()) {
             throw new IllegalStateException("Impossible de déplacer un creneau annulé");
         }
+        if (existing.isMoved() && timetableRepository.findByReplacesSlotId(existing.id()).isPresent()) {
+            throw new IllegalStateException("Impossible de déplacer un creneau déjà déplacé");
+        }
         // mark original as MOVED
         Timetable moved = new Timetable(
                 existing.id(), existing.classId(), existing.dayDate(), existing.startTime(), existing.endTime(),
