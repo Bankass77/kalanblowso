@@ -1,8 +1,8 @@
-package ml.kalanblowso.identityaccess.adapter.in.web.bff;
+package ml.kalanblowso.teaching.adapter.in.web;
 
-import ml.kalanblowso.attendance.application.port.in.AbsenceUseCase;
+import ml.kalanblowso.attendance.api.AttendanceFacade;
 import ml.kalanblowso.enrollment.api.EnrollmentFacade;
-import ml.kalanblowso.identityaccess.application.port.input.AccountAccessGuard;
+import ml.kalanblowso.identityaccess.api.AccountAccessGuard;
 import ml.kalanblowso.teaching.api.TeachingFacade;
 import ml.kalanblowso.teaching.api.TimetableSlotView;
 import org.junit.jupiter.api.Test;
@@ -26,8 +26,8 @@ class BffHomeControllerTest {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
-        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+        AttendanceFacade attendanceFacade = mock(AttendanceFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, attendanceFacade)).build();
 
         UUID accountId = UUID.randomUUID();
         UUID learnerId = UUID.randomUUID();
@@ -53,8 +53,8 @@ class BffHomeControllerTest {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
-        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+        AttendanceFacade attendanceFacade = mock(AttendanceFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, attendanceFacade)).build();
 
         UUID accountId = UUID.randomUUID();
         UUID learnerId = UUID.randomUUID();
@@ -76,8 +76,8 @@ class BffHomeControllerTest {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
-        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+        AttendanceFacade attendanceFacade = mock(AttendanceFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, attendanceFacade)).build();
 
         mvc.perform(get("/bff/home/timetable")
                         .param("learnerId", UUID.randomUUID().toString())
@@ -90,8 +90,8 @@ class BffHomeControllerTest {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
-        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+        AttendanceFacade attendanceFacade = mock(AttendanceFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, attendanceFacade)).build();
 
         UUID accountId = UUID.randomUUID();
         UUID learnerId = UUID.randomUUID();
@@ -109,8 +109,8 @@ class BffHomeControllerTest {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
-        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+        AttendanceFacade attendanceFacade = mock(AttendanceFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, attendanceFacade)).build();
 
         UUID accountId = UUID.randomUUID();
         UUID learnerId = UUID.randomUUID();
@@ -128,8 +128,8 @@ class BffHomeControllerTest {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
-        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+        AttendanceFacade attendanceFacade = mock(AttendanceFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, attendanceFacade)).build();
 
         UUID accountId = UUID.randomUUID();
         UUID learnerId = UUID.randomUUID();
@@ -148,12 +148,12 @@ class BffHomeControllerTest {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
-        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+        AttendanceFacade attendanceFacade = mock(AttendanceFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, attendanceFacade)).build();
 
         UUID accountId = UUID.randomUUID();
         UUID learnerId = UUID.randomUUID();
-        when(absenceUseCase.listerAbsencesPourApprenant(learnerId)).thenReturn(java.util.List.of());
+        when(attendanceFacade.findAbsencesForLearner(learnerId)).thenReturn(java.util.List.of());
 
         mvc.perform(get("/bff/home/absences")
                         .param("learnerId", learnerId.toString())
@@ -168,8 +168,8 @@ class BffHomeControllerTest {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
-        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+        AttendanceFacade attendanceFacade = mock(AttendanceFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, attendanceFacade)).build();
 
         mvc.perform(get("/bff/home/absences")
                         .param("learnerId", UUID.randomUUID().toString()))
@@ -181,8 +181,8 @@ class BffHomeControllerTest {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
-        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+        AttendanceFacade attendanceFacade = mock(AttendanceFacade.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, attendanceFacade)).build();
 
         UUID accountId = UUID.randomUUID();
         UUID learnerId = UUID.randomUUID();

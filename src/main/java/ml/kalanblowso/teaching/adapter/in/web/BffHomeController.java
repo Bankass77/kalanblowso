@@ -1,10 +1,10 @@
-package ml.kalanblowso.identityaccess.adapter.in.web.bff;
+package ml.kalanblowso.teaching.adapter.in.web;
 
 import jakarta.servlet.http.HttpServletRequest;
-import ml.kalanblowso.attendance.application.port.in.AbsenceUseCase;
+import ml.kalanblowso.attendance.api.AttendanceFacade;
 import ml.kalanblowso.enrollment.api.EnrollmentFacade;
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
-import ml.kalanblowso.identityaccess.application.port.input.AccountAccessGuard;
+import ml.kalanblowso.identityaccess.api.AccountAccessGuard;
 import ml.kalanblowso.teaching.api.TeachingFacade;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -26,16 +26,16 @@ public class BffHomeController {
     private final AccountAccessGuard accountAccessGuard;
     private final EnrollmentFacade enrollmentFacade;
     private final TeachingFacade teachingFacade;
-    private final AbsenceUseCase absenceUseCase;
+    private final AttendanceFacade attendanceFacade;
 
     public BffHomeController(AccountAccessGuard accountAccessGuard,
                              EnrollmentFacade enrollmentFacade,
                              TeachingFacade teachingFacade,
-                             AbsenceUseCase absenceUseCase) {
+                             AttendanceFacade attendanceFacade) {
         this.accountAccessGuard = accountAccessGuard;
         this.enrollmentFacade = enrollmentFacade;
         this.teachingFacade = teachingFacade;
-        this.absenceUseCase = absenceUseCase;
+        this.attendanceFacade = attendanceFacade;
     }
 
     @GetMapping("/timetable")
@@ -83,7 +83,7 @@ public class BffHomeController {
             }
             return ResponseEntity.status(403).body(Map.of("error", "forbidden"));
         }
-        return ResponseEntity.ok(absenceUseCase.listerAbsencesPourApprenant(learnerId));
+        return ResponseEntity.ok(attendanceFacade.findAbsencesForLearner(learnerId));
     }
 
     @GetMapping("/summary")
@@ -104,7 +104,7 @@ public class BffHomeController {
             }
             return ResponseEntity.status(403).body(Map.of("error", "forbidden"));
         }
-        var absences = absenceUseCase.listerAbsencesPourApprenant(learnerId);
+        var absences = attendanceFacade.findAbsencesForLearner(learnerId);
         return ResponseEntity.ok(Map.of("absencesCount", absences.size()));
     }
 }

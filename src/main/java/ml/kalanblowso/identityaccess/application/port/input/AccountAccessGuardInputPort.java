@@ -1,10 +1,9 @@
 package ml.kalanblowso.identityaccess.application.port.input;
 
-import ml.kalanblowso.academicstructure.api.AcademicStructureFacade;
-import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
-import ml.kalanblowso.enrollment.api.EnrollmentFacade;
+import ml.kalanblowso.identityaccess.api.AccountAccessGuard;
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
+import ml.kalanblowso.identityaccess.api.LearnerEstablishmentPort;
 import ml.kalanblowso.identityaccess.application.port.output.AccountRepository;
 import ml.kalanblowso.identityaccess.application.port.output.RoleAssignmentRepository;
 import ml.kalanblowso.identityaccess.domain.model.Account;
@@ -26,21 +25,18 @@ public class AccountAccessGuardInputPort implements AccountAccessGuard {
     private final RoleAssignmentRepository roleAssignmentRepository;
     private final StudentRegistryFacade studentRegistryFacade;
     private final EstablishmentPerimeterApi establishmentPerimeterApi;
-    private final EnrollmentFacade enrollmentFacade;
-    private final AcademicStructureFacade academicStructureFacade;
+    private final LearnerEstablishmentPort learnerEstablishmentPort;
 
     public AccountAccessGuardInputPort(AccountRepository accountRepository,
                                        RoleAssignmentRepository roleAssignmentRepository,
                                        StudentRegistryFacade studentRegistryFacade,
                                        EstablishmentPerimeterApi establishmentPerimeterApi,
-                                       EnrollmentFacade enrollmentFacade,
-                                       AcademicStructureFacade academicStructureFacade) {
+                                       LearnerEstablishmentPort learnerEstablishmentPort) {
         this.accountRepository = accountRepository;
         this.roleAssignmentRepository = roleAssignmentRepository;
         this.studentRegistryFacade = studentRegistryFacade;
         this.establishmentPerimeterApi = establishmentPerimeterApi;
-        this.enrollmentFacade = enrollmentFacade;
-        this.academicStructureFacade = academicStructureFacade;
+        this.learnerEstablishmentPort = learnerEstablishmentPort;
     }
 
     @Override
@@ -93,11 +89,9 @@ public class AccountAccessGuardInputPort implements AccountAccessGuard {
 
     private void assertLearnerInAccountPerimeter(AccountId accountId, UUID learnerId) {
         // 404 si hors périmètre établissement (règle demandée)
-        UUID classId = enrollmentFacade.findCurrentClassIdForLearner(learnerId)
+        UUID establishmentId = learnerEstablishmentPort.findEstablishmentIdForLearner(learnerId)
                 .orElseThrow(() -> new EstablishmentPerimeterNotFoundException("Learner hors périmètre"));
-        var schoolClass = academicStructureFacade.findSchoolClass(new SchoolClassId(classId))
-                .orElseThrow(() -> new EstablishmentPerimeterNotFoundException("Classe introuvable"));
-        establishmentPerimeterApi.assertCanAccess(accountId.getId(), String.valueOf(schoolClass.etablissementId()));
+        establishmentPerimeterApi.assertCanAccess(accountId.getId(), establishmentId.toString());
     }
 
     private Account resolveAccount(String subject) {

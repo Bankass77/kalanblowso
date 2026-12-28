@@ -1,6 +1,6 @@
 package ml.kalanblowso.teaching.infrastructure.adapter.out;
 
-import ml.kalanblowso.teaching.api.SubjectTimetableUsagePort;
+import ml.kalanblowso.academicstructure.api.SubjectTimetableUsagePort;
 import ml.kalanblowso.teaching.infrastructure.adapter.out.persistence.jpa.repository.TimetableJpaRepository;
 import org.springframework.stereotype.Component;
 

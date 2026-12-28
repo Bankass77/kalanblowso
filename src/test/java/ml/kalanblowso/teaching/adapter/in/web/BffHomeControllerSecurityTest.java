@@ -1,4 +1,4 @@
-package ml.kalanblowso.identityaccess.adapter.in.web.bff;
+package ml.kalanblowso.teaching.adapter.in.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

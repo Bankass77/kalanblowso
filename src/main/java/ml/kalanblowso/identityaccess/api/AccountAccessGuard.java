@@ -1,4 +1,4 @@
-package ml.kalanblowso.identityaccess.application.port.input;
+package ml.kalanblowso.identityaccess.api;
 
 import java.util.UUID;
 

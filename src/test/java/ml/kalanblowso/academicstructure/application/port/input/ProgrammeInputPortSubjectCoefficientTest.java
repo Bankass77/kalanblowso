@@ -7,7 +7,7 @@ import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelRepo
 import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelSubjectRepository;
 import ml.kalanblowso.academicstructure.application.port.output.ProgramRepository;
 import ml.kalanblowso.academicstructure.application.port.output.SubjectRepository;
-import ml.kalanblowso.teaching.api.SubjectTimetableUsagePort;
+import ml.kalanblowso.academicstructure.api.SubjectTimetableUsagePort;
 import ml.kalanblowso.academicstructure.domain.model.Program;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevel;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevelSubject;

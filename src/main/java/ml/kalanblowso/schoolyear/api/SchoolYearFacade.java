@@ -9,4 +9,8 @@ import java.util.Optional;
  */
 public interface SchoolYearFacade {
     Optional<SchoolYearView> findSchoolYear(SchoolYearId id);
+
+    default Optional<SchoolYearView> findSchoolYearById(java.util.UUID id) {
+        return findSchoolYear(new SchoolYearId(id));
+    }
 }

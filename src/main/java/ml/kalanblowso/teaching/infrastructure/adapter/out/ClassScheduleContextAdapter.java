@@ -1,7 +1,6 @@
 package ml.kalanblowso.teaching.infrastructure.adapter.out;
 
 import ml.kalanblowso.academicstructure.api.AcademicStructureFacade;
-import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
 import ml.kalanblowso.teaching.application.port.output.ClassScheduleContext;
 import ml.kalanblowso.teaching.application.port.output.ClassScheduleContextPort;
 import org.springframework.stereotype.Component;
@@ -20,7 +19,7 @@ public class ClassScheduleContextAdapter implements ClassScheduleContextPort {
 
     @Override
     public Optional<ClassScheduleContext> findByClassId(UUID classId) {
-        return academicStructureFacade.findSchoolClass(new SchoolClassId(classId))
+        return academicStructureFacade.findSchoolClassById(classId)
                 .map(v -> new ClassScheduleContext(classId, v.etablissementId(), v.schoolYearId()));
     }
 }

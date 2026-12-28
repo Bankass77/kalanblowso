@@ -2,7 +2,6 @@ package ml.kalanblowso.teaching.adapter.in.web;
 
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
-import ml.kalanblowso.identityaccess.domain.vo.AccountId;
 import ml.kalanblowso.teaching.application.command.CreateTimetableCmd;
 import ml.kalanblowso.teaching.application.command.MoveTimetableCmd;
 import ml.kalanblowso.teaching.application.command.UpdateTimetableCmd;
@@ -289,15 +288,16 @@ public class TeachingController {
             throw new AccessDeniedException("Non authentifié");
         }
         Object principal = auth.getPrincipal();
-        if (principal instanceof AccountId aid) {
-            return aid.getId();
+        if (principal instanceof UserDetails ud) {
+            try { return UUID.fromString(ud.getUsername()); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
         }
-        String raw = principal instanceof UserDetails ud ? ud.getUsername() : principal.toString();
         try {
-            return UUID.fromString(raw);
-        } catch (Exception e) {
-            throw new AccessDeniedException("Sujet invalide");
-        }
+            java.lang.reflect.Method m = principal.getClass().getMethod("getId");
+            Object id = m.invoke(principal);
+            if (id instanceof UUID uuid) return uuid;
+        } catch (Exception ignored) { }
+        String raw = principal.toString();
+        try { return UUID.fromString(raw); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
     }
 
     static class TimetableNotFoundException extends RuntimeException {
