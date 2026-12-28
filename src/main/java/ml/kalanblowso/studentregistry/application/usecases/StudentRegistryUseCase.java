@@ -12,4 +12,5 @@ public interface StudentRegistryUseCase {
     LearnerId creerLearner(CreateLearnerCmd cmd);
     void associerResponsable(LinkGuardianCmd cmd);
     List<LearnerView> findLearnersForGuardian(String type, UUID id);
+    java.util.Optional<LearnerView> findLearnerByPersonRef(String type, UUID id);
 }

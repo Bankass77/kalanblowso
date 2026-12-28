@@ -21,7 +21,7 @@ export class AbsenceService {
   private readonly http = inject(HttpClient);
 
   getAbsences(): Observable<AbsenceView[]> {
-    return this.http.get<AbsenceView[]>('/api/attendance');
+    return this.http.get<AbsenceView[]>('/bff/api/attendance');
   }
 
   getAbsencesForLearner(learnerId: string): Observable<AbsenceView[]> {
@@ -29,6 +29,6 @@ export class AbsenceService {
   }
 
   createAbsence(payload: CreateAbsencePayload): Observable<unknown> {
-    return this.http.post('/api/attendance', payload);
+    return this.http.post('/bff/api/attendance', payload);
   }
 }

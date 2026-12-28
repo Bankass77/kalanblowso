@@ -1,0 +1,32 @@
+    <div class="dashboard">
+      <section class="dashboard__header">
+        <div>
+          <h2 class="dashboard__title">{{ roleTitle() }}</h2>
+          <p class="dashboard__subtitle">Vue d'ensemble selon votre profil.</p>
+        </div>
+        <div class="view-toggle" *ngIf="showViewToggle()" aria-label="Mode d'affichage">
+          <button type="button" [class.active]="viewMode()==='day'" (click)="viewMode.set('day')">Jour</button>
+          <button type="button" [class.active]="viewMode()==='period'" (click)="viewMode.set('period')">Période</button>
+        </div>
+      </section>
+      <div class="cards">
+        <ng-container *ngFor="let card of visibleCards()">
+          <app-timetable-card
+            *ngIf="card.title === 'Emploi du temps' || card.title === 'Mes cours du jour'; else genericCard"
+            [learnerId]="selectedLearnerId()">
+          </app-timetable-card>
+          <ng-template #genericCard>
+            <app-dashboard-card [title]="card.title">
+              <p class="card-desc">{{ card.description }}</p>
+              <ul class="demo-list">
+                <li *ngFor="let line of linesFor(card.title)">{{ line }}</li>
+              </ul>
+              <p class="action">
+                <a *ngIf="routeFor(card.title) as r" [routerLink]="r">{{ card.action }}</a>
+                <span *ngIf="!routeFor(card.title)">{{ card.action }}</span>
+              </p>
+            </app-dashboard-card>
+          </ng-template>
+        </ng-container>
+      </div>
+    </div>

@@ -12,6 +12,7 @@ public interface LearnerRepository {
     Optional<Learner> findById(LearnerId id);
     boolean existsById(LearnerId id);
     Optional<Learner> findByMatricule(String matricule);
+    Optional<Learner> findByPersonId(UUID personId);
     List<Learner> findAllByIds(Collection<UUID> ids);
     List<Learner> findAllByGuardianId(UUID guardianId);
     List<Learner> findAll();

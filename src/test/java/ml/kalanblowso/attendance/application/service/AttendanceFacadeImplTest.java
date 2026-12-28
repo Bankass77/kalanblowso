@@ -21,7 +21,7 @@ class AttendanceFacadeImplTest {
     void shouldFindAttendanceBySession() {
         AttendanceRecordRepository recordRepository = mock(AttendanceRecordRepository.class);
         AttendanceSessionRepository sessionRepository = mock(AttendanceSessionRepository.class);
-        AttendanceFacadeImpl facade = new AttendanceFacadeImpl(recordRepository, sessionRepository);
+        AttendanceFacadeImpl facade = new AttendanceFacadeImpl(recordRepository, sessionRepository, mock(ml.kalanblowso.attendance.application.port.in.AbsenceUseCase.class));
         AttendanceSessionId sessionId = new AttendanceSessionId(UUID.randomUUID());
         UUID enrollmentId = UUID.randomUUID();
         when(sessionRepository.existsById(sessionId)).thenReturn(true);
@@ -41,7 +41,7 @@ class AttendanceFacadeImplTest {
     void shouldReturnEmptyForUnknownSession() {
         AttendanceRecordRepository recordRepository = mock(AttendanceRecordRepository.class);
         AttendanceSessionRepository sessionRepository = mock(AttendanceSessionRepository.class);
-        AttendanceFacadeImpl facade = new AttendanceFacadeImpl(recordRepository, sessionRepository);
+        AttendanceFacadeImpl facade = new AttendanceFacadeImpl(recordRepository, sessionRepository, mock(ml.kalanblowso.attendance.application.port.in.AbsenceUseCase.class));
         AttendanceSessionId sessionId = new AttendanceSessionId(UUID.randomUUID());
         when(sessionRepository.existsById(sessionId)).thenReturn(false);
 

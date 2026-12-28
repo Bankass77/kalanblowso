@@ -7,6 +7,7 @@ import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelRepo
 import ml.kalanblowso.academicstructure.application.port.output.ProgramLevelSubjectRepository;
 import ml.kalanblowso.academicstructure.application.port.output.ProgramRepository;
 import ml.kalanblowso.academicstructure.application.port.output.SubjectRepository;
+import ml.kalanblowso.academicstructure.api.SubjectTimetableUsagePort;
 import ml.kalanblowso.academicstructure.domain.model.Program;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevel;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevelSubject;
@@ -30,9 +31,10 @@ class ProgrammeInputPortSubjectCoefficientTest {
     private final ProgramLevelRepository programLevelRepository = mock(ProgramLevelRepository.class);
     private final ProgramLevelSubjectRepository plsRepository = mock(ProgramLevelSubjectRepository.class);
     private final SubjectRepository subjectRepository = mock(SubjectRepository.class);
+    private final SubjectTimetableUsagePort subjectTimetableUsagePort = mock(SubjectTimetableUsagePort.class);
 
     private final ProgrammeInputPort service = new ProgrammeInputPort(
-            programRepository, programLevelRepository, plsRepository, subjectRepository);
+            programRepository, programLevelRepository, plsRepository, subjectRepository, subjectTimetableUsagePort);
 
     private static final UUID ETAB = UUID.fromString("11111111-1111-1111-1111-111111111001");
     private static final UUID ETAB_B = UUID.fromString("22222222-2222-2222-2222-222222222222");
@@ -141,6 +143,19 @@ class ProgrammeInputPortSubjectCoefficientTest {
         assertThatThrownBy(() -> service.supprimerMatiere(SUBJECT_ID))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("liee");
+        verify(subjectRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void supprimerMatiere_utiliseeParCreneau_refuse() {
+        Subject s = unSubject(true);
+        when(subjectRepository.findById(SUBJECT_ID)).thenReturn(Optional.of(s));
+        when(plsRepository.existsBySubjectId(SUBJECT_ID)).thenReturn(false);
+        when(subjectTimetableUsagePort.isUsedByTimetable(SUBJECT_ID)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.supprimerMatiere(SUBJECT_ID))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("creneau");
         verify(subjectRepository, never()).deleteById(any());
     }
 

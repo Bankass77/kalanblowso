@@ -1,0 +1,37 @@
+    <div class="page">
+      <div class="page__header">
+        <h2>{{ title }}</h2>
+        <p class="muted">Aucune donnée disponible.</p>
+      </div>
+
+      <div class="card" *ngIf="canEdit">
+        <h3>Ajouter</h3>
+        <form class="grid" (ngSubmit)="add()" #f="ngForm">
+          <label *ngFor="let field of fields">{{ field.label }}
+            <select *ngIf="field.type==='select'" [(ngModel)]="draft[field.key]" [name]="field.key" [required]="!!field.required">
+              <option value="">Sélectionner...</option>
+              <option *ngFor="let opt of field.options" [value]="opt">{{ opt }}</option>
+            </select>
+            <input *ngIf="field.type!=='select'" [(ngModel)]="draft[field.key]" [name]="field.key"
+                   [type]="field.type" [placeholder]="field.placeholder || ''"
+                   [required]="!!field.required" [attr.pattern]="field.pattern || null" />
+          </label>
+          <div class="actions full">
+            <button type="submit" [disabled]="f.invalid">Enregistrer</button>
+            <span class="error" *ngIf="error">{{ error }}</span>
+            <span class="ok" *ngIf="message">{{ message }}</span>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <table class="table">
+          <thead><tr><th *ngFor="let c of columns">{{ c }}</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let row of rows">
+              <td *ngFor="let c of columns">{{ row[c] }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>

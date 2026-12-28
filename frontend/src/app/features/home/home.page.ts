@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { DashboardCardComponent } from '../../shared/dashboard-card.component';
-import { TimetableCardComponent } from './timetable-card.component';
+import { TimetableCardComponent } from '../timetable/timetable-card';
 import { LearnerContextService } from '../../core/learner-context.service';
 import { RoleService } from '../../core/role.service';
 import { CardConfig } from '../../core/role-config';
@@ -69,55 +69,10 @@ const CARD_DEMO: Record<string, string[]> = {
   selector: 'app-home-page',
   standalone: true,
   imports: [CommonModule, RouterLink, DashboardCardComponent, TimetableCardComponent],
-  template: `
-    <div class="dashboard">
-      <section class="dashboard__header">
-        <div>
-          <h2 class="dashboard__title">{{ roleTitle() }}</h2>
-          <p class="dashboard__subtitle">Vue d'ensemble selon votre profil.</p>
-        </div>
-        <div class="view-toggle" *ngIf="showViewToggle()" aria-label="Mode d'affichage">
-          <button type="button" [class.active]="viewMode()==='day'" (click)="viewMode.set('day')">Jour</button>
-          <button type="button" [class.active]="viewMode()==='period'" (click)="viewMode.set('period')">Période</button>
-        </div>
-      </section>
-      <div class="cards">
-        <ng-container *ngFor="let card of visibleCards()">
-          <app-timetable-card
-            *ngIf="card.title === 'Emploi du temps' || card.title === 'Mes cours du jour'; else genericCard"
-            [learnerId]="selectedLearnerId()">
-          </app-timetable-card>
-          <ng-template #genericCard>
-            <app-dashboard-card [title]="card.title">
-              <p class="card-desc">{{ card.description }}</p>
-              <ul class="demo-list">
-                <li *ngFor="let line of linesFor(card.title)">{{ line }}</li>
-              </ul>
-              <p class="action">
-                <a *ngIf="routeFor(card.title) as r" [routerLink]="r">{{ card.action }}</a>
-                <span *ngIf="!routeFor(card.title)">{{ card.action }}</span>
-              </p>
-            </app-dashboard-card>
-          </ng-template>
-        </ng-container>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .dashboard { display: grid; gap: 20px; }
-    .dashboard__header { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px; display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; }
-    .dashboard__title { margin: 0; color: #1f5eff; font-size: 28px; }
-    .dashboard__subtitle { margin: 6px 0 0; color: #555; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    .card-desc { margin: 0; color: #444; font-size: 14px; }
-    .demo-list { margin: 0; padding-left: 18px; color: #333; font-size: 14px; display:grid; gap:6px; }
-    .action { margin: 0; color: #1f5eff; font-size: 14px; font-weight: 600; }
-    .action a { color: #1f5eff; text-decoration: none; }
-    .view-toggle { display:flex; gap:8px; }
-    .view-toggle button { min-height:40px; padding:8px 14px; border:1px solid #cfd7e3; background:#fff; border-radius:8px; cursor:pointer; }
-    .view-toggle button.active { background:#1f5eff; color:#fff; border-color:#1f5eff; }
-  `]
+  templateUrl: './home.page.html',
+  styleUrl: './home.page.scss'
 })
+
 export class HomePage implements OnInit {
   private readonly learnerContext = inject(LearnerContextService);
   private readonly roleService = inject(RoleService);
@@ -137,10 +92,10 @@ export class HomePage implements OnInit {
   ngOnInit(): void {
     const role = this.roleService.currentRole;
     if (role === 'ADMIN' || role === 'VIE_SCOLAIRE') {
-      this.http.get<any>('/api/attendance/summary').subscribe({ next: v => this.summary.set({ ...(this.summary() ?? {}), ...v }), error: () => {} });
+      this.http.get<any>('/bff/api/attendance/summary').subscribe({ next: v => this.summary.set({ ...(this.summary() ?? {}), ...v }), error: () => {} });
     }
     if (role === 'ADMIN') {
-      this.http.get<any[]>('/api/1/users').subscribe({ next: users => this.summary.set({ ...(this.summary() ?? {}), users: users.length }), error: () => {} });
+      this.http.get<any[]>('/bff/api/1/users').subscribe({ next: users => this.summary.set({ ...(this.summary() ?? {}), users: users.length }), error: () => {} });
     }
     const learnerId = this.selectedLearnerId();
     if ((role === 'ELEVE' || role === 'PARENT') && learnerId && learnerId !== 'null' && learnerId !== 'undefined') {

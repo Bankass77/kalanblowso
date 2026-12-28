@@ -84,7 +84,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Order(2)
+    @Order(4)
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
         http
                 .securityMatcher("/api/**")
@@ -100,7 +100,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Order(3)
+    @Order(5)
     public SecurityFilterChain denyByDefaultSecurityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)

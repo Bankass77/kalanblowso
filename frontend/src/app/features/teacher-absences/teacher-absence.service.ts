@@ -14,12 +14,12 @@ export interface TeacherAbsenceView {
 @Injectable({ providedIn: 'root' })
 export class TeacherAbsenceService {
   private readonly http = inject(HttpClient);
-  listAll(): Observable<TeacherAbsenceView[]> { return this.http.get<TeacherAbsenceView[]>('/api/teacher-absences'); }
+  listAll(): Observable<TeacherAbsenceView[]> { return this.http.get<TeacherAbsenceView[]>('/bff/api/teacher-absences'); }
   declare(payload: { teacherId: string; startDate: string; endDate: string; reason: string }): Observable<unknown> {
-    return this.http.post('/api/teacher-absences', payload);
+    return this.http.post('/bff/api/teacher-absences', payload);
   }
   updateStatus(id: string, status: string): Observable<unknown> {
-    return this.http.patch(`/api/teacher-absences/${id}/status?status=${encodeURIComponent(status)}`, {});
+    return this.http.patch(`/bff/api/teacher-absences/${id}/status?status=${encodeURIComponent(status)}`, {});
   }
-  remove(id: string): Observable<unknown> { return this.http.delete(`/api/teacher-absences/${id}`); }
+  remove(id: string): Observable<unknown> { return this.http.delete(`/bff/api/teacher-absences/${id}`); }
 }

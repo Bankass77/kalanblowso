@@ -104,4 +104,31 @@ public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssig
     public List<Timetable> findByRoomIdAndDayDate(String roomId, LocalDate dayDate) {
         return timetableJpaRepository.findByRoomIdAndDayDate(roomId, dayDate).stream().map(TimetableJpaEntity::toDomaine).toList();
     }
+
+    @Override
+    public List<Timetable> findByRoomIdIgnoreCaseAndDayDate(String roomId, LocalDate dayDate) {
+        if (roomId == null) return List.of();
+        return timetableJpaRepository.findByRoomIdIgnoreCaseAndDayDate(roomId, dayDate).stream().map(TimetableJpaEntity::toDomaine).toList();
+    }
+
+    @Override
+    public Optional<Timetable> findTimetableById(UUID id) {
+        return timetableJpaRepository.findById(id).map(TimetableJpaEntity::toDomaine);
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        timetableJpaRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Timetable> findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(UUID classId, LocalDate from, LocalDate to) {
+        return timetableJpaRepository.findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(classId, from, to)
+                .stream().map(TimetableJpaEntity::toDomaine).toList();
+    }
+
+    @Override
+    public Optional<Timetable> findByReplacesSlotId(UUID replacedSlotId) {
+        return timetableJpaRepository.findByReplacesSlotId(replacedSlotId).map(TimetableJpaEntity::toDomaine);
+    }
 }

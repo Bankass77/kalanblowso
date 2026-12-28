@@ -13,4 +13,12 @@ public interface AcademicStructureFacade {
     Optional<SchoolClassView> findSchoolClass(SchoolClassId id);
 
     List<SchoolClassView> findClassesByEtablissement(UUID etablissementId, UUID schoolYearId);
+
+    Optional<SubjectScheduleView> findSubjectScheduleInfo(UUID subjectId);
+
+    Optional<SchoolClassView> findSchoolClassById(UUID id);
+
+    boolean schoolClassExists(UUID classId);
+
+    Optional<ClassCapacityView> findClassCapacityForUpdate(UUID classId);
 }

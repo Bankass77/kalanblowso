@@ -12,7 +12,7 @@ import { AuthErrorStateService } from './core/auth-error-state.service';
     @if (authErrorState.sessionRefused(); as refused) {
       <div class="session-refused-banner" role="alert">
         <span>{{ refused.message }}</span>
-        <a [href]="refused.loginUrl">Se reconnecter</a>
+        <a [href]="refused.loginUrl" (click)="clearSessionRefused()">Se reconnecter</a>
       </div>
     }
     <app-shell
@@ -40,6 +40,11 @@ export class App {
   readonly learnerContext = inject(LearnerContextService);
   readonly authErrorState = inject(AuthErrorStateService);
   readonly user = signal<CurrentUser | null>(null);
+
+  clearSessionRefused(): void {
+    try { sessionStorage.removeItem('bff.auth.redirected'); } catch {}
+    this.authErrorState.clear();
+  }
 
   ngOnInit(): void {
     this.auth.me().subscribe({ next: u => this.user.set(u), error: () => this.user.set(null) });

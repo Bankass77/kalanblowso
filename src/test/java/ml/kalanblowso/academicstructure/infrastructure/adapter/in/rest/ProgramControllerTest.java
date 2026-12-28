@@ -4,7 +4,7 @@ import ml.kalanblowso.academicstructure.application.usecases.ConfigureProgramUse
 import ml.kalanblowso.academicstructure.domain.model.Program;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevel;
 import ml.kalanblowso.academicstructure.domain.vo.ProgramId;
-import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
+import ml.kalanblowso.academicstructure.api.EstablishmentAccessPort;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 class ProgramControllerTest {
 
     private final ConfigureProgramUseCase useCase = mock(ConfigureProgramUseCase.class);
-    private final EstablishmentPerimeterApi perimeterApi = mock(EstablishmentPerimeterApi.class);
+    private final EstablishmentAccessPort perimeterApi = mock(EstablishmentAccessPort.class);
     private final ProgramController controller = new ProgramController(useCase, perimeterApi);
 
     @BeforeEach

@@ -13,6 +13,6 @@ export class EstablishmentService {
   private readonly http = inject(HttpClient);
 
   list(): Observable<EstablishmentView[]> {
-    return this.http.get<EstablishmentView[]>('/api/establishments');
+    return this.http.get<EstablishmentView[]>('/bff/api/establishments');
   }
 }

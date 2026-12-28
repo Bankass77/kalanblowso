@@ -24,7 +24,7 @@ export interface UpdateUserPayload {
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = '/api/1/users';
+  private readonly apiUrl = '/bff/api/1/users';
 
   getUsers(): Observable<UserView[]> {
     return this.http.get<UserView[]>(this.apiUrl);

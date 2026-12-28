@@ -2,12 +2,17 @@ package ml.kalanblowso.academicstructure.infrastructure.adapter.in.rest;
 
 import ml.kalanblowso.academicstructure.api.AcademicStructureFacade;
 import ml.kalanblowso.academicstructure.api.SchoolClassView;
+import ml.kalanblowso.academicstructure.api.SubjectScheduleView;
+import ml.kalanblowso.academicstructure.api.ClassCapacityView;
+import ml.kalanblowso.academicstructure.infrastructure.adapter.out.persistence.jpa.entity.SchoolClassEntity;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import ml.kalanblowso.academicstructure.application.port.output.SubjectRepository;
 import ml.kalanblowso.academicstructure.application.usecases.SchoolClassQueryUseCase;
 import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
 import ml.kalanblowso.academicstructure.infrastructure.adapter.out.mapper.SchoolClassMapper;
-import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
-import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
-import ml.kalanblowso.identityaccess.domain.vo.AccountId;
+import ml.kalanblowso.academicstructure.api.EstablishmentAccessNotFoundException;
+import ml.kalanblowso.academicstructure.api.EstablishmentAccessPort;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -27,12 +32,18 @@ import java.util.UUID;
 public class AcademicStructureAdapter implements AcademicStructureFacade {
 
     private final SchoolClassQueryUseCase schoolClassQueryUseCase;
-    private final EstablishmentPerimeterApi establishmentPerimeterApi;
+    private final EstablishmentAccessPort establishmentAccessPort;
+    private final SubjectRepository subjectRepository;
+    private final EntityManager entityManager;
 
     public AcademicStructureAdapter(SchoolClassQueryUseCase schoolClassQueryUseCase,
-                                    EstablishmentPerimeterApi establishmentPerimeterApi) {
+                                    EstablishmentAccessPort establishmentAccessPort,
+                                    SubjectRepository subjectRepository,
+                                    EntityManager entityManager) {
         this.schoolClassQueryUseCase = schoolClassQueryUseCase;
-        this.establishmentPerimeterApi = establishmentPerimeterApi;
+        this.establishmentAccessPort = establishmentAccessPort;
+        this.subjectRepository = subjectRepository;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -41,10 +52,33 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     }
 
     @Override
+    public Optional<SchoolClassView> findSchoolClassById(@NonNull UUID id) {
+        return findSchoolClass(new SchoolClassId(id));
+    }
+
+    @Override
     public List<SchoolClassView> findClassesByEtablissement(@NonNull UUID etablissementId, @NonNull UUID schoolYearId) {
         List<ml.kalanblowso.academicstructure.domain.model.SchoolClass> classes =
                 schoolClassQueryUseCase.findClassesByEtablissement(etablissementId, schoolYearId);
         return classes.stream().map(SchoolClassMapper.INSTANCE::toView).toList();
+    }
+
+    @Override
+    public Optional<SubjectScheduleView> findSubjectScheduleInfo(@NonNull UUID subjectId) {
+        return subjectRepository.findById(subjectId)
+                .map(s -> new SubjectScheduleView(s.id(), s.etablissementId(), s.actif()));
+    }
+
+    @Override
+    public boolean schoolClassExists(@NonNull UUID classId) {
+        return entityManager.find(SchoolClassEntity.class, classId) != null;
+    }
+
+    @Override
+    public Optional<ClassCapacityView> findClassCapacityForUpdate(@NonNull UUID classId) {
+        SchoolClassEntity entity = entityManager.find(SchoolClassEntity.class, classId, LockModeType.PESSIMISTIC_WRITE);
+        if (entity == null) return Optional.empty();
+        return Optional.of(new ClassCapacityView(entity.getId(), entity.getCapacity()));
     }
 
     @GetMapping
@@ -65,8 +99,8 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
         return ResponseEntity.ok(SchoolClassMapper.INSTANCE.toView(found.get()));
     }
 
-    @ExceptionHandler(EstablishmentPerimeterNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handlePerimeterNotFound(EstablishmentPerimeterNotFoundException ex) {
+    @ExceptionHandler(EstablishmentAccessNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handlePerimeterNotFound(EstablishmentAccessNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Ressource introuvable"));
     }
@@ -77,9 +111,14 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Accès refusé"));
     }
 
+    @ExceptionHandler(ml.kalanblowso.academicstructure.api.EstablishmentAccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handlePerimeterDenied(ml.kalanblowso.academicstructure.api.EstablishmentAccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Accès refusé"));
+    }
+
     private void assertPerimeter(String etablissementId) {
-        UUID accountId = currentAccountId();
-        establishmentPerimeterApi.assertCanAccess(accountId, etablissementId);
+        establishmentAccessPort.assertCanAccess(currentAccountId(), etablissementId);
     }
 
     private UUID currentAccountId() {
@@ -88,14 +127,15 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
             throw new AccessDeniedException("Non authentifié");
         }
         Object principal = auth.getPrincipal();
-        if (principal instanceof AccountId aid) {
-            return aid.getId();
+        if (principal instanceof UserDetails ud) {
+            try { return UUID.fromString(ud.getUsername()); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
         }
-        String raw = principal instanceof UserDetails ud ? ud.getUsername() : principal.toString();
         try {
-            return UUID.fromString(raw);
-        } catch (Exception e) {
-            throw new AccessDeniedException("Sujet invalide");
-        }
+            java.lang.reflect.Method m = principal.getClass().getMethod("getId");
+            Object id = m.invoke(principal);
+            if (id instanceof UUID uuid) return uuid;
+        } catch (Exception ignored) { }
+        String raw = principal.toString();
+        try { return UUID.fromString(raw); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
     }
 }

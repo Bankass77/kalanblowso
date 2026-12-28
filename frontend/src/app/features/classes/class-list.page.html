@@ -1,0 +1,98 @@
+    <div class="page">
+      <div class="page__header">
+        <h2>Classes et matières</h2>
+        <p class="muted">Gestion des classes (niveau programme choisi par l'admin).</p>
+      </div>
+
+      <p class="feedback feedback--success" *ngIf="message">{{ message }}</p>
+      <p class="feedback feedback--error" *ngIf="error">{{ error }}</p>
+
+      <div class="card">
+        <div class="row">
+          <label style="min-width:280px">Établissement
+            <p-select [options]="establishmentOptions" [(ngModel)]="filters.establishmentId" optionLabel="label" optionValue="id"
+              placeholder="Sélectionner un établissement" (onChange)="onEstablishmentChange()" [style]="{'width':'100%'}" />
+          </label>
+          <label style="min-width:280px">Année scolaire
+            <p-select [options]="schoolYearOptions" [(ngModel)]="filters.schoolYearId" optionLabel="label" optionValue="id"
+              placeholder="Sélectionner une année scolaire" [style]="{'width':'100%'}" />
+          </label>
+          <div class="actions"><p-button label="Charger" icon="pi pi-search" (onClick)="loadAll()" size="small" /></div>
+        </div>
+        <p class="empty" *ngIf="establishments.length === 0 && establishmentsLoaded">Aucun établissement disponible.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Rubriques">
+        <button type="button" class="tab-btn" [class.active]="tab==='classes'" (click)="tab='classes'">Classes</button>
+        <button type="button" class="tab-btn" [class.active]="tab==='matieres'" (click)="tab='matieres'">Matières</button>
+        <button type="button" class="tab-btn" [class.active]="tab==='inscriptions'" (click)="tab='inscriptions'">Inscriptions</button>
+        <button type="button" class="tab-btn" [class.active]="tab==='groupes'" (click)="tab='groupes'">Groupes pédagogiques</button>
+      </div>
+
+      <div class="card" *ngIf="tab==='classes'">
+        <h3>Classes</h3>
+
+        <form class="row" (ngSubmit)="saveClass()" *ngIf="isAdmin && filters.establishmentId && filters.schoolYearId">
+          <label>Code <input pInputText [(ngModel)]="classForm.codeClasse" name="ccode" required /></label>
+          <label style="max-width:110px">Niveau (ordre) <input pInputText type="number" [(ngModel)]="classForm.niveauOrdre" name="cordre" required /></label>
+          <label style="max-width:110px">Capacité <input pInputText type="number" min="1" max="32" [(ngModel)]="classForm.capacite" name="ccap" required /></label>
+          <label style="min-width:200px">Programme
+            <p-select [options]="programOptions" [(ngModel)]="selectedProgramId" name="cprog" optionLabel="label" optionValue="id" placeholder="(aucun)" (onChange)="loadLevels()" [style]="{'width':'100%'}" />
+          </label>
+          <label style="min-width:200px">Niveau programme
+            <p-select [options]="levelOptions" [(ngModel)]="classForm.programLevelId" name="clevel" optionLabel="label" optionValue="id" placeholder="(non défini)" [style]="{'width':'100%'}" />
+          </label>
+          <label class="check" *ngIf="editingClassId" style="padding-top:22px"><p-checkbox [(ngModel)]="classForm.actif" name="cactif" [binary]="true" inputId="cactif" /> <span>Actif</span></label>
+          <div class="actions">
+            <p-button [label]="editingClassId ? 'Enregistrer' : 'Créer la classe'" icon="pi pi-check" type="submit" size="small" />
+            <p-button label="Annuler" severity="secondary" size="small" *ngIf="editingClassId" (onClick)="cancelEdit()" />
+          </div>
+        </form>
+
+        <p class="empty" *ngIf="!filters.schoolYearId || !filters.establishmentId">Sélectionnez un établissement et une année scolaire puis chargez.</p>
+        <p-table [value]="classes" *ngIf="classes.length>0" size="small" [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr><th>Code</th><th>Ordre</th><th>Capacité</th><th>Niveau programme</th><th>Statut</th><th *ngIf="isAdmin">Actions</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-c>
+            <tr>
+              <td>{{c.codeClasse}}</td><td>{{c.niveauOrdre}}</td><td>{{c.capacite}}</td>
+              <td>{{ levelLabel(c.programLevelId) }}</td>
+              <td><p-tag [value]="c.actif ? 'Active' : 'Inactive'" [severity]="c.actif ? 'success' : 'secondary'" /></td>
+              <td *ngIf="isAdmin"><p-button label="Modifier" icon="pi pi-pencil" severity="secondary" size="small" [text]="true" (onClick)="startEdit(c)" /></td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <p class="empty" *ngIf="filters.schoolYearId && filters.establishmentId && classes.length===0 && loaded">Aucune classe trouvée pour ce contexte.</p>
+      </div>
+
+      <div class="card" *ngIf="tab==='matieres'">
+        <h3>Matières</h3>
+        <p class="empty">Gérez les matières depuis l'écran "Matières et coefficients".</p>
+      </div>
+
+      <div class="card" *ngIf="tab==='inscriptions'">
+        <h3>Inscriptions</h3>
+        <p class="muted">Utilisez l'écran "Inscriptions" pour la gestion administrative des dossiers.</p>
+      </div>
+
+      <div class="card" *ngIf="tab==='groupes'">
+        <h3>Groupes pédagogiques</h3>
+        <label style="max-width:320px">Classe
+          <p-select [options]="classOptions" [(ngModel)]="selectedClassId" optionLabel="label" optionValue="id" placeholder="Sélectionner une classe" (onChange)="loadGroups()" [style]="{'width':'100%'}" />
+        </label>
+        <form class="row" (ngSubmit)="createGroup()" *ngIf="isAdmin && selectedClassId">
+          <label>Code <input pInputText [(ngModel)]="newGroup.code" name="gcode" required /></label>
+          <label>Libellé <input pInputText [(ngModel)]="newGroup.libelle" name="glibelle" required /></label>
+          <div class="actions"><p-button label="Créer le groupe" icon="pi pi-plus" type="submit" size="small" /></div>
+        </form>
+        <p-table [value]="groups" *ngIf="groups.length>0" size="small">
+          <ng-template pTemplate="header"><tr><th>Code</th><th>Libellé</th><th>Statut</th></tr></ng-template>
+          <ng-template pTemplate="body" let-g>
+            <tr><td>{{g.code}}</td><td>{{g.libelle}}</td><td><p-tag [value]="g.actif ? 'Actif' : 'Inactif'" [severity]="g.actif ? 'success' : 'secondary'" /></td></tr>
+          </ng-template>
+        </p-table>
+        <p class="empty" *ngIf="selectedClassId && groups.length===0 && groupsLoaded">Aucun groupe pédagogique pour cette classe.</p>
+        <p class="empty" *ngIf="!selectedClassId">Sélectionnez une classe pour consulter les groupes.</p>
+      </div>
+    </div>

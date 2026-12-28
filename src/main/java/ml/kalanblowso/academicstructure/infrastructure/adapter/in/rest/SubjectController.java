@@ -4,9 +4,11 @@ import ml.kalanblowso.academicstructure.application.command.CreateSubjectCmd;
 import ml.kalanblowso.academicstructure.application.command.UpdateSubjectCmd;
 import ml.kalanblowso.academicstructure.application.usecases.ConfigureProgramUseCase;
 import ml.kalanblowso.academicstructure.domain.model.Subject;
-import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
-import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
-import ml.kalanblowso.identityaccess.domain.vo.AccountId;
+import ml.kalanblowso.academicstructure.api.EstablishmentAccessPort;
+import ml.kalanblowso.academicstructure.api.EstablishmentAccessNotFoundException;
+import ml.kalanblowso.academicstructure.api.EstablishmentAccessDeniedException;
+
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -27,12 +29,12 @@ import java.util.UUID;
 public class SubjectController {
 
     private final ConfigureProgramUseCase configureProgramUseCase;
-    private final EstablishmentPerimeterApi establishmentPerimeterApi;
+    private final EstablishmentAccessPort establishmentAccessPort;
 
     public SubjectController(ConfigureProgramUseCase configureProgramUseCase,
-                             EstablishmentPerimeterApi establishmentPerimeterApi) {
+                             EstablishmentAccessPort establishmentAccessPort) {
         this.configureProgramUseCase = configureProgramUseCase;
-        this.establishmentPerimeterApi = establishmentPerimeterApi;
+        this.establishmentAccessPort = establishmentAccessPort;
     }
 
     @GetMapping
@@ -97,10 +99,17 @@ public class SubjectController {
         }
     }
 
-    @ExceptionHandler(EstablishmentPerimeterNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handlePerimeterNotFound(EstablishmentPerimeterNotFoundException ex) {
+
+    @ExceptionHandler(EstablishmentAccessNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handlePerimeterNotFound(EstablishmentAccessNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Ressource introuvable"));
+    }
+
+    @ExceptionHandler(EstablishmentAccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handlePerimeterDenied(EstablishmentAccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Accès refusé"));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -129,24 +138,25 @@ public class SubjectController {
 
     private void assertPerimeter(String etablissementId) {
         UUID accountId = currentAccountId();
-        establishmentPerimeterApi.assertCanAccess(accountId, etablissementId);
+        establishmentAccessPort.assertCanAccess(accountId, etablissementId);
     }
 
     private UUID currentAccountId() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getPrincipal() == null) {
-            throw new AccessDeniedException("Non authentifie");
+            throw new AccessDeniedException("Non authentifié");
         }
         Object principal = auth.getPrincipal();
-        if (principal instanceof AccountId aid) {
-            return aid.getId();
+        if (principal instanceof UserDetails ud) {
+            try { return UUID.fromString(ud.getUsername()); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
         }
-        String raw = principal instanceof UserDetails ud ? ud.getUsername() : principal.toString();
         try {
-            return UUID.fromString(raw);
-        } catch (Exception e) {
-            throw new AccessDeniedException("Sujet invalide");
-        }
+            java.lang.reflect.Method m = principal.getClass().getMethod("getId");
+            Object id = m.invoke(principal);
+            if (id instanceof UUID uuid) return uuid;
+        } catch (Exception ignored) { }
+        String raw = principal.toString();
+        try { return UUID.fromString(raw); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
     }
 
     private LinkedHashMap<String, Object> toMap(Subject s) {

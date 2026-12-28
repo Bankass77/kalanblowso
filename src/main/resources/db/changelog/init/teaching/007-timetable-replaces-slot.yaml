@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-timetable-replaces-slot
+      author: kalanblowso
+      comment: Ajoute replaces_slot_id pour lier un creneau de remplacement au creneau remplace
+      changes:
+        - addColumn:
+            tableName: timetable
+            columns:
+              - column:
+                  name: replaces_slot_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+        - addForeignKeyConstraint:
+            baseTableName: timetable
+            baseColumnNames: replaces_slot_id
+            referencedTableName: timetable
+            referencedColumnNames: id
+            constraintName: fk_timetable_replaces_slot
+            onDelete: RESTRICT
+        - addUniqueConstraint:
+            tableName: timetable
+            columnNames: replaces_slot_id
+            constraintName: uk_timetable_replaces_slot
+      rollback:
+        - dropUniqueConstraint:
+            tableName: timetable
+            constraintName: uk_timetable_replaces_slot
+        - dropForeignKeyConstraint:
+            baseTableName: timetable
+            constraintName: fk_timetable_replaces_slot
+        - dropColumn:
+            tableName: timetable
+            columnName: replaces_slot_id

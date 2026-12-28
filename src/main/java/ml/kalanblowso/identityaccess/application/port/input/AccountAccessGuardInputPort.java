@@ -1,5 +1,9 @@
 package ml.kalanblowso.identityaccess.application.port.input;
 
+import ml.kalanblowso.identityaccess.api.AccountAccessGuard;
+import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
+import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
+import ml.kalanblowso.identityaccess.api.LearnerEstablishmentPort;
 import ml.kalanblowso.identityaccess.application.port.output.AccountRepository;
 import ml.kalanblowso.identityaccess.application.port.output.RoleAssignmentRepository;
 import ml.kalanblowso.identityaccess.domain.model.Account;
@@ -20,13 +24,19 @@ public class AccountAccessGuardInputPort implements AccountAccessGuard {
     private final AccountRepository accountRepository;
     private final RoleAssignmentRepository roleAssignmentRepository;
     private final StudentRegistryFacade studentRegistryFacade;
+    private final EstablishmentPerimeterApi establishmentPerimeterApi;
+    private final LearnerEstablishmentPort learnerEstablishmentPort;
 
     public AccountAccessGuardInputPort(AccountRepository accountRepository,
                                        RoleAssignmentRepository roleAssignmentRepository,
-                                       StudentRegistryFacade studentRegistryFacade) {
+                                       StudentRegistryFacade studentRegistryFacade,
+                                       EstablishmentPerimeterApi establishmentPerimeterApi,
+                                       LearnerEstablishmentPort learnerEstablishmentPort) {
         this.accountRepository = accountRepository;
         this.roleAssignmentRepository = roleAssignmentRepository;
         this.studentRegistryFacade = studentRegistryFacade;
+        this.establishmentPerimeterApi = establishmentPerimeterApi;
+        this.learnerEstablishmentPort = learnerEstablishmentPort;
     }
 
     @Override
@@ -34,7 +44,14 @@ public class AccountAccessGuardInputPort implements AccountAccessGuard {
         Account account = resolveAccount(subject);
         String role = resolveRole(account.id());
         if ("ADMIN".equalsIgnoreCase(role) || "VIE_SCOLAIRE".equalsIgnoreCase(role)) {
+            assertLearnerInAccountPerimeter(account.id(), learnerId);
             return;
+        }
+        if ("ELEVE".equalsIgnoreCase(role) || "STUDENT".equalsIgnoreCase(role)) {
+            if (isSelfLearner(account, learnerId)) {
+                return;
+            }
+            throw new SecurityException("Acces refuse au learner " + learnerId);
         }
         if (!isLinkedLearner(account, learnerId)) {
             throw new SecurityException("Acces refuse au learner " + learnerId);
@@ -48,14 +65,18 @@ public class AccountAccessGuardInputPort implements AccountAccessGuard {
         if (!"ELEVE".equalsIgnoreCase(role) && !"STUDENT".equalsIgnoreCase(role)) {
             throw new SecurityException("Ecriture reservee a l'eleve");
         }
-        if (!isLinkedLearner(account, learnerId)) {
+        if (!isSelfLearner(account, learnerId)) {
             throw new SecurityException("Acces refuse au learner " + learnerId);
         }
     }
 
-    private boolean isLinkedLearner(String subject, UUID learnerId) {
-        Account account = resolveAccount(subject);
-        return isLinkedLearner(account, learnerId);
+    private boolean isSelfLearner(Account account, UUID learnerId) {
+        if (account.personRef() == null || account.personRef().id() == null) {
+            return false;
+        }
+        return studentRegistryFacade.findLearnerByPersonRef(account.personRef().type(), account.personRef().id())
+                .map(v -> learnerId.equals(v.id()))
+                .orElse(false);
     }
 
     private boolean isLinkedLearner(Account account, UUID learnerId) {
@@ -64,6 +85,13 @@ public class AccountAccessGuardInputPort implements AccountAccessGuard {
         }
         List<LearnerView> learners = studentRegistryFacade.findLearnersForGuardian(account.personRef().type(), account.personRef().id());
         return learners.stream().anyMatch(l -> learnerId.equals(l.id()));
+    }
+
+    private void assertLearnerInAccountPerimeter(AccountId accountId, UUID learnerId) {
+        // 404 si hors périmètre établissement (règle demandée)
+        UUID establishmentId = learnerEstablishmentPort.findEstablishmentIdForLearner(learnerId)
+                .orElseThrow(() -> new EstablishmentPerimeterNotFoundException("Learner hors périmètre"));
+        establishmentPerimeterApi.assertCanAccess(accountId.getId(), establishmentId.toString());
     }
 
     private Account resolveAccount(String subject) {

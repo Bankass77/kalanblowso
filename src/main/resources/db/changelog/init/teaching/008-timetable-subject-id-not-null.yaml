@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-timetable-subject-id-not-null
+      author: kalanblowso
+      comment: Rend subject_id obligatoire sur timetable (T2.3, après backfill 006)
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - sqlCheck:
+            expectedResult: "0"
+            sql: "SELECT COUNT(*) FROM timetable WHERE subject_id IS NULL"
+      changes:
+        - addNotNullConstraint:
+            tableName: timetable
+            columnName: subject_id
+            columnDataType: uuid
+      rollback:
+        - dropNotNullConstraint:
+            tableName: timetable
+            columnName: subject_id
+            columnDataType: uuid

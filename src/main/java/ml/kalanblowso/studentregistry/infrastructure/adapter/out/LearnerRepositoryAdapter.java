@@ -46,6 +46,11 @@ public class LearnerRepositoryAdapter implements LearnerRepository, GuardianRepo
     }
 
     @Override
+    public Optional<Learner> findByPersonId(UUID personId) {
+        return learnerJpaRepository.findByPersonneId(personId).map(this::toDomaine);
+    }
+
+    @Override
     public List<Learner> findAllByIds(Collection<UUID> ids) {
         if (ids == null || ids.isEmpty()) {
             return List.of();

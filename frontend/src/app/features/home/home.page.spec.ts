@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { HomePage } from './home.page';
 import { LearnerContextService } from '../../core/learner-context.service';
-import { TimetableApi } from './timetable.api';
+import { TimetableApi } from '../timetable/timetable.api';
 import { RoleService } from '../../core/role.service';
 
 describe('HomePage', () => {

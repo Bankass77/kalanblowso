@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Service
 @Transactional(readOnly = true)
-public class TimetableQueryInputPort implements GetDayScheduleUseCase {
+public class TimetableQueryInputPort implements GetDayScheduleUseCase, GetClassScheduleUseCase {
 
     private final TimetableRepository timetableRepository;
 
@@ -22,6 +22,22 @@ public class TimetableQueryInputPort implements GetDayScheduleUseCase {
     @Override
     public List<TimetableSlotView> getDaySchedule(UUID classId, LocalDate date) {
         return timetableRepository.findByClassIdAndDayDateOrderByStartTimeAsc(classId, date).stream()
+                .map(t -> new TimetableSlotView(
+                        t.id(),
+                        t.startTime(),
+                        t.endTime(),
+                        t.subjectLabel(),
+                        t.teacherId(),
+                        t.roomId(),
+                        t.status() == null ? null : t.status().name(),
+                        t.movedNote()
+                ))
+                .toList();
+    }
+
+    @Override
+    public List<TimetableSlotView> getClassSchedule(UUID classId, LocalDate from, LocalDate to) {
+        return timetableRepository.findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(classId, from, to).stream()
                 .map(t -> new TimetableSlotView(
                         t.id(),
                         t.startTime(),

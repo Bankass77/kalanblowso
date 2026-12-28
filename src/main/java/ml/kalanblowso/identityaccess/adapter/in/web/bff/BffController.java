@@ -55,15 +55,18 @@ public class BffController {
     private static final String KEY_SUB = "bff.sub";
 
     private final String baseUrl;
+    private final String serverBaseUrl;
     private final String clientId;
     private final String clientSecret;
     private final RestClient restClient = RestClient.create();
 
     public BffController(
             @Value("${app.bff.base-url:http://localhost:8080}") String baseUrl,
+            @Value("${app.bff.server-base-url:${app.security.issuer-uri:http://localhost:8080}}") String serverBaseUrl,
             @Value("${app.bff.client-id:kalanblowso-bff}") String clientId,
             @Value("${app.bff.client-secret:}") String clientSecret) {
         this.baseUrl = baseUrl;
+        this.serverBaseUrl = serverBaseUrl;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
     }
@@ -128,9 +131,9 @@ public class BffController {
             return ResponseEntity.status(502).contentType(MediaType.TEXT_PLAIN)
                     .body("Provider injoignable.");
         }
-        storeTokens(session, tokens);
-        // Anti-fixation : nouvel id de session apres authentification complete.
+        // Anti-fixation : nouvel id de session avant stockage des jetons.
         request.changeSessionId();
+        storeTokens(session, tokens);
         return ResponseEntity.status(302).location(URI.create(sanitizeReturnTo(returnTo))).build();
     }
 
@@ -174,6 +177,29 @@ public class BffController {
         return ResponseEntity.ok().contentType(MediaType.TEXT_PLAIN).body("Déconnecté.");
     }
 
+    record ResolvedToken(String accessToken, ResponseEntity<?> error) {
+        boolean valid() { return accessToken != null; }
+    }
+
+    ResolvedToken resolveAccessToken(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        String accessToken = session == null ? null : (String) session.getAttribute(KEY_ACCESS);
+        if (accessToken == null) {
+            return new ResolvedToken(null, ResponseEntity.status(401).body(Map.of("authenticated", false)));
+        }
+        if (isExpired(accessToken)) {
+            ResponseEntity<Map<String, Object>> refreshFailure = tryRefresh(session, request);
+            if (refreshFailure != null) {
+                return new ResolvedToken(null, refreshFailure);
+            }
+            accessToken = (String) session.getAttribute(KEY_ACCESS);
+        }
+        if (accessToken == null) {
+            return new ResolvedToken(null, ResponseEntity.status(401).body(Map.of("authenticated", false)));
+        }
+        return new ResolvedToken(accessToken, null);
+    }
+
     /** @return une reponse d'echec a renvoyer, ou null si le refresh a reussi. */
     private ResponseEntity<Map<String, Object>> tryRefresh(HttpSession session, HttpServletRequest request) {
         String refreshToken = (String) session.getAttribute(KEY_REFRESH);
@@ -206,7 +232,7 @@ public class BffController {
         }
     }
 
-    private JsonNode exchangeToken(Map<String, String> form) {
+    JsonNode exchangeToken(Map<String, String> form) {
         StringBuilder body = new StringBuilder();
         form.forEach((name, value) -> {
             if (!body.isEmpty()) {
@@ -217,7 +243,7 @@ public class BffController {
         String basic = Base64.getEncoder().encodeToString(
                 (clientId + ":" + clientSecret).getBytes(StandardCharsets.UTF_8));
         return restClient.post()
-                .uri(baseUrl + "/oauth2/token")
+                .uri(serverBaseUrl + "/oauth2/token")
                 .header(HttpHeaders.AUTHORIZATION, "Basic " + basic)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(body.toString())
@@ -225,7 +251,7 @@ public class BffController {
                 .body(JsonNode.class);
     }
 
-    private void storeTokens(HttpSession session, JsonNode tokens) {
+    void storeTokens(HttpSession session, JsonNode tokens) {
         session.setAttribute(KEY_ACCESS, tokens.get("access_token").asString());
         JsonNode refresh = tokens.get("refresh_token");
         session.setAttribute(KEY_REFRESH, refresh == null ? null : refresh.asString());

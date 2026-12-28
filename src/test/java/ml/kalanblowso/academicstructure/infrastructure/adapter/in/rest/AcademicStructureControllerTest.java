@@ -1,9 +1,11 @@
 package ml.kalanblowso.academicstructure.infrastructure.adapter.in.rest;
 
+import ml.kalanblowso.academicstructure.application.port.output.SubjectRepository;
+import jakarta.persistence.EntityManager;
 import ml.kalanblowso.academicstructure.application.usecases.SchoolClassQueryUseCase;
 import ml.kalanblowso.academicstructure.domain.model.SchoolClass;
 import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
-import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
+import ml.kalanblowso.academicstructure.api.EstablishmentAccessPort;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,8 +24,10 @@ class AcademicStructureControllerTest {
     private static final UUID ETABLISSEMENT_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
     private final SchoolClassQueryUseCase queryUseCase = mock(SchoolClassQueryUseCase.class);
-    private final EstablishmentPerimeterApi perimeterApi = mock(EstablishmentPerimeterApi.class);
-    private final AcademicStructureAdapter adapter = new AcademicStructureAdapter(queryUseCase, perimeterApi);
+    private final EstablishmentAccessPort perimeterApi = mock(EstablishmentAccessPort.class);
+    private final SubjectRepository subjectRepository = mock(SubjectRepository.class);
+    private final EntityManager entityManager = mock(EntityManager.class);
+    private final AcademicStructureAdapter adapter = new AcademicStructureAdapter(queryUseCase, perimeterApi, subjectRepository, entityManager);
 
     @BeforeEach
     void setUp() {

@@ -1,0 +1,92 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-timetable-subject-id
+      author: kalanblowso
+      comment: Ajoute subject_id sur timetable et backfill depuis subject_label (meme etablissement)
+      changes:
+        - addColumn:
+            tableName: timetable
+            columns:
+              - column:
+                  name: subject_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+        - sql:
+            comment: Backfill subject_id via correspondance libelle/code normalise dans le meme etablissement que la classe
+            sql: |
+              UPDATE timetable t
+              SET subject_id = matched.subject_id
+              FROM (
+                SELECT t2.id AS timetable_id, MIN(s.id::text)::uuid AS subject_id, COUNT(*) AS match_count
+                FROM timetable t2
+                JOIN school_class sc ON sc.id = t2.class_id
+                JOIN subject s ON s.etablissement_id = sc.etablissement_id
+                WHERE t2.subject_id IS NULL
+                  AND t2.subject_label IS NOT NULL
+                  AND btrim(t2.subject_label) <> ''
+                  AND (
+                    lower(btrim(s.libelle)) = lower(btrim(t2.subject_label))
+                    OR lower(btrim(s.code)) = lower(btrim(t2.subject_label))
+                  )
+                GROUP BY t2.id
+                HAVING COUNT(*) = 1
+              ) matched
+              WHERE t.id = matched.timetable_id;
+        - sql:
+            comment: Echoue si des creneaux avec libelle restent non resolus (mapping ambigu ou matiere manquante)
+            splitStatements: false
+            stripComments: false
+            sql: |
+              DO $$
+              DECLARE
+                unresolved_count integer;
+                unresolved_samples text;
+              BEGIN
+                SELECT COUNT(*)
+                INTO unresolved_count
+                FROM timetable t
+                WHERE t.subject_id IS NULL
+                  AND t.subject_label IS NOT NULL
+                  AND btrim(t.subject_label) <> '';
+
+                IF unresolved_count > 0 THEN
+                  SELECT string_agg(sample, ' | ')
+                  INTO unresolved_samples
+                  FROM (
+                    SELECT DISTINCT (btrim(t.subject_label) || ' [class=' || t.class_id::text || ']') AS sample
+                    FROM timetable t
+                    WHERE t.subject_id IS NULL
+                      AND t.subject_label IS NOT NULL
+                      AND btrim(t.subject_label) <> ''
+                    ORDER BY 1
+                    LIMIT 10
+                  ) s;
+
+                  RAISE EXCEPTION 'Migration 006-timetable-subject-id: % creneau(x) non resolu(s) (subject_label sans matiere correspondante unique dans l''etablissement): %',
+                    unresolved_count, COALESCE(unresolved_samples, '');
+                END IF;
+              END $$;
+        - createIndex:
+            tableName: timetable
+            indexName: idx_timetable_subject
+            columns:
+              - column:
+                  name: subject_id
+        - addForeignKeyConstraint:
+            baseTableName: timetable
+            baseColumnNames: subject_id
+            referencedTableName: subject
+            referencedColumnNames: id
+            constraintName: fk_timetable_subject
+            onDelete: RESTRICT
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: timetable
+            constraintName: fk_timetable_subject
+        - dropIndex:
+            tableName: timetable
+            indexName: idx_timetable_subject
+        - dropColumn:
+            tableName: timetable
+            columnName: subject_id

@@ -1,0 +1,6 @@
+    .page{display:grid;gap:16px} h2{margin:0;color:#1f5eff} .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px} label{display:grid;gap:6px;font-size:14px;font-weight:600}
+    input{padding:10px;border:1px solid #cfd7e3;border-radius:8px} button{min-height:40px;padding:8px 14px;border:none;border-radius:8px;background:#1f5eff;color:#fff;cursor:pointer;margin-top:12px}
+    .table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid #eef0f3;text-align:left}
+    .actions{display:flex;gap:8px} .secondary{background:#eef2f7;color:#1a1a1a} .danger{background:#d93025}
+    .feedback{margin:0;padding:10px 12px;border-radius:8px}.success{background:#e8f5e9;color:#1e7a3a}.error{background:#fdecea;color:#b42318}.empty{color:#666}

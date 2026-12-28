@@ -1,10 +1,12 @@
 package ml.kalanblowso.academicstructure.domain.model;
 
+import java.util.UUID;
+
 /**
  * Salle physique.
  */
 public record Classroom(
-        java.util.UUID id,
+        UUID id,
         String code,
         String nom,
         Integer capacite,

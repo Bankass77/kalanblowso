@@ -1,0 +1,141 @@
+    <div class="page">
+      <div class="page__header">
+        <h2>Gestion des inscriptions</h2>
+        <p class="muted">Dossiers administratifs : création (PENDING), validation (ACTIVE), annulation, affectation. Données réelles.</p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><span class="kpi__label">Validées</span><strong>{{ total(validated) }}</strong></div>
+        <div class="kpi"><span class="kpi__label">En attente</span><strong>{{ total(pending) }}</strong></div>
+        <div class="kpi"><span class="kpi__label">Taux validation</span><strong>{{ rate() }}%</strong></div>
+      </div>
+
+      <div class="card">
+        <h3>Contexte</h3>
+        <form class="row" (ngSubmit)="loadAll()">
+          <label>Année scolaire
+            <select [(ngModel)]="schoolYearId" name="schoolYearId" required>
+              <option value="">Sélectionner une année</option>
+              <option *ngFor="let y of schoolYears" [value]="y.id">{{ y.libelle }}{{ y.actif ? ' (active)' : '' }}</option>
+            </select>
+          </label>
+          <label>Établissement (pour charger les classes)
+            <select [(ngModel)]="establishmentId" name="establishmentId">
+              <option value="">Sélectionner un établissement</option>
+              <option *ngFor="let e of establishments" [value]="e.id">{{ e.nom }} ({{ e.code }})</option>
+            </select>
+          </label>
+          <button type="submit" [disabled]="loadingStats || !schoolYearId">{{ loadingStats ? 'Chargement...' : 'Charger' }}</button>
+        </form>
+        <p class="error" *ngIf="statsError">{{ statsError }}</p>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <h3>Validées (ACTIVE) par classe</h3>
+          <table class="table"><thead><tr><th>Classe</th><th>Effectif</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let r of validated"><td>{{className(r.classId)}}</td><td>{{r.total}}</td></tr>
+              <tr *ngIf="!loadingStats && validated.length===0"><td colspan="2" class="empty">Aucune inscription validée pour ce contexte.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>En attente (PENDING) par classe</h3>
+          <table class="table"><thead><tr><th>Classe</th><th>Dossiers</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let r of pending"><td>{{className(r.classId)}}</td><td>{{r.total}}</td></tr>
+              <tr *ngIf="!loadingStats && pending.length===0"><td colspan="2" class="empty">Aucun dossier en attente.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Répartition filles / garçons (agrégat, inscriptions validées)</h3>
+        <p class="muted">Donnée agrégée uniquement (aucune liste nominative). Catégories : F / M / Non renseigné.</p>
+        <div class="kpis">
+          <div class="kpi"><span class="kpi__label">Filles</span><strong>{{ sexTotal('F') }}</strong></div>
+          <div class="kpi"><span class="kpi__label">Garçons</span><strong>{{ sexTotal('M') }}</strong></div>
+          <div class="kpi"><span class="kpi__label">Non renseigné</span><strong>{{ sexTotal('NON_RENSEIGNE') }}</strong></div>
+        </div>
+        <table class="table" *ngIf="sexRows().length > 0">
+          <thead><tr><th>Classe</th><th>Filles</th><th>Garçons</th><th>Non renseigné</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let r of sexRows()">
+              <td>{{className(r.classId)}}</td><td>{{r.f}}</td><td>{{r.m}}</td><td>{{r.nr}}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="empty" *ngIf="sexRows().length===0">Aucune donnée de répartition pour ce contexte.</p>
+      </div>
+
+      <div class="card">
+        <h3>Créer un dossier d'inscription</h3>
+        <form class="grid" (ngSubmit)="confirmCreate()" #f="ngForm">
+          <label>Élève
+            <select [(ngModel)]="learnerId" name="learnerId" required>
+              <option value="">Sélectionner un élève</option>
+              <option *ngFor="let l of learners" [value]="l.id">{{ l.matricule }} - {{ l.nom }} {{ l.prenoms }}</option>
+            </select>
+          </label>
+          <label>Année scolaire
+            <select [(ngModel)]="schoolYearId" name="schoolYearId2" required>
+              <option value="">Sélectionner une année</option>
+              <option *ngFor="let y of schoolYears" [value]="y.id">{{ y.libelle }}</option>
+            </select>
+          </label>
+          <div class="full recap" *ngIf="learnerId && schoolYearId">
+            <strong>Récapitulatif :</strong> créer un dossier PENDING pour {{ learnerLabel(learnerId) }} sur {{ yearLabel(schoolYearId) }}.
+          </div>
+          <div class="actions full">
+            <button type="submit" [disabled]="f.invalid || creating">{{ creating ? 'Création...' : 'Créer le dossier (PENDING)' }}</button>
+            <span class="ok" *ngIf="message">{{ message }}</span>
+            <span class="error" *ngIf="error">{{ error }}</span>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Dossiers d'inscription</h3>
+        <p class="muted" *ngIf="!schoolYearId">Sélectionnez une année scolaire puis chargez.</p>
+        <table class="table" *ngIf="schoolYearId">
+          <thead><tr><th>Élève</th><th>Statut</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let e of enrollments">
+              <td>{{ learnerLabel(e.learnerId) }}</td>
+              <td>{{ e.status }}</td>
+              <td>{{ e.dateInscription }}</td>
+              <td class="actions">
+                <button type="button" class="secondary" (click)="validate(e.id)" [disabled]="acting || e.status!=='PENDING'">Valider</button>
+                <button type="button" class="secondary" (click)="cancel(e.id)" [disabled]="acting || (e.status!=='PENDING' && e.status!=='ACTIVE')">Annuler</button>
+              </td>
+            </tr>
+            <tr *ngIf="enrollments.length===0"><td colspan="4" class="empty">Aucun dossier pour ce filtre.</td></tr>
+          </tbody>
+        </table>
+        <p class="ok" *ngIf="actionMessage">{{ actionMessage }}</p>
+        <p class="error" *ngIf="actionError">{{ actionError }}</p>
+      </div>
+
+      <div class="card">
+        <h3>Affecter un élève à une classe</h3>
+        <form class="grid" #g="ngForm">
+          <label>Inscription (ACTIVE)
+            <select [(ngModel)]="enrollmentId" name="enrollmentId">
+              <option value="">Sélectionner une inscription</option>
+              <option *ngFor="let e of activeEnrollments()" [value]="e.id">{{ learnerLabel(e.learnerId) }} - {{ e.dateInscription }}</option>
+            </select>
+          </label>
+          <label>Classe
+            <select [(ngModel)]="classId" name="classId">
+              <option value="">Sélectionner une classe</option>
+              <option *ngFor="let c of classes" [value]="c.id">{{ c.codeClasse }} (cap. {{ c.capacite }})</option>
+            </select>
+          </label>
+          <div class="actions full">
+            <button type="button" (click)="assign()" [disabled]="!enrollmentId || !classId || acting">Affecter à la classe</button>
+          </div>
+        </form>
+      </div>
+    </div>

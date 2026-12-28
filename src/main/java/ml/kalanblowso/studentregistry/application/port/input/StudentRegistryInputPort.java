@@ -67,4 +67,11 @@ public class StudentRegistryInputPort implements StudentRegistryUseCase, ml.kala
                         .toList())
                 .orElseGet(List::of);
     }
+
+    @Override
+    public java.util.Optional<ml.kalanblowso.studentregistry.api.LearnerView> findLearnerByPersonRef(String type, UUID id) {
+        // Lien ELEVE (self) : le personRef du compte pointe vers la personne du learner.
+        return learnerRepository.findByPersonId(id)
+                .map(l -> new ml.kalanblowso.studentregistry.api.LearnerView(l.id().getId(), l.matricule(), l.statutActif()));
+    }
 }

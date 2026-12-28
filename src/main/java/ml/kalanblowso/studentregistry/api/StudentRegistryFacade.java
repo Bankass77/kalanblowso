@@ -12,4 +12,5 @@ import java.util.UUID;
 public interface StudentRegistryFacade {
     LearnerId creerLearner(CreateLearnerCmd cmd);
     List<LearnerView> findLearnersForGuardian(String type, UUID id);
+    java.util.Optional<LearnerView> findLearnerByPersonRef(String type, UUID id);
 }
