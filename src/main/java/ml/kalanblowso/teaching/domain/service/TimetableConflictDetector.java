@@ -30,7 +30,7 @@ public final class TimetableConflictDetector {
             }
         }
         for (Timetable other : sameRoom) {
-            if (conflictsWith(candidate, other)) {
+            if (conflictsWith(candidate, other) && sameRoomId(candidate.roomId(), other.roomId())) {
                 conflicts.add("Conflit salle: la salle est déjà réservée sur ce créneau.");
                 break;
             }
@@ -43,6 +43,11 @@ public final class TimetableConflictDetector {
         if (other.isCancelled() || other.isMoved()) return false;
         if (candidate.isCancelled() || candidate.isMoved()) return false;
         return overlaps(candidate, other);
+    }
+
+    static boolean sameRoomId(String a, String b) {
+        if (a == null || b == null) return false;
+        return a.trim().equalsIgnoreCase(b.trim());
     }
 
     static boolean overlaps(Timetable a, Timetable b) {

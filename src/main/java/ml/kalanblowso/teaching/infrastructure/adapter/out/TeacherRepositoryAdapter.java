@@ -106,6 +106,12 @@ public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssig
     }
 
     @Override
+    public List<Timetable> findByRoomIdIgnoreCaseAndDayDate(String roomId, LocalDate dayDate) {
+        if (roomId == null) return List.of();
+        return timetableJpaRepository.findByRoomIdIgnoreCaseAndDayDate(roomId, dayDate).stream().map(TimetableJpaEntity::toDomaine).toList();
+    }
+
+    @Override
     public Optional<Timetable> findTimetableById(UUID id) {
         return timetableJpaRepository.findById(id).map(TimetableJpaEntity::toDomaine);
     }

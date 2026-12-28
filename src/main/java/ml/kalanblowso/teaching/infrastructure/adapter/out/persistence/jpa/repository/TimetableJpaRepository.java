@@ -16,6 +16,7 @@ public interface TimetableJpaRepository extends JpaRepository<TimetableJpaEntity
     List<TimetableJpaEntity> findByClassIdAndDayDateOrderByStartTimeAsc(UUID classId, LocalDate dayDate);
     List<TimetableJpaEntity> findByTeacherIdAndDayDate(UUID teacherId, LocalDate dayDate);
     List<TimetableJpaEntity> findByRoomIdAndDayDate(String roomId, LocalDate dayDate);
+    List<TimetableJpaEntity> findByRoomIdIgnoreCaseAndDayDate(String roomId, LocalDate dayDate);
     List<TimetableJpaEntity> findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(UUID classId, LocalDate from, LocalDate to);
     Optional<TimetableJpaEntity> findByReplacesSlotId(UUID replacesSlotId);
 }

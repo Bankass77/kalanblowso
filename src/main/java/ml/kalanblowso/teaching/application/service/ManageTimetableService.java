@@ -137,7 +137,7 @@ public class ManageTimetableService {
                 candidate,
                 timetableRepository.findByClassIdAndDayDateOrderByStartTimeAsc(candidate.classId(), candidate.dayDate()),
                 timetableRepository.findByTeacherIdAndDayDate(candidate.teacherId(), candidate.dayDate()),
-                timetableRepository.findByRoomIdAndDayDate(candidate.roomId(), candidate.dayDate())
+                timetableRepository.findByRoomIdIgnoreCaseAndDayDate(candidate.roomId(), candidate.dayDate())
         );
         if (!conflicts.isEmpty()) {
             throw new IllegalStateException(String.join(" ", conflicts));
