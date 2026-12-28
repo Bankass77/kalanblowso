@@ -11,58 +11,10 @@ interface Field { key: string; label: string; type: 'text' | 'date' | 'select'; 
   selector: 'app-placeholder-page',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  template: `
-    <div class="page">
-      <div class="page__header">
-        <h2>{{ title }}</h2>
-        <p class="muted">Données de démonstration pour test.</p>
-      </div>
-
-      <div class="card" *ngIf="canEdit">
-        <h3>Ajouter</h3>
-        <form class="grid" (ngSubmit)="add()" #f="ngForm">
-          <label *ngFor="let field of fields">{{ field.label }}
-            <select *ngIf="field.type==='select'" [(ngModel)]="draft[field.key]" [name]="field.key" [required]="!!field.required">
-              <option value="">Sélectionner...</option>
-              <option *ngFor="let opt of field.options" [value]="opt">{{ opt }}</option>
-            </select>
-            <input *ngIf="field.type!=='select'" [(ngModel)]="draft[field.key]" [name]="field.key"
-                   [type]="field.type" [placeholder]="field.placeholder || ''"
-                   [required]="!!field.required" [attr.pattern]="field.pattern || null" />
-          </label>
-          <div class="actions full">
-            <button type="submit" [disabled]="f.invalid">Enregistrer</button>
-            <span class="error" *ngIf="error">{{ error }}</span>
-            <span class="ok" *ngIf="message">{{ message }}</span>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
-        <table class="table">
-          <thead><tr><th *ngFor="let c of columns">{{ c }}</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let row of rows">
-              <td *ngFor="let c of columns">{{ row[c] }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .page{display:grid;gap:16px} .page__header h2,h3{margin:0;color:#1f5eff} .muted{margin:6px 0 0;color:#555}
-    .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;overflow:auto;display:grid;gap:12px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-    label{display:grid;gap:6px;font-size:14px;font-weight:600}
-    input,select{padding:10px;border:1px solid #cfd7e3;border-radius:8px;min-height:40px}
-    button{min-height:40px;padding:8px 14px;border:none;border-radius:8px;background:#1f5eff;color:#fff;cursor:pointer;width:fit-content}
-    button[disabled]{opacity:.5;cursor:not-allowed}
-    .table{width:100%;border-collapse:collapse} th,td{padding:10px 8px;border-bottom:1px solid #eef0f3;text-align:left;font-size:14px}
-    th{color:#333} .ok{color:#1e7a3a;font-size:14px} .error{color:#b42318;font-size:14px}
-    .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap} .full{grid-column:1/-1}
-  `]
+  templateUrl: './placeholder.page.html',
+  styleUrl: './placeholder.page.scss'
 })
+
 export class PlaceholderPage {
   private readonly route = inject(ActivatedRoute);
   private readonly roleService = inject(RoleService);
