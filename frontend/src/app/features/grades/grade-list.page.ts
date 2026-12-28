@@ -18,11 +18,7 @@ export class GradeListComponent {
   private readonly fb = inject(FormBuilder);
   message = '';
   formError = '';
-  rows: GradeRow[] = [
-    { eleve: 'Fanny PARENT', matiere: 'Mathématiques', evaluation: 'Contrôle 1', note: '15/20' },
-    { eleve: 'Fanny PARENT', matiere: 'Français', evaluation: 'Dictée', note: '12/20' },
-    { eleve: 'Fanny PARENT', matiere: 'Anglais', evaluation: 'Test oral', note: '14/20' },
-  ];
+  rows: GradeRow[] = [];
   form = this.fb.group({
     eleve: ['', Validators.required],
     matiere: ['', Validators.required],
