@@ -26,7 +26,7 @@ class BffApiProxyControllerTest {
     void forwardsApiRequestWithBearerTokenFromBffSession() throws Exception {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        BffController bffController = new BffController("http://backend", "client", "secret");
+        BffController bffController = new BffController("http://backend", "http://backend", "client", "secret");
         BffApiProxyController controller = new BffApiProxyController(bffController, builder, "http://backend");
         MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).build();
 

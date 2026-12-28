@@ -55,15 +55,18 @@ public class BffController {
     private static final String KEY_SUB = "bff.sub";
 
     private final String baseUrl;
+    private final String serverBaseUrl;
     private final String clientId;
     private final String clientSecret;
     private final RestClient restClient = RestClient.create();
 
     public BffController(
             @Value("${app.bff.base-url:http://localhost:8080}") String baseUrl,
+            @Value("${app.bff.server-base-url:${app.security.issuer-uri:http://localhost:8080}}") String serverBaseUrl,
             @Value("${app.bff.client-id:kalanblowso-bff}") String clientId,
             @Value("${app.bff.client-secret:}") String clientSecret) {
         this.baseUrl = baseUrl;
+        this.serverBaseUrl = serverBaseUrl;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
     }
@@ -240,7 +243,7 @@ public class BffController {
         String basic = Base64.getEncoder().encodeToString(
                 (clientId + ":" + clientSecret).getBytes(StandardCharsets.UTF_8));
         return restClient.post()
-                .uri(baseUrl + "/oauth2/token")
+                .uri(serverBaseUrl + "/oauth2/token")
                 .header(HttpHeaders.AUTHORIZATION, "Basic " + basic)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(body.toString())
