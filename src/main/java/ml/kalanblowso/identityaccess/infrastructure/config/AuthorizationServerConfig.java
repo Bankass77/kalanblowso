@@ -271,22 +271,13 @@ public class AuthorizationServerConfig {
     public SecurityFilterChain loginSecurityFilterChain(
             HttpSecurity http, RequestCache requestCache,
            AuthenticationManager authenticationManager) throws Exception {
-        org.springframework.security.web.csrf.CookieCsrfTokenRepository csrfRepo =
-                org.springframework.security.web.csrf.CookieCsrfTokenRepository.withHttpOnlyFalse();
-        csrfRepo.setHeaderName("X-CSRF-TOKEN");
-        org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler csrfHandler =
-                new org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler();
         http.authenticationManager(authenticationManager)
-                // Pages de login (AS) et endpoints BFF navigateur (D-S3) :
-                // acces libre au niveau chaine, controles applicatifs dans
-                // les controleurs (state single-use, session BFF, CSRF actif).
-                .securityMatcher("/login", "/login/**", "/bff/**")
+                .securityMatcher("/login", "/login/**")
                 .requestCache(cache -> cache.requestCache(requestCache))
-                .csrf(csrf -> csrf.csrfTokenRepository(csrfRepo).csrfTokenRequestHandler(csrfHandler))
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll())
-                // Regeneration de l'id de session apres authentification
-                // (anti-fixation, phase 2 : aucun token navigateur) puis reprise
-                // de la requete d'autorisation sauvegardee, defaut "/".
+                // Regeneration explicite de l'id de session apres authentification
+                // (anti-fixation). Ne pas retirer : requis par les tests et la securite.
+                .sessionManagement(session -> session.sessionFixation().changeSessionId())
                 .formLogin(form -> form.loginPage("/login").permitAll()
                         .successHandler((request, response, authentication) -> {
                             if (request.getSession(false) != null) {
@@ -300,6 +291,26 @@ public class AuthorizationServerConfig {
                                 response.sendRedirect(request.getContextPath() + "/");
                             }
                         }));
+        return http.build();
+    }
+
+    /**
+     * Chaine BFF navigateur (D-S3) : endpoints /bff/** avec session et CSRF
+     * cookie (SPA). Separee de /login pour ne pas alterer la protection
+     * fixation de session du flux d'authentification.
+     */
+    @Bean
+    @Order(3)
+    public SecurityFilterChain bffSecurityFilterChain(HttpSecurity http) throws Exception {
+        org.springframework.security.web.csrf.CookieCsrfTokenRepository csrfRepo =
+                org.springframework.security.web.csrf.CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfRepo.setHeaderName("X-CSRF-TOKEN");
+        org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler csrfHandler =
+                new org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler();
+        http
+                .securityMatcher("/bff/**")
+                .csrf(csrf -> csrf.csrfTokenRepository(csrfRepo).csrfTokenRequestHandler(csrfHandler))
+                .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll());
         return http.build();
     }
 

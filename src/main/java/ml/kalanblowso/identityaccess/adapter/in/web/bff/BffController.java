@@ -131,9 +131,9 @@ public class BffController {
             return ResponseEntity.status(502).contentType(MediaType.TEXT_PLAIN)
                     .body("Provider injoignable.");
         }
-        storeTokens(session, tokens);
-        // Anti-fixation : nouvel id de session apres authentification complete.
+        // Anti-fixation : nouvel id de session avant stockage des jetons.
         request.changeSessionId();
+        storeTokens(session, tokens);
         return ResponseEntity.status(302).location(URI.create(sanitizeReturnTo(returnTo))).build();
     }
 
@@ -232,7 +232,7 @@ public class BffController {
         }
     }
 
-    private JsonNode exchangeToken(Map<String, String> form) {
+    JsonNode exchangeToken(Map<String, String> form) {
         StringBuilder body = new StringBuilder();
         form.forEach((name, value) -> {
             if (!body.isEmpty()) {
@@ -251,7 +251,7 @@ public class BffController {
                 .body(JsonNode.class);
     }
 
-    private void storeTokens(HttpSession session, JsonNode tokens) {
+    void storeTokens(HttpSession session, JsonNode tokens) {
         session.setAttribute(KEY_ACCESS, tokens.get("access_token").asString());
         JsonNode refresh = tokens.get("refresh_token");
         session.setAttribute(KEY_REFRESH, refresh == null ? null : refresh.asString());
