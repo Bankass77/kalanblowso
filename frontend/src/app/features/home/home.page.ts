@@ -137,10 +137,10 @@ export class HomePage implements OnInit {
   ngOnInit(): void {
     const role = this.roleService.currentRole;
     if (role === 'ADMIN' || role === 'VIE_SCOLAIRE') {
-      this.http.get<any>('/api/attendance/summary').subscribe({ next: v => this.summary.set({ ...(this.summary() ?? {}), ...v }), error: () => {} });
+      this.http.get<any>('/bff/api/attendance/summary').subscribe({ next: v => this.summary.set({ ...(this.summary() ?? {}), ...v }), error: () => {} });
     }
     if (role === 'ADMIN') {
-      this.http.get<any[]>('/api/1/users').subscribe({ next: users => this.summary.set({ ...(this.summary() ?? {}), users: users.length }), error: () => {} });
+      this.http.get<any[]>('/bff/api/1/users').subscribe({ next: users => this.summary.set({ ...(this.summary() ?? {}), users: users.length }), error: () => {} });
     }
     const learnerId = this.selectedLearnerId();
     if ((role === 'ELEVE' || role === 'PARENT') && learnerId && learnerId !== 'null' && learnerId !== 'undefined') {

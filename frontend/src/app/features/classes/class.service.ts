@@ -12,7 +12,7 @@ export interface ClassView {
 @Injectable({ providedIn: 'root' })
 export class ClassService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = '/api/1/school-classes';
+  private readonly apiUrl = '/bff/api/1/school-classes';
 
   getClasses(): Promise<ClassView[]> {
     return (this.http.get<ClassView[]>(this.apiUrl).toPromise() ?? Promise.resolve([])) as Promise<ClassView[]>;

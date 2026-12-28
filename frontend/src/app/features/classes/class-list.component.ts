@@ -189,7 +189,7 @@ export class ClassListComponent implements OnInit {
 
   private loadSchoolYears() {
     if (!this.filters.establishmentId) return;
-    this.http.get<Array<{id: string; libelle: string; actif: boolean}>>(`/api/school-years?etablissementId=${encodeURIComponent(this.filters.establishmentId)}`)
+    this.http.get<Array<{id: string; libelle: string; actif: boolean}>>(`/bff/api/school-years?etablissementId=${encodeURIComponent(this.filters.establishmentId)}`)
       .subscribe({
         next: ys => {
           this.schoolYears = ys;
@@ -205,23 +205,23 @@ export class ClassListComponent implements OnInit {
   loadClasses() {
     this.loaded = false;
     if (!this.filters.schoolYearId || !this.filters.establishmentId) { this.classes = []; return; }
-    this.http.get<ClassOption[]>(`/api/school-classes?establishmentId=${encodeURIComponent(this.filters.establishmentId)}&schoolYearId=${encodeURIComponent(this.filters.schoolYearId)}`)
+    this.http.get<ClassOption[]>(`/bff/api/school-classes?establishmentId=${encodeURIComponent(this.filters.establishmentId)}&schoolYearId=${encodeURIComponent(this.filters.schoolYearId)}`)
       .subscribe({ next: r => { this.classes = r; this.loaded = true; this.groups = []; this.groupsLoaded = false; }, error: () => { this.classes = []; this.loaded = true; this.error = 'Impossible de charger les classes.'; } });
   }
   loadPrograms() {
     if (!this.filters.establishmentId) { this.programs = []; return; }
-    this.http.get<ProgramRow[]>(`/api/programs?etablissementId=${encodeURIComponent(this.filters.establishmentId)}`)
+    this.http.get<ProgramRow[]>(`/bff/api/programs?etablissementId=${encodeURIComponent(this.filters.establishmentId)}`)
       .subscribe({ next: r => { this.programs = r; this.loadAllLevels(); }, error: () => { this.programs = []; } });
   }
   loadAllLevels() {
     this.allLevels = [];
     for (const p of this.programs) {
-      this.http.get<LevelRow[]>(`/api/programs/${p.id}/levels`).subscribe({ next: ls => { this.allLevels = [...this.allLevels, ...ls]; } });
+      this.http.get<LevelRow[]>(`/bff/api/programs/${p.id}/levels`).subscribe({ next: ls => { this.allLevels = [...this.allLevels, ...ls]; } });
     }
   }
   loadLevels() {
     if (!this.selectedProgramId) { this.levels = []; this.classForm.programLevelId = ''; return; }
-    this.http.get<LevelRow[]>(`/api/programs/${this.selectedProgramId}/levels`).subscribe({ next: r => this.levels = r });
+    this.http.get<LevelRow[]>(`/bff/api/programs/${this.selectedProgramId}/levels`).subscribe({ next: r => this.levels = r });
   }
   levelLabel(id?: string | null) {
     if (!id) return '(non défini)';
@@ -232,13 +232,13 @@ export class ClassListComponent implements OnInit {
     this.message = ''; this.error = '';
     const payload = { etablissementId: this.filters.establishmentId, codeClasse: this.classForm.codeClasse, niveauOrdre: Number(this.classForm.niveauOrdre), schoolYearId: this.filters.schoolYearId, capacite: Number(this.classForm.capacite), programLevelId: this.classForm.programLevelId || null, actif: this.classForm.actif };
     if (this.editingClassId) {
-      this.http.put(`/api/school-classes/${this.editingClassId}`, payload).subscribe({
+      this.http.put(`/bff/api/school-classes/${this.editingClassId}`, payload).subscribe({
         next: () => { this.message = 'Classe modifiée.'; this.cancelEdit(); this.loadClasses(); },
         error: (e) => this.error = e?.error?.detail || e?.error?.message || 'Modification impossible.'
       });
       return;
     }
-    this.http.post('/api/school-classes', payload).subscribe({
+    this.http.post('/bff/api/school-classes', payload).subscribe({
       next: () => { this.message = 'Classe créée.'; this.classForm = { codeClasse: '', niveauOrdre: 6, capacite: 32, actif: true, programLevelId: '' }; this.loadClasses(); },
       error: (e) => this.error = e?.error?.detail || e?.error?.message || 'Création impossible.'
     });
@@ -255,12 +255,12 @@ export class ClassListComponent implements OnInit {
   loadGroups() {
     this.groupsLoaded = false; this.message = ''; this.error = '';
     if (!this.selectedClassId) { this.groups = []; return; }
-    this.http.get<GroupRow[]>(`/api/pedagogical-groups?schoolClassId=${encodeURIComponent(this.selectedClassId)}`)
+    this.http.get<GroupRow[]>(`/bff/api/pedagogical-groups?schoolClassId=${encodeURIComponent(this.selectedClassId)}`)
       .subscribe({ next: r => { this.groups = r; this.groupsLoaded = true; }, error: () => { this.groups = []; this.groupsLoaded = true; } });
   }
   createGroup() {
     this.message = ''; this.error = '';
-    this.http.post('/api/pedagogical-groups', { schoolClassId: this.selectedClassId, code: this.newGroup.code, libelle: this.newGroup.libelle })
+    this.http.post('/bff/api/pedagogical-groups', { schoolClassId: this.selectedClassId, code: this.newGroup.code, libelle: this.newGroup.libelle })
       .subscribe({
         next: () => { this.message = 'Groupe créé.'; this.newGroup = { code: '', libelle: '' }; this.loadGroups(); },
         error: (e) => { this.error = e?.error?.detail || e?.error?.message || 'Échec de création du groupe.'; }

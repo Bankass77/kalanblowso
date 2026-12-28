@@ -164,7 +164,7 @@ export class ProgramListComponent implements OnInit {
   loadPrograms() {
     this.clearMessages();
     if (!this.etablissementId.trim()) { this.programs = []; this.loaded = false; return; }
-    this.http.get<ProgramRow[]>(`/api/programs?etablissementId=${encodeURIComponent(this.etablissementId.trim())}`)
+    this.http.get<ProgramRow[]>(`/bff/api/programs?etablissementId=${encodeURIComponent(this.etablissementId.trim())}`)
       .subscribe({
         next: r => { this.programs = r; this.loaded = true; this.levels = []; this.selectedProgram = null; },
         error: () => { this.errorMessage = 'Impossible de charger les programmes.'; this.loaded = true; }
@@ -175,7 +175,7 @@ export class ProgramListComponent implements OnInit {
     this.clearMessages();
     if (!this.etablissementId.trim() && !this.editingProgramId) { this.errorMessage = "L'établissement est obligatoire."; return; }
     if (this.editingProgramId) {
-      this.http.put(`/api/programs/${this.editingProgramId}`, {
+      this.http.put(`/bff/api/programs/${this.editingProgramId}`, {
         code: this.programForm.code, nom: this.programForm.nom,
         etablissementId: this.selectedProgram?.etablissementId ?? this.etablissementId.trim(),
         actif: this.programForm.actif
@@ -185,7 +185,7 @@ export class ProgramListComponent implements OnInit {
       });
       return;
     }
-    this.http.post(`/api/programs`, { code: this.programForm.code, nom: this.programForm.nom, etablissementId: this.etablissementId.trim() })
+    this.http.post(`/bff/api/programs`, { code: this.programForm.code, nom: this.programForm.nom, etablissementId: this.etablissementId.trim() })
       .subscribe({
         next: () => { this.successMessage = 'Programme créé.'; this.programForm = { code: '', nom: '', actif: true }; this.loadPrograms(); },
         error: (e) => this.errorMessage = this.messageFrom(e, 'La création du programme a échoué.')
@@ -198,7 +198,7 @@ export class ProgramListComponent implements OnInit {
   deleteProgram(p: ProgramRow) {
     this.clearMessages();
     if (!confirm(`Supprimer le programme "${p.code}" ?`)) return;
-    this.http.delete(`/api/programs/${p.id}`).subscribe({
+    this.http.delete(`/bff/api/programs/${p.id}`).subscribe({
       next: () => { this.successMessage = 'Programme supprimé.'; if (this.selectedProgram?.id === p.id) { this.selectedProgram = null; this.levels = []; } this.loadPrograms(); },
       error: (e) => this.errorMessage = this.messageFrom(e, 'La suppression du programme a échoué.')
     });
@@ -209,7 +209,7 @@ export class ProgramListComponent implements OnInit {
   loadLevels() {
     if (!this.selectedProgram) return;
     this.levelsLoaded = false;
-    this.http.get<LevelRow[]>(`/api/programs/${this.selectedProgram.id}/levels`).subscribe({
+    this.http.get<LevelRow[]>(`/bff/api/programs/${this.selectedProgram.id}/levels`).subscribe({
       next: r => { this.levels = r; this.levelsLoaded = true; },
       error: () => { this.errorMessage = 'Impossible de charger les niveaux.'; this.levelsLoaded = true; }
     });
@@ -219,7 +219,7 @@ export class ProgramListComponent implements OnInit {
     if (!this.selectedProgram) return;
     this.clearMessages();
     if (this.editingLevelId) {
-      this.http.put(`/api/programs/${this.selectedProgram.id}/levels/${this.editingLevelId}`, {
+      this.http.put(`/bff/api/programs/${this.selectedProgram.id}/levels/${this.editingLevelId}`, {
         libelle: this.levelForm.libelle, ordre: Number(this.levelForm.ordre), actif: this.levelForm.actif
       }).subscribe({
         next: () => { this.successMessage = 'Niveau modifié.'; this.cancelLevelEdit(); this.loadLevels(); },
@@ -227,7 +227,7 @@ export class ProgramListComponent implements OnInit {
       });
       return;
     }
-    this.http.post(`/api/programs/${this.selectedProgram.id}/levels`, { libelle: this.levelForm.libelle, ordre: Number(this.levelForm.ordre) })
+    this.http.post(`/bff/api/programs/${this.selectedProgram.id}/levels`, { libelle: this.levelForm.libelle, ordre: Number(this.levelForm.ordre) })
       .subscribe({
         next: () => { this.successMessage = 'Niveau ajouté.'; this.levelForm = { libelle: '', ordre: 1, actif: true }; this.loadLevels(); },
         error: (e) => this.errorMessage = this.messageFrom(e, "L'ajout du niveau a échoué.")
@@ -241,7 +241,7 @@ export class ProgramListComponent implements OnInit {
     if (!this.selectedProgram) return;
     this.clearMessages();
     if (!confirm(`Supprimer le niveau "${l.libelle}" (ordre ${l.ordre}) ?`)) return;
-    this.http.delete(`/api/programs/${this.selectedProgram.id}/levels/${l.id}`).subscribe({
+    this.http.delete(`/bff/api/programs/${this.selectedProgram.id}/levels/${l.id}`).subscribe({
       next: () => { this.successMessage = 'Niveau supprimé.'; this.loadLevels(); },
       error: (e) => {
         if (e?.status === 409) { this.errorMessage = 'Suppression impossible : ce niveau est utilisé par une classe.'; return; }

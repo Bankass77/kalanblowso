@@ -205,14 +205,14 @@ export class SubjectListComponent implements OnInit {
 
   loadPrograms() {
     if (!this.etablissementId) { this.programs = []; return; }
-    this.http.get<any[]>(`/api/programs?etablissementId=${encodeURIComponent(this.etablissementId)}`)
+    this.http.get<any[]>(`/bff/api/programs?etablissementId=${encodeURIComponent(this.etablissementId)}`)
       .subscribe({ next: r => this.programs = r, error: () => this.programs = [] });
   }
 
   loadLevelsForProgram() {
     this.levels = []; this.selectedLevelId = ''; this.coefficients = [];
     if (!this.selectedProgramId) return;
-    this.http.get<any[]>(`/api/programs/${this.selectedProgramId}/levels`)
+    this.http.get<any[]>(`/bff/api/programs/${this.selectedProgramId}/levels`)
       .subscribe({ next: r => this.levels = r, error: () => this.levels = [] });
   }
 

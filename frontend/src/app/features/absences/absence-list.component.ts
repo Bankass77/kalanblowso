@@ -150,7 +150,7 @@ export class AbsenceListComponent implements OnInit {
     this.enrollmentsLoaded = false;
     this.form.patchValue({ enrollmentId: '', learnerId: '' });
     if (!this.selectedEstablishmentId) return;
-    this.http.get<Array<{id: string; libelle: string; actif: boolean}>>(`/api/school-years?etablissementId=${encodeURIComponent(this.selectedEstablishmentId)}`)
+    this.http.get<Array<{id: string; libelle: string; actif: boolean}>>(`/bff/api/school-years?etablissementId=${encodeURIComponent(this.selectedEstablishmentId)}`)
       .subscribe({
         next: ys => {
           this.schoolYears = ys;
@@ -166,7 +166,7 @@ export class AbsenceListComponent implements OnInit {
     this.enrollmentsLoaded = false;
     this.form.patchValue({ enrollmentId: '', learnerId: '' });
     if (!this.selectedSchoolYearId) return;
-    this.http.get<EnrollmentOptionRow[]>(`/api/enrollments?schoolYearId=${encodeURIComponent(this.selectedSchoolYearId)}`)
+    this.http.get<EnrollmentOptionRow[]>(`/bff/api/enrollments?schoolYearId=${encodeURIComponent(this.selectedSchoolYearId)}`)
       .subscribe({
         next: rows => { this.enrollments = rows; this.enrollmentsLoaded = true; },
         error: () => { this.enrollmentsLoaded = true; }

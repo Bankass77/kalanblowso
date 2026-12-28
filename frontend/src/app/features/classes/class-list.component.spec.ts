@@ -23,7 +23,7 @@ describe('ClassListComponent', () => {
   afterEach(() => httpMock.verify());
 
   function flushEstablishments(list: any[] = []) {
-    const req = httpMock.expectOne('/api/establishments');
+    const req = httpMock.expectOne('/bff/api/establishments');
     req.flush(list);
   }
 
@@ -41,7 +41,7 @@ describe('ClassListComponent', () => {
     const c = fixture.componentInstance;
     c.filters = { schoolYearId: 'sy1', establishmentId: 'etab1' };
     c.loadClasses();
-    const req = httpMock.expectOne(r => r.url.includes('/api/school-classes'));
+    const req = httpMock.expectOne(r => r.url.includes('/bff/api/school-classes'));
     req.flush([{ id: '1', codeClasse: '3A', niveauOrdre: 3, capacite: 32, actif: true, programLevelId: null, etablissementId: 'etab1', schoolYearId: 'sy1' }]);
     fixture.detectChanges();
     await fixture.whenStable();

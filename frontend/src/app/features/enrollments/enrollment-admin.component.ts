@@ -197,9 +197,9 @@ export class EnrollmentAdminComponent implements OnInit {
   loadingStats = false; creating = false; acting = false;
 
   ngOnInit(): void {
-    this.http.get<SchoolYearOption[]>('/api/school-years').subscribe({ next: ys => this.schoolYears = ys, error: () => {} });
-    this.http.get<LearnerOption[]>('/api/learners').subscribe({ next: ls => this.learners = ls, error: () => {} });
-    this.http.get<EstablishmentOption[]>('/api/establishments').subscribe({ next: es => this.establishments = es, error: () => {} });
+    this.http.get<SchoolYearOption[]>('/bff/api/school-years').subscribe({ next: ys => this.schoolYears = ys, error: () => {} });
+    this.http.get<LearnerOption[]>('/bff/api/learners').subscribe({ next: ls => this.learners = ls, error: () => {} });
+    this.http.get<EstablishmentOption[]>('/bff/api/establishments').subscribe({ next: es => this.establishments = es, error: () => {} });
   }
 
   total(rows: CountRow[]) { return rows.reduce((s, r) => s + (Number(r.total) || 0), 0); }
@@ -233,23 +233,23 @@ export class EnrollmentAdminComponent implements OnInit {
     this.loadingStats = true;
     let done = 0;
     const finish = () => { done++; if (done >= 3) this.loadingStats = false; };
-    this.http.get<CountRow[]>(`/api/enrollments/stats?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
+    this.http.get<CountRow[]>(`/bff/api/enrollments/stats?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
       .subscribe({ next: r => { this.validated = r; finish(); }, error: () => { this.statsError = 'Impossible de charger les compteurs validés.'; finish(); } });
-    this.http.get<CountRow[]>(`/api/enrollments/stats/pending?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
+    this.http.get<CountRow[]>(`/bff/api/enrollments/stats/pending?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
       .subscribe({ next: r => { this.pending = r; finish(); }, error: () => { this.statsError = 'Impossible de charger les compteurs en attente.'; finish(); } });
-    this.http.get<SexRow[]>(`/api/enrollments/stats/sex?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
+    this.http.get<SexRow[]>(`/bff/api/enrollments/stats/sex?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
       .subscribe({ next: r => { this.sexStats = r; finish(); }, error: () => { this.sexStats = []; finish(); } });
   }
 
   loadEnrollments() {
     if (!this.schoolYearId) return;
-    this.http.get<EnrollmentRow[]>(`/api/enrollments?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
+    this.http.get<EnrollmentRow[]>(`/bff/api/enrollments?schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
       .subscribe({ next: r => this.enrollments = r, error: () => { this.enrollments = []; } });
   }
 
   loadClasses() {
     if (!this.schoolYearId || !this.establishmentId) { this.classes = []; return; }
-    this.http.get<ClassOption[]>(`/api/school-classes?establishmentId=${encodeURIComponent(this.establishmentId)}&schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
+    this.http.get<ClassOption[]>(`/bff/api/school-classes?establishmentId=${encodeURIComponent(this.establishmentId)}&schoolYearId=${encodeURIComponent(this.schoolYearId)}`)
       .subscribe({ next: r => this.classes = r, error: () => { this.classes = []; } });
   }
 
@@ -257,7 +257,7 @@ export class EnrollmentAdminComponent implements OnInit {
     this.message = ''; this.error = '';
     if (!confirm('Confirmer la création du dossier PENDING ?')) return;
     this.creating = true;
-    this.http.post<any>('/api/enrollments', { learnerId: this.learnerId, schoolYearId: this.schoolYearId }).subscribe({
+    this.http.post<any>('/bff/api/enrollments', { learnerId: this.learnerId, schoolYearId: this.schoolYearId }).subscribe({
       next: r => { this.message = `Dossier créé (${r.status || 'PENDING'}).`; this.creating = false; this.loadAll(); },
       error: (e) => { this.error = e?.error?.detail || e?.error?.message || "Échec de création du dossier."; this.creating = false; }
     });
@@ -265,7 +265,7 @@ export class EnrollmentAdminComponent implements OnInit {
 
   validate(id: string) {
     this.actionMessage = ''; this.actionError = ''; this.acting = true;
-    this.http.post(`/api/enrollments/${encodeURIComponent(id)}/validate`, {}).subscribe({
+    this.http.post(`/bff/api/enrollments/${encodeURIComponent(id)}/validate`, {}).subscribe({
       next: () => { this.actionMessage = 'Inscription validée (ACTIVE).'; this.acting = false; this.loadAll(); },
       error: (e) => { this.actionError = e?.error?.detail || e?.error?.message || "Échec de validation."; this.acting = false; }
     });
@@ -273,7 +273,7 @@ export class EnrollmentAdminComponent implements OnInit {
 
   cancel(id: string) {
     this.actionMessage = ''; this.actionError = ''; this.acting = true;
-    this.http.post(`/api/enrollments/${encodeURIComponent(id)}/cancel`, {}).subscribe({
+    this.http.post(`/bff/api/enrollments/${encodeURIComponent(id)}/cancel`, {}).subscribe({
       next: () => { this.actionMessage = 'Inscription annulée (CANCELLED).'; this.acting = false; this.loadAll(); },
       error: (e) => { this.actionError = e?.error?.detail || e?.error?.message || "Échec d'annulation."; this.acting = false; }
     });
@@ -281,7 +281,7 @@ export class EnrollmentAdminComponent implements OnInit {
 
   assign() {
     this.actionMessage = ''; this.actionError = ''; this.acting = true;
-    this.http.post(`/api/enrollments/${encodeURIComponent(this.enrollmentId)}/assign-class`, { schoolClassId: this.classId }).subscribe({
+    this.http.post(`/bff/api/enrollments/${encodeURIComponent(this.enrollmentId)}/assign-class`, { schoolClassId: this.classId }).subscribe({
       next: () => { this.actionMessage = 'Élève affecté à la classe.'; this.acting = false; this.loadAll(); },
       error: (e) => { this.actionError = e?.error?.detail || e?.error?.message || "Échec d'affectation."; this.acting = false; }
     });
