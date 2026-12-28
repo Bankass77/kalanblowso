@@ -49,4 +49,17 @@ describe('ClassListComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('3A');
   });
+
+  it('startEdit/cancelEdit met à jour le formulaire', () => {
+    fixture = TestBed.createComponent(ClassListComponent);
+    fixture.detectChanges();
+    flushEstablishments([]);
+    const c = fixture.componentInstance;
+    c.startEdit({ id: 'c1', codeClasse: '4B', niveauOrdre: 4, capacite: 30, actif: true, programLevelId: null, etablissementId: 'e1', schoolYearId: 'sy1' });
+    expect(c.editingClassId).toBe('c1');
+    expect(c.classForm.codeClasse).toBe('4B');
+    c.cancelEdit();
+    expect(c.editingClassId).toBeNull();
+    expect(c.classForm.codeClasse).toBe('');
+  });
 });
