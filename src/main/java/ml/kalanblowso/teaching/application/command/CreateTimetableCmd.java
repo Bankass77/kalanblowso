@@ -12,6 +12,7 @@ public record CreateTimetableCmd(
         LocalDate dayDate,
         LocalTime startTime,
         LocalTime endTime,
+        UUID subjectId,
         String subjectLabel,
         UUID teacherId,
         String roomId,

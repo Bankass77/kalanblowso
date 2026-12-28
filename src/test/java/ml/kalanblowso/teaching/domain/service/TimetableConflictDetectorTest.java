@@ -17,8 +17,8 @@ class TimetableConflictDetectorTest {
         UUID classId = UUID.randomUUID();
         UUID teacherId = UUID.randomUUID();
         LocalDate day = LocalDate.of(2026, 10, 1);
-        Timetable existing = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), "Math", teacherId, "S1", "P1", null, null);
-        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,30), LocalTime.of(9,30), "Fr", teacherId, "S1", "P1", null, null);
+        Timetable existing = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), null, "Math", teacherId, "S1", "P1", null, null);
+        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,30), LocalTime.of(9,30), null, "Fr", teacherId, "S1", "P1", null, null);
 
         List<String> conflicts = TimetableConflictDetector.conflicts(candidate, List.of(existing), List.of(existing), List.of(existing));
 
@@ -33,8 +33,8 @@ class TimetableConflictDetectorTest {
         UUID classId = UUID.randomUUID();
         UUID teacherId = UUID.randomUUID();
         LocalDate day = LocalDate.of(2026, 10, 1);
-        Timetable existing = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), "Math", teacherId, "S1", "P1", null, null);
-        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(9,0), LocalTime.of(10,0), "Fr", teacherId, "S1", "P1", null, null);
+        Timetable existing = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), null, "Math", teacherId, "S1", "P1", null, null);
+        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(9,0), LocalTime.of(10,0), null, "Fr", teacherId, "S1", "P1", null, null);
 
         List<String> conflicts = TimetableConflictDetector.conflicts(candidate, List.of(existing), List.of(existing), List.of(existing));
 

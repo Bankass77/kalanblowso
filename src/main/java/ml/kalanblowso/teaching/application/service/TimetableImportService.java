@@ -59,7 +59,7 @@ public class TimetableImportService {
             String room = text(v, idx, "roomid", errors);
             String period = text(v, idx, "period", errors);
             if (start != null && end != null && !start.isBefore(end)) errors.add("startTime doit être avant endTime");
-            CreateTimetableCmd cmd = errors.isEmpty() ? new CreateTimetableCmd(UUID.randomUUID(), classId, day, start, end, subject, teacherId, room, period, TimetableStatus.PLANNED, null) : null;
+            CreateTimetableCmd cmd = errors.isEmpty() ? new CreateTimetableCmd(UUID.randomUUID(), classId, day, start, end, null, subject, teacherId, room, period, TimetableStatus.PLANNED, null) : null;
             return new ImportRow(lineNo, cmd, errors);
         } catch (Exception e) {
             errors.add("Ligne invalide: " + e.getMessage());

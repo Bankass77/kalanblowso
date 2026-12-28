@@ -28,6 +28,7 @@ public class CreateTimetableService implements CreateTimetableUseCase {
                 cmd.dayDate(),
                 cmd.startTime(),
                 cmd.endTime(),
+                cmd.subjectId(),
                 cmd.subjectLabel(),
                 cmd.teacherId(),
                 cmd.roomId(),
