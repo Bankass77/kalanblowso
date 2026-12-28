@@ -2,6 +2,13 @@ package ml.kalanblowso.teaching.application.service;
 
 import ml.kalanblowso.teaching.application.command.MoveTimetableCmd;
 import ml.kalanblowso.teaching.application.command.UpdateTimetableCmd;
+import ml.kalanblowso.teaching.application.port.output.ClassScheduleContext;
+import ml.kalanblowso.teaching.application.port.output.ClassScheduleContextPort;
+import ml.kalanblowso.teaching.application.port.output.SchoolYearPeriod;
+import ml.kalanblowso.teaching.application.port.output.SchoolYearPeriodPort;
+import ml.kalanblowso.teaching.application.port.output.SubjectScheduleInfo;
+import ml.kalanblowso.teaching.application.port.output.SubjectScheduleInfoPort;
+import ml.kalanblowso.teaching.application.port.output.TeacherEligibilityPort;
 import ml.kalanblowso.teaching.application.port.output.TimetableRepository;
 import ml.kalanblowso.teaching.domain.model.Timetable;
 import ml.kalanblowso.teaching.domain.model.TimetableStatus;
@@ -17,9 +24,21 @@ import java.util.UUID;
 public class ManageTimetableService {
 
     private final TimetableRepository timetableRepository;
+    private final ClassScheduleContextPort classScheduleContextPort;
+    private final SubjectScheduleInfoPort subjectScheduleInfoPort;
+    private final SchoolYearPeriodPort schoolYearPeriodPort;
+    private final TeacherEligibilityPort teacherEligibilityPort;
 
-    public ManageTimetableService(TimetableRepository timetableRepository) {
+    public ManageTimetableService(TimetableRepository timetableRepository,
+                                  ClassScheduleContextPort classScheduleContextPort,
+                                  SubjectScheduleInfoPort subjectScheduleInfoPort,
+                                  SchoolYearPeriodPort schoolYearPeriodPort,
+                                  TeacherEligibilityPort teacherEligibilityPort) {
         this.timetableRepository = timetableRepository;
+        this.classScheduleContextPort = classScheduleContextPort;
+        this.subjectScheduleInfoPort = subjectScheduleInfoPort;
+        this.schoolYearPeriodPort = schoolYearPeriodPort;
+        this.teacherEligibilityPort = teacherEligibilityPort;
     }
 
     public Timetable getById(UUID id) {
@@ -30,6 +49,8 @@ public class ManageTimetableService {
     @Transactional
     public void update(UpdateTimetableCmd cmd) {
         Timetable existing = getById(cmd.id());
+        validateScheduleRules(cmd.classId(), cmd.dayDate(), cmd.subjectId(), cmd.teacherId());
+        String roomId = cmd.roomId() == null ? null : cmd.roomId().trim();
         Timetable updated = new Timetable(
                 existing.id(),
                 cmd.classId(),
@@ -39,7 +60,7 @@ public class ManageTimetableService {
                 cmd.subjectId(),
                 cmd.subjectLabel(),
                 cmd.teacherId(),
-                cmd.roomId(),
+                roomId,
                 cmd.period(),
                 existing.status(),
                 existing.movedNote(),
@@ -141,6 +162,28 @@ public class ManageTimetableService {
         );
         if (!conflicts.isEmpty()) {
             throw new IllegalStateException(String.join(" ", conflicts));
+        }
+    }
+
+    private void validateScheduleRules(java.util.UUID classId, java.time.LocalDate dayDate, java.util.UUID subjectId, java.util.UUID teacherId) {
+        ClassScheduleContext classContext = classScheduleContextPort.findByClassId(classId)
+                .orElseThrow(() -> new IllegalArgumentException("Classe introuvable : " + classId));
+        SubjectScheduleInfo subject = subjectScheduleInfoPort.findById(subjectId)
+                .orElseThrow(() -> new IllegalArgumentException("Matière introuvable : " + subjectId));
+        if (!subject.active()) throw new IllegalArgumentException("La matière n'est pas active");
+        if (!classContext.establishmentId().equals(subject.establishmentId())) {
+            throw new IllegalArgumentException("La matière n'appartient pas au même établissement que la classe");
+        }
+        SchoolYearPeriod schoolYear = schoolYearPeriodPort.findById(classContext.schoolYearId())
+                .orElseThrow(() -> new IllegalArgumentException("Année scolaire introuvable : " + classContext.schoolYearId()));
+        if (schoolYear.startDate() == null || schoolYear.endDate() == null) {
+            throw new IllegalStateException("L'année scolaire n'a pas de dates de début et de fin");
+        }
+        if (dayDate.isBefore(schoolYear.startDate()) || dayDate.isAfter(schoolYear.endDate())) {
+            throw new IllegalArgumentException("La date est hors de l'année scolaire de la classe");
+        }
+        if (teacherId != null && !teacherEligibilityPort.isActiveTeacherInEstablishment(teacherId, classContext.establishmentId())) {
+            throw new IllegalArgumentException("Enseignant non autorisé pour cet établissement");
         }
     }
 }

@@ -2,6 +2,13 @@ package ml.kalanblowso.teaching.application.service;
 
 import ml.kalanblowso.teaching.application.command.MoveTimetableCmd;
 import ml.kalanblowso.teaching.application.command.UpdateTimetableCmd;
+import ml.kalanblowso.teaching.application.port.output.ClassScheduleContext;
+import ml.kalanblowso.teaching.application.port.output.ClassScheduleContextPort;
+import ml.kalanblowso.teaching.application.port.output.SchoolYearPeriod;
+import ml.kalanblowso.teaching.application.port.output.SchoolYearPeriodPort;
+import ml.kalanblowso.teaching.application.port.output.SubjectScheduleInfo;
+import ml.kalanblowso.teaching.application.port.output.SubjectScheduleInfoPort;
+import ml.kalanblowso.teaching.application.port.output.TeacherEligibilityPort;
 import ml.kalanblowso.teaching.application.port.output.TimetableRepository;
 import ml.kalanblowso.teaching.domain.model.Timetable;
 import ml.kalanblowso.teaching.domain.model.TimetableStatus;
@@ -21,6 +28,10 @@ import static org.mockito.Mockito.*;
 class ManageTimetableServiceTest {
 
     private TimetableRepository repo;
+    private ClassScheduleContextPort classPort;
+    private SubjectScheduleInfoPort subjectPort;
+    private SchoolYearPeriodPort schoolYearPort;
+    private TeacherEligibilityPort teacherEligibilityPort;
     private ManageTimetableService service;
 
     private final UUID classId = UUID.randomUUID();
@@ -31,14 +42,38 @@ class ManageTimetableServiceTest {
     @BeforeEach
     void setUp() {
         repo = mock(TimetableRepository.class);
-        service = new ManageTimetableService(repo);
+        classPort = mock(ClassScheduleContextPort.class);
+        subjectPort = mock(SubjectScheduleInfoPort.class);
+        schoolYearPort = mock(SchoolYearPeriodPort.class);
+        teacherEligibilityPort = mock(TeacherEligibilityPort.class);
+        service = new ManageTimetableService(repo, classPort, subjectPort, schoolYearPort, teacherEligibilityPort);
         when(repo.findByClassIdAndDayDateOrderByStartTimeAsc(any(), any())).thenReturn(List.of());
         when(repo.findByTeacherIdAndDayDate(any(), any())).thenReturn(List.of());
         when(repo.findByRoomIdAndDayDate(any(), any())).thenReturn(List.of());
+        when(repo.findByRoomIdIgnoreCaseAndDayDate(any(), any())).thenReturn(List.of());
+        UUID etabId = UUID.randomUUID();
+        UUID schoolYearId = UUID.randomUUID();
+        when(classPort.findByClassId(classId)).thenReturn(Optional.of(new ClassScheduleContext(classId, etabId, schoolYearId)));
+        when(subjectPort.findById(subjectId)).thenReturn(Optional.of(new SubjectScheduleInfo(subjectId, etabId, true)));
+        when(schoolYearPort.findById(schoolYearId)).thenReturn(Optional.of(new SchoolYearPeriod(schoolYearId, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31))));
+        when(teacherEligibilityPort.isActiveTeacherInEstablishment(any(), any())).thenReturn(true);
     }
 
     private Timetable slot(UUID id, TimetableStatus status, UUID replacesSlotId) {
         return new Timetable(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Math", teacherId, "S1", "P1", status, null, replacesSlotId);
+    }
+
+    @Test
+    void update_refuseMatiereInactive() {
+        UUID id = UUID.randomUUID();
+        Timetable existing = slot(id, TimetableStatus.PLANNED, null);
+        when(repo.findTimetableById(id)).thenReturn(Optional.of(existing));
+        when(subjectPort.findById(subjectId)).thenReturn(Optional.of(new SubjectScheduleInfo(subjectId, UUID.randomUUID(), false)));
+
+        assertThatThrownBy(() -> service.update(new UpdateTimetableCmd(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Math", teacherId, "S1", "P1")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("active");
+        verify(repo, never()).save(any());
     }
 
     @Test
