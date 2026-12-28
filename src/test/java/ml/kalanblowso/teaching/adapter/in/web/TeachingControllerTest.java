@@ -5,6 +5,7 @@ import ml.kalanblowso.teaching.api.TeachingFacade;
 import ml.kalanblowso.teaching.api.TimetableSlotView;
 import ml.kalanblowso.teaching.application.port.in.AssignTeacherUseCase;
 import ml.kalanblowso.teaching.application.port.in.CreateTimetableUseCase;
+import ml.kalanblowso.teaching.application.port.in.DuplicateTimetableUseCase;
 import ml.kalanblowso.teaching.application.port.input.GetClassScheduleUseCase;
 import ml.kalanblowso.teaching.application.port.output.ClassScheduleContext;
 import ml.kalanblowso.teaching.application.port.output.ClassScheduleContextPort;
@@ -38,12 +39,13 @@ class TeachingControllerTest {
         TeachingFacade teachingFacade = mock(TeachingFacade.class);
         ManageTimetableService manageTimetableService = mock(ManageTimetableService.class);
         GetClassScheduleUseCase getClassScheduleUseCase = mock(GetClassScheduleUseCase.class);
+        DuplicateTimetableUseCase duplicateUseCase = mock(DuplicateTimetableUseCase.class);
         EstablishmentPerimeterApi perimeterApi = mock(EstablishmentPerimeterApi.class);
         ClassScheduleContextPort classPort = mock(ClassScheduleContextPort.class);
         SubjectScheduleInfoPort subjectPort = mock(SubjectScheduleInfoPort.class);
         TeacherEligibilityPort teacherEligibilityPort = mock(TeacherEligibilityPort.class);
 
-        TeachingController controller = new TeachingController(assignTeacherUseCase, createTimetableUseCase, teachingFacade, manageTimetableService, getClassScheduleUseCase, perimeterApi, classPort, subjectPort, teacherEligibilityPort);
+        TeachingController controller = new TeachingController(assignTeacherUseCase, createTimetableUseCase, teachingFacade, manageTimetableService, getClassScheduleUseCase, duplicateUseCase, perimeterApi, classPort, subjectPort, teacherEligibilityPort);
 
         UUID classId = UUID.randomUUID();
         UUID accountId = UUID.randomUUID();

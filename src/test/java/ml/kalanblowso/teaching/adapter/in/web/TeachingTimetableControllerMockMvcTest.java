@@ -207,4 +207,56 @@ class TeachingTimetableControllerMockMvcTest {
         mockMvc.perform(put("/api/timetables/" + UUID.randomUUID()).contentType(MediaType.APPLICATION_JSON).content(validBody(CLASS_A, SUBJECT_A)))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    @WithMockUser(username = ADMIN_A, roles = "ADMIN")
+    void duplicatePreviewAutreEtablissement_404() throws Exception {
+        String body = objectMapper.writeValueAsString(Map.of(
+                "sourceWeekStart", "2026-09-07",
+                "targetStart", "2026-09-14",
+                "targetEnd", "2026-09-20",
+                "excludedWeekStarts", java.util.List.of()
+        ));
+        mockMvc.perform(post("/api/school-classes/" + CLASS_B + "/timetable/duplicate/preview").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN_NO_ETAB, roles = "ADMIN")
+    void duplicatePreviewSansEtablissement_403() throws Exception {
+        String body = objectMapper.writeValueAsString(Map.of(
+                "sourceWeekStart", "2026-09-07",
+                "targetStart", "2026-09-14",
+                "targetEnd", "2026-09-20",
+                "excludedWeekStarts", java.util.List.of()
+        ));
+        mockMvc.perform(post("/api/school-classes/" + CLASS_A + "/timetable/duplicate/preview").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN_A, roles = "ADMIN")
+    void duplicatePreviewNonMonday_400() throws Exception {
+        String body = objectMapper.writeValueAsString(Map.of(
+                "sourceWeekStart", "2026-09-08",
+                "targetStart", "2026-09-14",
+                "targetEnd", "2026-09-20",
+                "excludedWeekStarts", java.util.List.of()
+        ));
+        mockMvc.perform(post("/api/school-classes/" + CLASS_A + "/timetable/duplicate/preview").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(username = ADMIN_A, roles = "ADMIN")
+    void duplicatePreviewOk_200() throws Exception {
+        String body = objectMapper.writeValueAsString(Map.of(
+                "sourceWeekStart", "2026-09-07",
+                "targetStart", "2026-09-14",
+                "targetEnd", "2026-09-20",
+                "excludedWeekStarts", java.util.List.of()
+        ));
+        mockMvc.perform(post("/api/school-classes/" + CLASS_A + "/timetable/duplicate/preview").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+    }
 }

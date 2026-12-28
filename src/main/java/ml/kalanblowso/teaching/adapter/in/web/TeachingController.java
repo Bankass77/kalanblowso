@@ -8,6 +8,9 @@ import ml.kalanblowso.teaching.application.command.MoveTimetableCmd;
 import ml.kalanblowso.teaching.application.command.UpdateTimetableCmd;
 import ml.kalanblowso.teaching.application.port.in.AssignTeacherUseCase;
 import ml.kalanblowso.teaching.application.port.in.CreateTimetableUseCase;
+import ml.kalanblowso.teaching.application.port.in.DuplicateTimetableUseCase;
+import ml.kalanblowso.teaching.application.command.DuplicateTimetableCmd;
+import ml.kalanblowso.teaching.application.service.DuplicateTimetableResult;
 import ml.kalanblowso.teaching.application.port.input.GetClassScheduleUseCase;
 import ml.kalanblowso.teaching.application.port.output.ClassScheduleContext;
 import ml.kalanblowso.teaching.application.port.output.ClassScheduleContextPort;
@@ -45,6 +48,7 @@ public class TeachingController {
     private final TeachingFacade teachingFacade;
     private final ManageTimetableService manageTimetableService;
     private final GetClassScheduleUseCase getClassScheduleUseCase;
+    private final DuplicateTimetableUseCase duplicateTimetableUseCase;
     private final EstablishmentPerimeterApi establishmentPerimeterApi;
     private final ClassScheduleContextPort classScheduleContextPort;
     private final SubjectScheduleInfoPort subjectScheduleInfoPort;
@@ -55,6 +59,7 @@ public class TeachingController {
                               TeachingFacade teachingFacade,
                               ManageTimetableService manageTimetableService,
                               GetClassScheduleUseCase getClassScheduleUseCase,
+                              DuplicateTimetableUseCase duplicateTimetableUseCase,
                               EstablishmentPerimeterApi establishmentPerimeterApi,
                               ClassScheduleContextPort classScheduleContextPort,
                               SubjectScheduleInfoPort subjectScheduleInfoPort,
@@ -64,6 +69,7 @@ public class TeachingController {
         this.teachingFacade = teachingFacade;
         this.manageTimetableService = manageTimetableService;
         this.getClassScheduleUseCase = getClassScheduleUseCase;
+        this.duplicateTimetableUseCase = duplicateTimetableUseCase;
         this.establishmentPerimeterApi = establishmentPerimeterApi;
         this.classScheduleContextPort = classScheduleContextPort;
         this.subjectScheduleInfoPort = subjectScheduleInfoPort;
@@ -177,6 +183,38 @@ public class TeachingController {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
     }
+
+    @PostMapping("/school-classes/{classId}/timetable/duplicate/preview")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> previewDuplicate(@PathVariable UUID classId, @RequestBody DuplicateTimetableRequest body) {
+        assertClassPerimeter(classId);
+        try {
+            DuplicateTimetableResult result = duplicateTimetableUseCase.preview(
+                    new DuplicateTimetableCmd(classId, body.sourceWeekStart(), body.targetStart(), body.targetEnd(), body.excludedWeekStarts()));
+            return ResponseEntity.ok(result);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage()));
+        }
+    }
+
+    @PostMapping("/school-classes/{classId}/timetable/duplicate")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> duplicate(@PathVariable UUID classId, @RequestBody DuplicateTimetableRequest body) {
+        assertClassPerimeter(classId);
+        try {
+            DuplicateTimetableResult result = duplicateTimetableUseCase.execute(
+                    new DuplicateTimetableCmd(classId, body.sourceWeekStart(), body.targetStart(), body.targetEnd(), body.excludedWeekStarts()));
+            return ResponseEntity.ok(result);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage()));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage()));
+        }
+    }
+
+    public record DuplicateTimetableRequest(java.time.LocalDate sourceWeekStart, java.time.LocalDate targetStart, java.time.LocalDate targetEnd, java.util.List<java.time.LocalDate> excludedWeekStarts) {}
 
     @GetMapping("/teaching/teachers/{id}")
     @PreAuthorize("isAuthenticated()")
