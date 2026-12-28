@@ -15,86 +15,8 @@ interface EnrollmentOptionRow { id: string; learnerId: string; status: string; d
   selector: 'app-absence-list',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, SelectModule],
-  template: `
-    <div class="page">
-      <div class="page__header">
-        <h2>Absences et punitions</h2>
-      </div>
-
-      <p class="feedback feedback--success" *ngIf="successMessage">{{ successMessage }}</p>
-      <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
-
-      <form class="card form" [formGroup]="form" (ngSubmit)="create()" *ngIf="canCreate">
-        <h3>Déclarer une absence</h3>
-        <div class="grid">
-          <label>Établissement
-            <p-select [options]="establishmentOptions" [(ngModel)]="selectedEstablishmentId" [ngModelOptions]="{standalone: true}"
-              optionLabel="label" optionValue="id" placeholder="Sélectionner un établissement"
-              (onChange)="onEstablishmentChange()" [style]="{'width':'100%'}" />
-          </label>
-          <label>Année scolaire
-            <p-select [options]="schoolYearOptions" [(ngModel)]="selectedSchoolYearId" [ngModelOptions]="{standalone: true}"
-              optionLabel="label" optionValue="id" placeholder="Sélectionner une année scolaire"
-              (onChange)="loadEnrollments()" [style]="{'width':'100%'}" />
-          </label>
-          <label>Inscription (élève)
-            <p-select [options]="enrollmentOptions" formControlName="enrollmentId"
-              optionLabel="label" optionValue="id" placeholder="Sélectionner une inscription"
-              (onChange)="onEnrollmentChange()" [style]="{'width':'100%'}" />
-          </label>
-          <label>Statut
-            <select formControlName="status">
-              <option value="ABSENT">ABSENT</option>
-              <option value="RETARD">RETARD</option>
-              <option value="JUSTIFIE">JUSTIFIÉ</option>
-            </select>
-          </label>
-          <label>Date
-            <input formControlName="date" type="date" />
-          </label>
-        </div>
-        <p class="hint" *ngIf="selectedSchoolYearId && enrollments.length === 0 && enrollmentsLoaded">Aucune inscription trouvée pour cette année scolaire.</p>
-        <div class="actions">
-          <button type="submit" [disabled]="form.invalid">Enregistrer</button>
-        </div>
-      </form>
-
-      <div class="card">
-        <table class="table">
-          <thead>
-            <tr><th>Date</th><th>Inscription</th><th>Statut</th></tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let a of absences">
-              <td>{{ a.date }}</td>
-              <td>{{ shortId(a.enrollmentId) }}</td>
-              <td>{{ a.status }}</td>
-            </tr>
-            <tr *ngIf="absences.length === 0">
-              <td colspan="3" class="empty">Aucune absence.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .page { display: grid; gap: 16px; }
-    .page__header h2 { margin: 0; color: #1f5eff; }
-    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
-    input, select { padding: 10px; border: 1px solid #cfd7e3; border-radius: 8px; font-size: 14px; }
-    .actions { display: flex; gap: 8px; margin-top: 12px; }
-    button { min-height: 40px; padding: 8px 14px; border: none; border-radius: 8px; background: #1f5eff; color: #fff; cursor: pointer; }
-    .table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #eef0f3; text-align: left; }
-    .empty { color: #666; }
-    .hint { margin: 8px 0 0; color: #666; font-size: 13px; }
-    .feedback { margin: 0; padding: 10px 12px; border-radius: 8px; }
-    .feedback--success { background: #e8f5e9; color: #1e7a3a; }
-    .feedback--error { background: #fdecea; color: #b42318; }
-  `]
+  templateUrl: './absence-list.component.html',
+  styleUrl: './absence-list.component.scss'
 })
 export class AbsenceListComponent implements OnInit {
   private readonly absenceService = inject(AbsenceService);

@@ -1,0 +1,61 @@
+    <div class="page">
+      <div class="page__header">
+        <h2>Absences et punitions</h2>
+      </div>
+
+      <p class="feedback feedback--success" *ngIf="successMessage">{{ successMessage }}</p>
+      <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <form class="card form" [formGroup]="form" (ngSubmit)="create()" *ngIf="canCreate">
+        <h3>Déclarer une absence</h3>
+        <div class="grid">
+          <label>Établissement
+            <p-select [options]="establishmentOptions" [(ngModel)]="selectedEstablishmentId" [ngModelOptions]="{standalone: true}"
+              optionLabel="label" optionValue="id" placeholder="Sélectionner un établissement"
+              (onChange)="onEstablishmentChange()" [style]="{'width':'100%'}" />
+          </label>
+          <label>Année scolaire
+            <p-select [options]="schoolYearOptions" [(ngModel)]="selectedSchoolYearId" [ngModelOptions]="{standalone: true}"
+              optionLabel="label" optionValue="id" placeholder="Sélectionner une année scolaire"
+              (onChange)="loadEnrollments()" [style]="{'width':'100%'}" />
+          </label>
+          <label>Inscription (élève)
+            <p-select [options]="enrollmentOptions" formControlName="enrollmentId"
+              optionLabel="label" optionValue="id" placeholder="Sélectionner une inscription"
+              (onChange)="onEnrollmentChange()" [style]="{'width':'100%'}" />
+          </label>
+          <label>Statut
+            <select formControlName="status">
+              <option value="ABSENT">ABSENT</option>
+              <option value="RETARD">RETARD</option>
+              <option value="JUSTIFIE">JUSTIFIÉ</option>
+            </select>
+          </label>
+          <label>Date
+            <input formControlName="date" type="date" />
+          </label>
+        </div>
+        <p class="hint" *ngIf="selectedSchoolYearId && enrollments.length === 0 && enrollmentsLoaded">Aucune inscription trouvée pour cette année scolaire.</p>
+        <div class="actions">
+          <button type="submit" [disabled]="form.invalid">Enregistrer</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr><th>Date</th><th>Inscription</th><th>Statut</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of absences">
+              <td>{{ a.date }}</td>
+              <td>{{ shortId(a.enrollmentId) }}</td>
+              <td>{{ a.status }}</td>
+            </tr>
+            <tr *ngIf="absences.length === 0">
+              <td colspan="3" class="empty">Aucune absence.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
