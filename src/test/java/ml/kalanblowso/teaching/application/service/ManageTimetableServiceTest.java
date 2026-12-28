@@ -189,6 +189,18 @@ class ManageTimetableServiceTest {
     }
 
     @Test
+    void move_refuseDateHorsAnneeScolaire() {
+        UUID id = UUID.randomUUID();
+        Timetable existing = slot(id, TimetableStatus.PLANNED, null);
+        when(repo.findTimetableById(id)).thenReturn(Optional.of(existing));
+        // school year mock is 2026-01-01 to 2026-12-31 from setup
+        assertThatThrownBy(() -> service.move(new MoveTimetableCmd(id, UUID.randomUUID(), LocalDate.of(2027, 1, 1), LocalTime.of(10,0), LocalTime.of(11,0), "S2", "P1", null)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("hors de l'année scolaire");
+        verify(repo, never()).save(any());
+    }
+
+    @Test
     void move_creneauDejaDeplaceAvecRemplacant_refuse() {
         UUID id = UUID.randomUUID();
         Timetable moved = slot(id, TimetableStatus.MOVED, null);

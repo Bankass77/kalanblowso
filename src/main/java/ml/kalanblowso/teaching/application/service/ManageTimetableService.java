@@ -126,6 +126,8 @@ public class ManageTimetableService {
         if (existing.isMoved() && timetableRepository.findByReplacesSlotId(existing.id()).isPresent()) {
             throw new IllegalStateException("Impossible de déplacer un creneau déjà déplacé");
         }
+        validateScheduleRules(existing.classId(), cmd.newDayDate(), existing.subjectId(), existing.teacherId());
+        String newRoomId = cmd.newRoomId() != null ? cmd.newRoomId().trim() : existing.roomId();
         // mark original as MOVED
         Timetable moved = new Timetable(
                 existing.id(), existing.classId(), existing.dayDate(), existing.startTime(), existing.endTime(),
@@ -142,7 +144,7 @@ public class ManageTimetableService {
                 existing.subjectId(),
                 existing.subjectLabel(),
                 existing.teacherId(),
-                cmd.newRoomId() != null ? cmd.newRoomId() : existing.roomId(),
+                newRoomId,
                 cmd.newPeriod() != null ? cmd.newPeriod() : existing.period(),
                 TimetableStatus.PLANNED,
                 null,
