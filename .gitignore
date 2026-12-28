@@ -34,7 +34,7 @@ build/
 
 ### Superpowers (outillage agent local — ne pas déployer) ###
 .superpowers/
-docs/superpowers/plans/
+docs/plans/
 builder-check-prompt.md
 
 # Docs/specs locaux - ne doivent pas être poussés
