@@ -1,13 +1,15 @@
 package ml.kalanblowso.studentregistry.domain.model;
 
 import java.util.Objects;
+import java.util.UUID;
+
 import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
 
 /**
  * Document justificatif d'un apprenant.
  */
 public record StudentDocument(
-        java.util.UUID id,
+        UUID id,
         LearnerId learnerId,
         String type,
         String cheminStockage,

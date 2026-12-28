@@ -4,8 +4,11 @@ import lombok.Getter;
 import lombok.Setter;
 import ml.kalanblowso.studentregistry.domain.model.Learner;
 import ml.kalanblowso.studentregistry.domain.model.Person;
+import ml.kalanblowso.studentregistry.domain.model.Sexe;
 import ml.kalanblowso.studentregistry.domain.vo.LearnerId;
 import jakarta.persistence.*;
+
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -52,14 +55,14 @@ public class LearnerEntity {
         return toDomaine(java.util.Set.of());
     }
 
-    public Learner toDomaine(java.util.Set<java.util.UUID> responsableIds) {
+    public Learner toDomaine(Set<UUID> responsableIds) {
         return new Learner(
                 new LearnerId(id),
                 new Person(personneId, "", ""),
                 matricule,
                 statutActif,
                 responsableIds,
-                ml.kalanblowso.studentregistry.domain.model.Sexe.ofNullable(sex)
+              Sexe.ofNullable(sex)
         );
     }
 }
