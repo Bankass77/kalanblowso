@@ -174,6 +174,29 @@ public class BffController {
         return ResponseEntity.ok().contentType(MediaType.TEXT_PLAIN).body("Déconnecté.");
     }
 
+    record ResolvedToken(String accessToken, ResponseEntity<?> error) {
+        boolean valid() { return accessToken != null; }
+    }
+
+    ResolvedToken resolveAccessToken(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        String accessToken = session == null ? null : (String) session.getAttribute(KEY_ACCESS);
+        if (accessToken == null) {
+            return new ResolvedToken(null, ResponseEntity.status(401).body(Map.of("authenticated", false)));
+        }
+        if (isExpired(accessToken)) {
+            ResponseEntity<Map<String, Object>> refreshFailure = tryRefresh(session, request);
+            if (refreshFailure != null) {
+                return new ResolvedToken(null, refreshFailure);
+            }
+            accessToken = (String) session.getAttribute(KEY_ACCESS);
+        }
+        if (accessToken == null) {
+            return new ResolvedToken(null, ResponseEntity.status(401).body(Map.of("authenticated", false)));
+        }
+        return new ResolvedToken(accessToken, null);
+    }
+
     /** @return une reponse d'echec a renvoyer, ou null si le refresh a reussi. */
     private ResponseEntity<Map<String, Object>> tryRefresh(HttpSession session, HttpServletRequest request) {
         String refreshToken = (String) session.getAttribute(KEY_REFRESH);

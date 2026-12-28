@@ -6,7 +6,7 @@ spring:
       enabled: true  # Docker compose est désactivé pour l'instant
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/kalanblowso_db
+    url: jdbc:postgresql://localhost:5433/kalanblowso_db
     username: kalanblowso_app
     password: ${DB_PASSWORD}
 
