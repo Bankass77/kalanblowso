@@ -54,12 +54,13 @@ public class TimetableImportService {
             LocalDate day = date(v, idx, "daydate", errors);
             LocalTime start = time(v, idx, "starttime", errors);
             LocalTime end = time(v, idx, "endtime", errors);
-            String subject = text(v, idx, "subjectlabel", errors);
+            UUID subjectId = uuid(v, idx, "subjectid", "subjectId", errors);
+            String subject = textOptional(v, idx, "subjectlabel");
             UUID teacherId = uuidOptional(v, idx, "teacherid");
             String room = text(v, idx, "roomid", errors);
             String period = text(v, idx, "period", errors);
             if (start != null && end != null && !start.isBefore(end)) errors.add("startTime doit être avant endTime");
-            CreateTimetableCmd cmd = errors.isEmpty() ? new CreateTimetableCmd(UUID.randomUUID(), classId, day, start, end, null, subject, teacherId, room, period, TimetableStatus.PLANNED, null) : null;
+            CreateTimetableCmd cmd = errors.isEmpty() ? new CreateTimetableCmd(UUID.randomUUID(), classId, day, start, end, subjectId, subject, teacherId, room, period, TimetableStatus.PLANNED, null, null) : null;
             return new ImportRow(lineNo, cmd, errors);
         } catch (Exception e) {
             errors.add("Ligne invalide: " + e.getMessage());
@@ -72,6 +73,10 @@ public class TimetableImportService {
         String val = i != null && i < v.length ? v[i].trim() : "";
         if (val.isBlank()) errors.add("Colonne manquante: " + key);
         return val;
+    }
+    private String textOptional(String[] v, Map<String,Integer> idx, String key) {
+        Integer i = idx.get(key);
+        return i != null && i < v.length ? v[i].trim() : null;
     }
     private UUID uuid(String[] v, Map<String,Integer> idx, String key, String key2, List<String> errors) {
         Integer i = idx.getOrDefault(key, idx.get(key2.toLowerCase()));

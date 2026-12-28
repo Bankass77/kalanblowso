@@ -16,21 +16,21 @@ public final class TimetableConflictDetector {
     public static List<String> conflicts(Timetable candidate, List<Timetable> sameClass, List<Timetable> sameTeacher, List<Timetable> sameRoom) {
         List<String> conflicts = new ArrayList<>();
         for (Timetable other : sameClass) {
-            if (overlaps(candidate, other)) {
+            if (conflictsWith(candidate, other)) {
                 conflicts.add("Conflit classe: la classe a déjà une séance sur ce créneau.");
                 break;
             }
         }
         if (candidate.teacherId() != null) {
             for (Timetable other : sameTeacher) {
-                if (overlaps(candidate, other)) {
+                if (conflictsWith(candidate, other)) {
                     conflicts.add("Conflit enseignant: l'enseignant est déjà affecté sur ce créneau.");
                     break;
                 }
             }
         }
         for (Timetable other : sameRoom) {
-            if (overlaps(candidate, other)) {
+            if (conflictsWith(candidate, other)) {
                 conflicts.add("Conflit salle: la salle est déjà réservée sur ce créneau.");
                 break;
             }
@@ -38,9 +38,15 @@ public final class TimetableConflictDetector {
         return conflicts;
     }
 
+    static boolean conflictsWith(Timetable candidate, Timetable other) {
+        if (Objects.equals(candidate.id(), other.id())) return false;
+        if (other.isCancelled() || other.isMoved()) return false;
+        if (candidate.isCancelled() || candidate.isMoved()) return false;
+        return overlaps(candidate, other);
+    }
+
     static boolean overlaps(Timetable a, Timetable b) {
         if (!Objects.equals(a.dayDate(), b.dayDate())) return false;
-        if (Objects.equals(a.id(), b.id())) return false;
         return a.startTime().isBefore(b.endTime()) && b.startTime().isBefore(a.endTime());
     }
 }

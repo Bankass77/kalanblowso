@@ -18,6 +18,12 @@ public record CreateTimetableCmd(
         String roomId,
         String period,
         TimetableStatus status,
-        String movedNote
+        String movedNote,
+        UUID replacesSlotId
 ) {
+    public CreateTimetableCmd {
+        if (subjectId == null) {
+            throw new IllegalArgumentException("La matiere est obligatoire");
+        }
+    }
 }

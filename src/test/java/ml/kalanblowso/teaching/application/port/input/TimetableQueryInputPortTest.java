@@ -25,8 +25,8 @@ class TimetableQueryInputPortTest {
         UUID teacherId = UUID.randomUUID();
         LocalDate day = LocalDate.of(2026, 9, 1);
         when(repository.findByClassIdAndDayDateOrderByStartTimeAsc(classId, day)).thenReturn(List.of(
-                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), null, "Maths", teacherId, "S1", "P1", TimetableStatus.PLANNED, null),
-                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(9,0), LocalTime.of(10,0), null, "Français", teacherId, "S2", "P1", TimetableStatus.CANCELLED, "Prof absent")
+                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Maths", teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null),
+                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(9,0), LocalTime.of(10,0), UUID.randomUUID(), "Français", teacherId, "S2", "P1", TimetableStatus.CANCELLED, "Prof absent", null)
         ));
 
         List<TimetableSlotView> result = port.getDaySchedule(classId, day);

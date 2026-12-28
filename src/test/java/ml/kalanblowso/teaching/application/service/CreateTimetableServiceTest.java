@@ -33,12 +33,13 @@ class CreateTimetableServiceTest {
                 day,
                 LocalTime.of(8, 0),
                 LocalTime.of(9, 0),
-                null,
+                UUID.randomUUID(),
                 "Maths",
                 teacherId,
                 "SALLE-101",
                 "periode-1",
                 TimetableStatus.PLANNED,
+                null,
                 null
         );
 
@@ -48,12 +49,13 @@ class CreateTimetableServiceTest {
                 day,
                 LocalTime.of(8, 30),
                 LocalTime.of(9, 30),
-                null,
+                UUID.randomUUID(),
                 "Histoire",
                 UUID.randomUUID(),
                 "SALLE-101",
                 "periode-1",
                 TimetableStatus.PLANNED,
+                null,
                 null
         );
 
@@ -82,12 +84,13 @@ class CreateTimetableServiceTest {
                 day,
                 LocalTime.of(8, 0),
                 LocalTime.of(9, 0),
-                null,
+                UUID.randomUUID(),
                 "Maths",
                 teacherId,
                 "SALLE-101",
                 "periode-1",
                 TimetableStatus.PLANNED,
+                null,
                 null
         );
 

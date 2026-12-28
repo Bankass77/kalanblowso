@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/init/teaching/005-timetable-slot-details.yaml
   - include:
       file: db/changelog/init/teaching/006-timetable-subject-id.yaml
+  - include:
+      file: db/changelog/init/teaching/007-timetable-replaces-slot.yaml

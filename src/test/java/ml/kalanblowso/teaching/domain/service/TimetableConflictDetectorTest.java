@@ -17,8 +17,8 @@ class TimetableConflictDetectorTest {
         UUID classId = UUID.randomUUID();
         UUID teacherId = UUID.randomUUID();
         LocalDate day = LocalDate.of(2026, 10, 1);
-        Timetable existing = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), null, "Math", teacherId, "S1", "P1", null, null);
-        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,30), LocalTime.of(9,30), null, "Fr", teacherId, "S1", "P1", null, null);
+        Timetable existing = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Math", teacherId, "S1", "P1", null, null, null);
+        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), "Fr", teacherId, "S1", "P1", null, null, null);
 
         List<String> conflicts = TimetableConflictDetector.conflicts(candidate, List.of(existing), List.of(existing), List.of(existing));
 
@@ -33,10 +33,51 @@ class TimetableConflictDetectorTest {
         UUID classId = UUID.randomUUID();
         UUID teacherId = UUID.randomUUID();
         LocalDate day = LocalDate.of(2026, 10, 1);
-        Timetable existing = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), null, "Math", teacherId, "S1", "P1", null, null);
-        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(9,0), LocalTime.of(10,0), null, "Fr", teacherId, "S1", "P1", null, null);
+        Timetable existing = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Math", teacherId, "S1", "P1", null, null, null);
+        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(9,0), LocalTime.of(10,0), UUID.randomUUID(), "Fr", teacherId, "S1", "P1", null, null, null);
 
         List<String> conflicts = TimetableConflictDetector.conflicts(candidate, List.of(existing), List.of(existing), List.of(existing));
+
+        assertThat(conflicts).isEmpty();
+    }
+
+    @Test
+    void modificationSansConflitAvecSoiMeme() {
+        UUID classId = UUID.randomUUID();
+        UUID teacherId = UUID.randomUUID();
+        UUID subjectId = UUID.randomUUID();
+        LocalDate day = LocalDate.of(2026, 10, 1);
+        UUID id = UUID.randomUUID();
+        Timetable existing = new Timetable(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Math", teacherId, "S1", "P1", null, null, null);
+        Timetable candidate = new Timetable(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Math", teacherId, "S1", "P1", null, null, null);
+
+        List<String> conflicts = TimetableConflictDetector.conflicts(candidate, List.of(existing), List.of(existing), List.of(existing));
+
+        assertThat(conflicts).isEmpty();
+    }
+
+    @Test
+    void coursAnnuleNEmpechePasRemplacementSurMemeCreneau() {
+        UUID classId = UUID.randomUUID();
+        UUID teacherId = UUID.randomUUID();
+        LocalDate day = LocalDate.of(2026, 10, 1);
+        Timetable cancelled = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Math", teacherId, "S1", "P1", ml.kalanblowso.teaching.domain.model.TimetableStatus.CANCELLED, null, null);
+        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Fr", teacherId, "S1", "P1", null, null, null);
+
+        List<String> conflicts = TimetableConflictDetector.conflicts(candidate, List.of(cancelled), List.of(cancelled), List.of(cancelled));
+
+        assertThat(conflicts).isEmpty();
+    }
+
+    @Test
+    void coursDeplaceNEmpechePasNouveauCreneau() {
+        UUID classId = UUID.randomUUID();
+        UUID teacherId = UUID.randomUUID();
+        LocalDate day = LocalDate.of(2026, 10, 1);
+        Timetable moved = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Math", teacherId, "S1", "P1", ml.kalanblowso.teaching.domain.model.TimetableStatus.MOVED, null, null);
+        Timetable candidate = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Fr", teacherId, "S1", "P1", null, null, null);
+
+        List<String> conflicts = TimetableConflictDetector.conflicts(candidate, List.of(moved), List.of(moved), List.of(moved));
 
         assertThat(conflicts).isEmpty();
     }

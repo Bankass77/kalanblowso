@@ -20,7 +20,8 @@ public record Timetable(
         String roomId,
         String period,
         TimetableStatus status,
-        String movedNote
+        String movedNote,
+        UUID replacesSlotId
 ) {
     public Timetable {
         Objects.requireNonNull(id, "L'identifiant est obligatoire");
@@ -28,8 +29,26 @@ public record Timetable(
         Objects.requireNonNull(dayDate, "La date est obligatoire");
         Objects.requireNonNull(startTime, "L'heure de debut est obligatoire");
         Objects.requireNonNull(endTime, "L'heure de fin est obligatoire");
-        Objects.requireNonNull(subjectLabel, "La matiere est obligatoire");
+        Objects.requireNonNull(subjectId, "La matiere est obligatoire");
         Objects.requireNonNull(roomId, "L'identifiant salle est obligatoire");
         status = status == null ? TimetableStatus.PLANNED : status;
+        if (!startTime.isBefore(endTime)) {
+            throw new IllegalArgumentException("L'heure de fin doit etre apres l'heure de debut");
+        }
+        if (subjectLabel != null && subjectLabel.isBlank()) {
+            subjectLabel = null;
+        }
+    }
+
+    public boolean isCancelled() {
+        return status == TimetableStatus.CANCELLED;
+    }
+
+    public boolean isMoved() {
+        return status == TimetableStatus.MOVED;
+    }
+
+    public boolean occupiesSlot() {
+        return status != TimetableStatus.CANCELLED && status != TimetableStatus.MOVED;
     }
 }

@@ -34,7 +34,8 @@ public class CreateTimetableService implements CreateTimetableUseCase {
                 cmd.roomId(),
                 cmd.period(),
                 cmd.status(),
-                cmd.movedNote()
+                cmd.movedNote(),
+                cmd.replacesSlotId()
         );
         List<String> conflicts = TimetableConflictDetector.conflicts(
                 timetable,

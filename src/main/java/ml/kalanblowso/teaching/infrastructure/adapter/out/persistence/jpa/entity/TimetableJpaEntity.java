@@ -54,6 +54,9 @@ public class TimetableJpaEntity {
     @Column(name = "moved_note")
     private String movedNote;
 
+    @Column(name = "replaces_slot_id", columnDefinition = "UUID")
+    private UUID replacesSlotId;
+
     public TimetableJpaEntity() {}
 
     public static TimetableJpaEntity fromDomaine(Timetable t) {
@@ -70,10 +73,11 @@ public class TimetableJpaEntity {
         e.period = t.period();
         e.status = t.status();
         e.movedNote = t.movedNote();
+        e.replacesSlotId = t.replacesSlotId();
         return e;
     }
 
     public Timetable toDomaine() {
-        return new Timetable(id, classId, dayDate, startTime, endTime, subjectId, subjectLabel, teacherId, roomId, period, status, movedNote);
+        return new Timetable(id, classId, dayDate, startTime, endTime, subjectId, subjectLabel, teacherId, roomId, period, status, movedNote, replacesSlotId);
     }
 }
