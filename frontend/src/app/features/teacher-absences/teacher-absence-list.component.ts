@@ -17,7 +17,7 @@ import { RoleService } from '../../core/role.service';
       <form class="card" [formGroup]="form" (ngSubmit)="declare()" *ngIf="canDeclare">
         <h3>Déclarer une absence</h3>
         <div class="grid">
-          <label>ID enseignant <input formControlName="teacherId" /></label>
+          <label>Enseignant <input formControlName="teacherId" placeholder="Identifiant de l'enseignant" /></label>
           <label>Début <input type="date" formControlName="startDate" /></label>
           <label>Fin <input type="date" formControlName="endDate" /></label>
           <label>Motif <input formControlName="reason" /></label>
@@ -30,7 +30,7 @@ import { RoleService } from '../../core/role.service';
           <thead><tr><th>Enseignant</th><th>Début</th><th>Fin</th><th>Motif</th><th>Statut</th><th *ngIf="isAdmin">Actions</th></tr></thead>
           <tbody>
             <tr *ngFor="let a of items">
-              <td>{{a.teacherId}}</td><td>{{a.startDate}}</td><td>{{a.endDate}}</td><td>{{a.reason || '—'}}</td><td>{{a.status}}</td>
+              <td>{{shortId(a.teacherId)}}</td><td>{{a.startDate}}</td><td>{{a.endDate}}</td><td>{{a.reason || '—'}}</td><td>{{a.status}}</td>
               <td *ngIf="isAdmin" class="actions">
                 <button type="button" class="secondary" (click)="setStatus(a,'VALIDEE')">Valider</button>
                 <button type="button" class="danger" (click)="remove(a)">Supprimer</button>
@@ -74,4 +74,5 @@ export class TeacherAbsenceListComponent implements OnInit {
   }
   setStatus(a: TeacherAbsenceView, status: string) { this.service.updateStatus(a.id, status).subscribe({ next: () => this.load(), error: () => this.error = 'Échec.' }); }
   remove(a: TeacherAbsenceView) { if (!confirm('Supprimer cette absence ?')) return; this.service.remove(a.id).subscribe({ next: () => this.load(), error: () => this.error = 'Suppression impossible.' }); }
+  shortId(value: string | null | undefined): string { if (!value) return ''; return value.length > 8 ? `${value.slice(0, 8)}…` : value; }
 }

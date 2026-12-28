@@ -265,12 +265,22 @@ public class BffController {
         return token == null ? "" : token.getToken();
     }
 
-    private static String sanitizeReturnTo(String returnTo) {
+    static String sanitizeReturnTo(String returnTo) {
         if (returnTo == null || !returnTo.startsWith("/") || returnTo.startsWith("//")
-                || returnTo.contains("://")) {
+                || returnTo.contains("://") || containsUnsafeChar(returnTo)) {
             return "/";
         }
         return returnTo;
+    }
+
+    private static boolean containsUnsafeChar(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\' || Character.isISOControl(c)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String randomToken() {

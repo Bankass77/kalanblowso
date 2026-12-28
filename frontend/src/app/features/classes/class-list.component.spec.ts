@@ -22,13 +22,22 @@ describe('ClassListComponent', () => {
 
   afterEach(() => httpMock.verify());
 
+  function flushEstablishments(list: any[] = []) {
+    const req = httpMock.expectOne('/api/establishments');
+    req.flush(list);
+  }
+
   it('creates successfully', () => {
     fixture = TestBed.createComponent(ClassListComponent);
+    fixture.detectChanges();
+    flushEstablishments([]);
     expect(fixture).toBeDefined();
   });
 
   it('displays classes from service', async () => {
     fixture = TestBed.createComponent(ClassListComponent);
+    fixture.detectChanges();
+    flushEstablishments([]);
     const c = fixture.componentInstance;
     c.filters = { schoolYearId: 'sy1', establishmentId: 'etab1' };
     c.loadClasses();

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -9,6 +9,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TagModule } from 'primeng/tag';
 import { SelectModule } from 'primeng/select';
 import { RoleService } from '../../core/role.service';
+import { EstablishmentService, EstablishmentView } from '../../core/establishment.service';
 
 type Tab = 'classes' | 'matieres' | 'inscriptions' | 'groupes';
 interface ClassOption { id: string; codeClasse: string; niveauOrdre: number; capacite: number; actif: boolean; programLevelId?: string | null; etablissementId: string; schoolYearId: string; }
@@ -32,10 +33,17 @@ interface LevelRow { id: string; libelle: string; ordre: number; actif: boolean;
 
       <div class="card">
         <div class="row">
-          <label style="min-width:240px">Année académique (ID) <input pInputText [(ngModel)]="filters.schoolYearId" placeholder="UUID année scolaire" /></label>
-          <label style="min-width:240px">Établissement (ID) <input pInputText [(ngModel)]="filters.establishmentId" placeholder="UUID établissement" /></label>
+          <label style="min-width:280px">Établissement
+            <p-select [options]="establishmentOptions" [(ngModel)]="filters.establishmentId" optionLabel="label" optionValue="id"
+              placeholder="Sélectionner un établissement" (onChange)="onEstablishmentChange()" [style]="{'width':'100%'}" />
+          </label>
+          <label style="min-width:280px">Année scolaire
+            <p-select [options]="schoolYearOptions" [(ngModel)]="filters.schoolYearId" optionLabel="label" optionValue="id"
+              placeholder="Sélectionner une année scolaire" [style]="{'width':'100%'}" />
+          </label>
           <div class="actions"><p-button label="Charger" icon="pi pi-search" (onClick)="loadAll()" size="small" /></div>
         </div>
+        <p class="empty" *ngIf="establishments.length === 0 && establishmentsLoaded">Aucun établissement disponible.</p>
       </div>
 
       <div class="tabs" role="tablist" aria-label="Rubriques">
@@ -65,7 +73,7 @@ interface LevelRow { id: string; libelle: string; ordre: number; actif: boolean;
           </div>
         </form>
 
-        <p class="empty" *ngIf="!filters.schoolYearId || !filters.establishmentId">Sélectionnez une année académique et un établissement puis chargez.</p>
+        <p class="empty" *ngIf="!filters.schoolYearId || !filters.establishmentId">Sélectionnez un établissement et une année scolaire puis chargez.</p>
         <p-table [value]="classes" *ngIf="classes.length>0" size="small" [rowHover]="true">
           <ng-template pTemplate="header">
             <tr><th>Code</th><th>Ordre</th><th>Capacité</th><th>Niveau programme</th><th>Statut</th><th *ngIf="isAdmin">Actions</th></tr>
@@ -122,9 +130,10 @@ interface LevelRow { id: string; libelle: string; ordre: number; actif: boolean;
     .tab-btn.active { background:#3b82f6; color:#fff; border-color:#3b82f6; font-weight:600; }
   `]
 })
-export class ClassListComponent {
+export class ClassListComponent implements OnInit {
   private readonly roleService = inject(RoleService);
   private readonly http = inject(HttpClient);
+  private readonly establishmentService = inject(EstablishmentService);
   tab: Tab = 'classes';
   filters = { schoolYearId: '', establishmentId: '' };
   classes: ClassOption[] = [];
@@ -132,6 +141,9 @@ export class ClassListComponent {
   programs: ProgramRow[] = [];
   levels: LevelRow[] = [];
   allLevels: LevelRow[] = [];
+  establishments: EstablishmentView[] = [];
+  schoolYears: Array<{ id: string; libelle: string; actif: boolean }> = [];
+  establishmentsLoaded = false;
   selectedClassId = '';
   selectedProgramId = '';
   newGroup = { code: '', libelle: '' };
@@ -144,6 +156,50 @@ export class ClassListComponent {
   get programOptions() { return [{ id: '', label: '(aucun)' }, ...this.programs.map(p => ({ id: p.id, label: `${p.code} - ${p.nom}` }))]; }
   get levelOptions() { return [{ id: '', label: '(non défini)' }, ...this.levels.map(l => ({ id: l.id, label: `${l.libelle} (ordre ${l.ordre})` }))]; }
   get classOptions() { return this.classes.map(c => ({ id: c.id, label: c.codeClasse })); }
+  get establishmentOptions() { return this.establishments.map(e => ({ id: e.id, label: e.code ? `${e.nom} (${e.code})` : e.nom })); }
+  get schoolYearOptions() { return this.schoolYears.map(y => ({ id: y.id, label: y.actif ? `${y.libelle} (active)` : y.libelle })); }
+
+  ngOnInit() { this.loadEstablishments(); }
+
+  private loadEstablishments() {
+    this.establishmentService.list().subscribe({
+      next: list => {
+        this.establishments = list;
+        this.establishmentsLoaded = true;
+        if (!this.filters.establishmentId && list.length === 1) {
+          this.filters.establishmentId = list[0].id;
+          this.onEstablishmentChange();
+        }
+      },
+      error: () => { this.establishmentsLoaded = true; this.error = "Impossible de charger les établissements."; }
+    });
+  }
+
+  onEstablishmentChange() {
+    this.filters.schoolYearId = '';
+    this.schoolYears = [];
+    this.classes = [];
+    this.loaded = false;
+    this.programs = [];
+    this.selectedClassId = '';
+    this.groups = [];
+    this.loadSchoolYears();
+    this.loadPrograms();
+  }
+
+  private loadSchoolYears() {
+    if (!this.filters.establishmentId) return;
+    this.http.get<Array<{id: string; libelle: string; actif: boolean}>>(`/api/school-years?etablissementId=${encodeURIComponent(this.filters.establishmentId)}`)
+      .subscribe({
+        next: ys => {
+          this.schoolYears = ys;
+          const active = ys.find(y => y.actif);
+          if (active) { this.filters.schoolYearId = active.id; }
+          else if (ys.length === 1) { this.filters.schoolYearId = ys[0].id; }
+        },
+        error: () => { this.schoolYears = []; }
+      });
+  }
 
   loadAll() { this.loadClasses(); this.loadPrograms(); }
   loadClasses() {
