@@ -124,6 +124,26 @@ class BffHomeControllerTest {
     }
 
     @Test
+    void returns404WhenLearnerOutsideEstablishment() throws Exception {
+        AccountAccessGuard guard = mock(AccountAccessGuard.class);
+        EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);
+        TeachingFacade teachingFacade = mock(TeachingFacade.class);
+        AbsenceUseCase absenceUseCase = mock(AbsenceUseCase.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new BffHomeController(guard, enrollmentFacade, teachingFacade, absenceUseCase)).build();
+
+        UUID accountId = UUID.randomUUID();
+        UUID learnerId = UUID.randomUUID();
+        doThrow(new ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException("hors perimetre"))
+                .when(guard).assertCanReadLearner(accountId.toString(), learnerId);
+
+        mvc.perform(get("/bff/home/timetable")
+                        .param("learnerId", learnerId.toString())
+                        .param("date", "2026-09-01")
+                        .sessionAttr("bff.sub", accountId.toString()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void returnsAbsencesForLinkedLearner() throws Exception {
         AccountAccessGuard guard = mock(AccountAccessGuard.class);
         EnrollmentFacade enrollmentFacade = mock(EnrollmentFacade.class);

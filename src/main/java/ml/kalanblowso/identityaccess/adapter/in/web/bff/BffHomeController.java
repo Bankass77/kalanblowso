@@ -3,6 +3,7 @@ package ml.kalanblowso.identityaccess.adapter.in.web.bff;
 import jakarta.servlet.http.HttpServletRequest;
 import ml.kalanblowso.attendance.application.port.in.AbsenceUseCase;
 import ml.kalanblowso.enrollment.api.EnrollmentFacade;
+import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
 import ml.kalanblowso.identityaccess.application.port.input.AccountAccessGuard;
 import ml.kalanblowso.teaching.api.TeachingFacade;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -49,6 +50,8 @@ public class BffHomeController {
         }
         try {
             accountAccessGuard.assertCanReadLearner(subject, learnerId);
+        } catch (EstablishmentPerimeterNotFoundException e) {
+            return ResponseEntity.status(404).body(Map.of("error", "not_found"));
         } catch (SecurityException e) {
             String msg = e.getMessage() == null ? "" : e.getMessage();
             if (msg.startsWith("Sujet invalide") || msg.startsWith("Compte introuvable")) {
@@ -71,6 +74,8 @@ public class BffHomeController {
         }
         try {
             accountAccessGuard.assertCanReadLearner(subject, learnerId);
+        } catch (EstablishmentPerimeterNotFoundException e) {
+            return ResponseEntity.status(404).body(Map.of("error", "not_found"));
         } catch (SecurityException e) {
             String msg = e.getMessage() == null ? "" : e.getMessage();
             if (msg.startsWith("Sujet invalide") || msg.startsWith("Compte introuvable")) {
@@ -90,6 +95,8 @@ public class BffHomeController {
         }
         try {
             accountAccessGuard.assertCanReadLearner(subject, learnerId);
+        } catch (EstablishmentPerimeterNotFoundException e) {
+            return ResponseEntity.status(404).body(Map.of("error", "not_found"));
         } catch (SecurityException e) {
             String msg = e.getMessage() == null ? "" : e.getMessage();
             if (msg.startsWith("Sujet invalide") || msg.startsWith("Compte introuvable")) {

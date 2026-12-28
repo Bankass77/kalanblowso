@@ -10,4 +10,5 @@ import java.util.UUID;
 @Repository
 public interface LearnerJpaRepository extends JpaRepository<LearnerEntity, UUID> {
     Optional<LearnerEntity> findByMatricule(String matricule);
+    Optional<LearnerEntity> findByPersonneId(UUID personneId);
 }

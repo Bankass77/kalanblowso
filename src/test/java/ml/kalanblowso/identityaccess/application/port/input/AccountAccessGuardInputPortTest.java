@@ -1,5 +1,11 @@
 package ml.kalanblowso.identityaccess.application.port.input;
 
+import ml.kalanblowso.academicstructure.api.AcademicStructureFacade;
+import ml.kalanblowso.academicstructure.api.SchoolClassView;
+import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
+import ml.kalanblowso.enrollment.api.EnrollmentFacade;
+import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
+import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
 import ml.kalanblowso.identityaccess.application.port.output.AccountRepository;
 import ml.kalanblowso.identityaccess.application.port.output.RoleAssignmentRepository;
 import ml.kalanblowso.identityaccess.domain.model.Account;
@@ -22,7 +28,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AccountAccessGuardInputPortTest {
@@ -30,6 +36,9 @@ class AccountAccessGuardInputPortTest {
     @Mock AccountRepository accountRepository;
     @Mock RoleAssignmentRepository roleAssignmentRepository;
     @Mock StudentRegistryFacade studentRegistryFacade;
+    @Mock EstablishmentPerimeterApi establishmentPerimeterApi;
+    @Mock EnrollmentFacade enrollmentFacade;
+    @Mock AcademicStructureFacade academicStructureFacade;
     @InjectMocks AccountAccessGuardInputPort guard;
 
     @Test
@@ -39,6 +48,7 @@ class AccountAccessGuardInputPortTest {
         UUID learnerId = UUID.randomUUID();
         when(accountRepository.findById(new AccountId(accountId))).thenReturn(Optional.of(
                 new Account(new AccountId(accountId), "p@ex.ml", AccountStatus.ACTIVE, new PersonRef("GUARDIAN", personId))));
+        when(roleAssignmentRepository.findByAccountId(new AccountId(accountId))).thenReturn(List.of());
         when(studentRegistryFacade.findLearnersForGuardian("GUARDIAN", personId))
                 .thenReturn(List.of(new LearnerView(learnerId, "MAT-1", true)));
 
@@ -52,9 +62,42 @@ class AccountAccessGuardInputPortTest {
         UUID learnerId = UUID.randomUUID();
         when(accountRepository.findById(new AccountId(accountId))).thenReturn(Optional.of(
                 new Account(new AccountId(accountId), "p@ex.ml", AccountStatus.ACTIVE, new PersonRef("GUARDIAN", personId))));
+        when(roleAssignmentRepository.findByAccountId(new AccountId(accountId))).thenReturn(List.of());
         when(studentRegistryFacade.findLearnersForGuardian("GUARDIAN", personId)).thenReturn(List.of());
 
         assertThatThrownBy(() -> guard.assertCanReadLearner(accountId.toString(), learnerId))
+                .isInstanceOf(SecurityException.class);
+    }
+
+    @Test
+    void eleveSelfAllowed() {
+        UUID accountId = UUID.randomUUID();
+        UUID personId = UUID.randomUUID();
+        UUID learnerId = UUID.randomUUID();
+        when(accountRepository.findById(new AccountId(accountId))).thenReturn(Optional.of(
+                new Account(new AccountId(accountId), "e@ex.ml", AccountStatus.ACTIVE, new PersonRef("LEARNER", personId))));
+        when(roleAssignmentRepository.findByAccountId(new AccountId(accountId)))
+                .thenReturn(List.of(new RoleAssignment(new AccountId(accountId), "ELEVE", "ETABLISSEMENT", "ETAB", LocalDate.now().minusDays(1), null)));
+        when(studentRegistryFacade.findLearnerByPersonRef("LEARNER", personId))
+                .thenReturn(Optional.of(new LearnerView(learnerId, "MAT-1", true)));
+
+        assertThatCode(() -> guard.assertCanReadLearner(accountId.toString(), learnerId)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void eleveOtherLearnerDenied() {
+        UUID accountId = UUID.randomUUID();
+        UUID personId = UUID.randomUUID();
+        UUID learnerId = UUID.randomUUID();
+        UUID otherLearner = UUID.randomUUID();
+        when(accountRepository.findById(new AccountId(accountId))).thenReturn(Optional.of(
+                new Account(new AccountId(accountId), "e@ex.ml", AccountStatus.ACTIVE, new PersonRef("LEARNER", personId))));
+        when(roleAssignmentRepository.findByAccountId(new AccountId(accountId)))
+                .thenReturn(List.of(new RoleAssignment(new AccountId(accountId), "ELEVE", "ETABLISSEMENT", "ETAB", LocalDate.now().minusDays(1), null)));
+        when(studentRegistryFacade.findLearnerByPersonRef("LEARNER", personId))
+                .thenReturn(Optional.of(new LearnerView(learnerId, "MAT-1", true)));
+
+        assertThatThrownBy(() -> guard.assertCanReadLearner(accountId.toString(), otherLearner))
                 .isInstanceOf(SecurityException.class);
     }
 
@@ -67,8 +110,8 @@ class AccountAccessGuardInputPortTest {
                 new Account(new AccountId(accountId), "e@ex.ml", AccountStatus.ACTIVE, new PersonRef("LEARNER", personId))));
         when(roleAssignmentRepository.findByAccountId(new AccountId(accountId)))
                 .thenReturn(List.of(new RoleAssignment(new AccountId(accountId), "ELEVE", "PLATFORM", "GLOBAL", LocalDate.now().minusDays(1), null)));
-        when(studentRegistryFacade.findLearnersForGuardian("LEARNER", personId))
-                .thenReturn(List.of(new LearnerView(learnerId, "MAT-1", true)));
+        when(studentRegistryFacade.findLearnerByPersonRef("LEARNER", personId))
+                .thenReturn(Optional.of(new LearnerView(learnerId, "MAT-1", true)));
 
         assertThatCode(() -> guard.assertCanWriteLearnerAsStudent(accountId.toString(), learnerId)).doesNotThrowAnyException();
     }
@@ -88,14 +131,39 @@ class AccountAccessGuardInputPortTest {
     }
 
     @Test
-    void readAllowedForAdminEvenWithoutLink() {
+    void adminAllowedForLearnerInOwnEstablishment() {
         UUID accountId = UUID.randomUUID();
         UUID learnerId = UUID.randomUUID();
+        UUID classId = UUID.randomUUID();
+        UUID etabId = UUID.randomUUID();
         when(accountRepository.findById(new AccountId(accountId))).thenReturn(Optional.of(
                 new Account(new AccountId(accountId), "admin@ex.ml", AccountStatus.ACTIVE, new PersonRef("STAFF", UUID.randomUUID()))));
         when(roleAssignmentRepository.findByAccountId(new AccountId(accountId)))
-                .thenReturn(List.of(new RoleAssignment(new AccountId(accountId), "ADMIN", "PLATFORM", "GLOBAL", LocalDate.now().minusDays(1), null)));
+                .thenReturn(List.of(new RoleAssignment(new AccountId(accountId), "ADMIN", "ETABLISSEMENT", etabId.toString(), LocalDate.now().minusDays(1), null)));
+        when(enrollmentFacade.findCurrentClassIdForLearner(learnerId)).thenReturn(Optional.of(classId));
+        when(academicStructureFacade.findSchoolClass(new SchoolClassId(classId))).thenReturn(Optional.of(
+                new SchoolClassView(new SchoolClassId(classId), etabId, "6A", 6, true, UUID.randomUUID())));
+        doNothing().when(establishmentPerimeterApi).assertCanAccess(accountId, etabId.toString());
 
         assertThatCode(() -> guard.assertCanReadLearner(accountId.toString(), learnerId)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void adminDeniedForLearnerInOtherEstablishment() {
+        UUID accountId = UUID.randomUUID();
+        UUID learnerId = UUID.randomUUID();
+        UUID classId = UUID.randomUUID();
+        UUID etabId = UUID.randomUUID();
+        when(accountRepository.findById(new AccountId(accountId))).thenReturn(Optional.of(
+                new Account(new AccountId(accountId), "admin@ex.ml", AccountStatus.ACTIVE, new PersonRef("STAFF", UUID.randomUUID()))));
+        when(roleAssignmentRepository.findByAccountId(new AccountId(accountId)))
+                .thenReturn(List.of(new RoleAssignment(new AccountId(accountId), "ADMIN", "ETABLISSEMENT", UUID.randomUUID().toString(), LocalDate.now().minusDays(1), null)));
+        when(enrollmentFacade.findCurrentClassIdForLearner(learnerId)).thenReturn(Optional.of(classId));
+        when(academicStructureFacade.findSchoolClass(new SchoolClassId(classId))).thenReturn(Optional.of(
+                new SchoolClassView(new SchoolClassId(classId), etabId, "6A", 6, true, UUID.randomUUID())));
+        doThrow(new EstablishmentPerimeterNotFoundException("hors périmètre")).when(establishmentPerimeterApi).assertCanAccess(accountId, etabId.toString());
+
+        assertThatThrownBy(() -> guard.assertCanReadLearner(accountId.toString(), learnerId))
+                .isInstanceOf(EstablishmentPerimeterNotFoundException.class);
     }
 }
