@@ -2,6 +2,7 @@ package ml.kalanblowso.teaching.application.service;
 
 import ml.kalanblowso.teaching.application.command.CreateTimetableCmd;
 import ml.kalanblowso.teaching.application.port.in.CreateTimetableUseCase;
+import ml.kalanblowso.teaching.application.port.output.TeacherRepository;
 import ml.kalanblowso.teaching.application.port.output.TimetableRepository;
 import ml.kalanblowso.teaching.domain.model.Timetable;
 import ml.kalanblowso.teaching.domain.model.TimetableStatus;
@@ -21,7 +22,9 @@ class CreateTimetableServiceTest {
     @Test
     void shouldDetectRoomConflict() {
         TimetableRepository timetableRepository = mock(TimetableRepository.class);
-        CreateTimetableUseCase service = new CreateTimetableService(timetableRepository);
+        TeacherRepository teacherRepository = mock(TeacherRepository.class);
+        when(teacherRepository.existsById(any())).thenReturn(true);
+        CreateTimetableUseCase service = new CreateTimetableService(timetableRepository, teacherRepository);
 
         UUID classId = UUID.randomUUID();
         UUID teacherId = UUID.randomUUID();
@@ -72,7 +75,9 @@ class CreateTimetableServiceTest {
     @Test
     void shouldSaveTimetableWhenNoConflict() {
         TimetableRepository timetableRepository = mock(TimetableRepository.class);
-        CreateTimetableUseCase service = new CreateTimetableService(timetableRepository);
+        TeacherRepository teacherRepository = mock(TeacherRepository.class);
+        when(teacherRepository.existsById(any())).thenReturn(true);
+        CreateTimetableUseCase service = new CreateTimetableService(timetableRepository, teacherRepository);
         UUID id = UUID.randomUUID();
         UUID classId = UUID.randomUUID();
         UUID teacherId = UUID.randomUUID();
@@ -106,5 +111,28 @@ class CreateTimetableServiceTest {
                         && t.classId().equals(classId)
                         && t.subjectLabel().equals("Maths")
                         && t.status() == TimetableStatus.PLANNED));
+    }
+
+    @Test
+    void shouldRejectUnknownTeacher() {
+        TimetableRepository timetableRepository = mock(TimetableRepository.class);
+        TeacherRepository teacherRepository = mock(TeacherRepository.class);
+        when(teacherRepository.existsById(any())).thenReturn(false);
+        CreateTimetableUseCase service = new CreateTimetableService(timetableRepository, teacherRepository);
+
+        UUID classId = UUID.randomUUID();
+        UUID teacherId = UUID.randomUUID();
+        LocalDate day = LocalDate.of(2026, 9, 1);
+        CreateTimetableCmd cmd = new CreateTimetableCmd(
+                UUID.randomUUID(), classId, day,
+                LocalTime.of(8, 0), LocalTime.of(9, 0),
+                UUID.randomUUID(), "Maths", teacherId,
+                "SALLE-101", "periode-1", TimetableStatus.PLANNED, null, null
+        );
+
+        assertThatThrownBy(() -> service.create(cmd))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Enseignant introuvable");
+        verify(timetableRepository, never()).save(any());
     }
 }
