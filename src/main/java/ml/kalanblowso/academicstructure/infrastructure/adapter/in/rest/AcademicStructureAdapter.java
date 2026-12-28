@@ -52,6 +52,11 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     }
 
     @Override
+    public Optional<SchoolClassView> findSchoolClassById(@NonNull UUID id) {
+        return findSchoolClass(new SchoolClassId(id));
+    }
+
+    @Override
     public List<SchoolClassView> findClassesByEtablissement(@NonNull UUID etablissementId, @NonNull UUID schoolYearId) {
         List<ml.kalanblowso.academicstructure.domain.model.SchoolClass> classes =
                 schoolClassQueryUseCase.findClassesByEtablissement(etablissementId, schoolYearId);
@@ -107,7 +112,7 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     }
 
     @ExceptionHandler(ml.kalanblowso.academicstructure.api.EstablishmentAccessDeniedException.class)
-    public ResponseEntity<ProblemDetail> handlePerimeterDenied(RuntimeException ex) {
+    public ResponseEntity<ProblemDetail> handlePerimeterDenied(ml.kalanblowso.academicstructure.api.EstablishmentAccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Accès refusé"));
     }

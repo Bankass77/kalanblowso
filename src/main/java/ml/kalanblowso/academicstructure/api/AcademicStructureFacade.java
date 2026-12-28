@@ -16,9 +16,7 @@ public interface AcademicStructureFacade {
 
     Optional<SubjectScheduleView> findSubjectScheduleInfo(UUID subjectId);
 
-    default Optional<SchoolClassView> findSchoolClassById(UUID id) {
-        return findSchoolClass(new ml.kalanblowso.academicstructure.domain.vo.SchoolClassId(id));
-    }
+    Optional<SchoolClassView> findSchoolClassById(UUID id);
 
     boolean schoolClassExists(UUID classId);
 

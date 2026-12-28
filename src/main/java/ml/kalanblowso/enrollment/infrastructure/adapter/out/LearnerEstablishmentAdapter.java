@@ -1,7 +1,6 @@
 package ml.kalanblowso.enrollment.infrastructure.adapter.out;
 
 import ml.kalanblowso.academicstructure.api.AcademicStructureFacade;
-import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
 import ml.kalanblowso.enrollment.api.EnrollmentFacade;
 import ml.kalanblowso.identityaccess.api.LearnerEstablishmentPort;
 import org.springframework.stereotype.Component;
