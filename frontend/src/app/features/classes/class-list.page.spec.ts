@@ -23,7 +23,7 @@ describe('ClassListComponent', () => {
   afterEach(() => httpMock.verify());
 
   function flushEstablishments(list: any[] = []) {
-    const req = httpMock.expectOne('/bff/api/establishments');
+    const req = httpMock.expectOne('/bff/home/establishments');
     req.flush(list);
   }
 

@@ -10,5 +10,6 @@ import java.util.UUID;
 public interface SchoolClassRepository {
     Optional<SchoolClass> findById(SchoolClassId id);
     List<SchoolClass> findByEtablissementId(UUID etablissementId);
+    List<SchoolClass> findAll();
     void save(SchoolClass schoolClass);
 }

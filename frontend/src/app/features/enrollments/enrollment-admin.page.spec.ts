@@ -20,9 +20,9 @@ describe('EnrollmentAdminComponent', () => {
 
   function flushInit(fixture: any) {
     fixture.detectChanges(); // ngOnInit
-    httpMock.expectOne('/bff/api/school-years').flush([{ id: 'sy1', libelle: '2026-2027', actif: true }]);
+    httpMock.expectOne('/bff/home/school-years').flush([{ id: 'sy1', libelle: '2026-2027', actif: true }]);
     httpMock.expectOne('/bff/api/learners').flush([{ id: 'l1', matricule: 'M1', nom: 'DOE', prenoms: 'Jane' }]);
-    httpMock.expectOne('/bff/api/establishments').flush([{ id: 'e1', code: 'KB001', nom: 'College' }]);
+    httpMock.expectOne('/bff/home/establishments').flush([{ id: 'e1', code: 'KB001', nom: 'College' }]);
   }
 
   it('charge les référentiels à l’init', () => {

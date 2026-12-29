@@ -17,4 +17,7 @@ public record SchoolYearView(
         boolean actif,
         boolean cloturee
 ) {
+    public String idString() {
+        return id.getId().toString();
+    }
 }

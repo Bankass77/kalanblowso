@@ -22,7 +22,7 @@ describe('AbsenceListComponent', () => {
     const fixture = TestBed.createComponent(AbsenceListComponent);
     fixture.detectChanges();
     httpMock.expectOne('/bff/api/attendance').flush([]);
-    httpMock.expectOne('/bff/api/establishments').flush([]);
+    httpMock.expectOne('/bff/home/establishments').flush([]);
     expect(fixture.componentInstance.absences).toEqual([]);
   });
 });
