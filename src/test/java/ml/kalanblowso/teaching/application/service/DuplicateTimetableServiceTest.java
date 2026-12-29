@@ -54,7 +54,7 @@ class DuplicateTimetableServiceTest {
     }
 
     private Timetable slot(UUID id, LocalDate day, TimetableStatus status, UUID replaces) {
-        return new Timetable(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Maths", teacherId, "S1", "P1", status, null, replaces);
+        return new Timetable(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, teacherId, "S1", "P1", status, null, replaces);
     }
 
     @Test
@@ -104,7 +104,7 @@ class DuplicateTimetableServiceTest {
     @Test
     void preview_marksConflict() {
         Timetable source = slot(UUID.randomUUID(), monday, TimetableStatus.PLANNED, null);
-        Timetable conflicting = new Timetable(UUID.randomUUID(), UUID.randomUUID(), nextMonday, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), "Hist", UUID.randomUUID(), "S1", "P1", TimetableStatus.PLANNED, null, null);
+        Timetable conflicting = new Timetable(UUID.randomUUID(), UUID.randomUUID(), nextMonday, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), UUID.randomUUID(), "S1", "P1", TimetableStatus.PLANNED, null, null);
         when(repo.findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(classId, monday, monday.plusDays(6))).thenReturn(List.of(source));
         when(repo.findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(classId, nextMonday, nextMonday.plusDays(6))).thenReturn(List.of());
         when(repo.findByRoomIdIgnoreCaseAndDayDate("S1", nextMonday)).thenReturn(List.of(conflicting));
@@ -152,7 +152,7 @@ class DuplicateTimetableServiceTest {
         when(repo.findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(classId, monday, monday.plusDays(6))).thenReturn(List.of(source));
         when(repo.findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(classId, nextMonday, nextMonday.plusDays(6))).thenReturn(List.of());
         // but at execute time a conflict appears
-        Timetable conflicting = new Timetable(UUID.randomUUID(), UUID.randomUUID(), nextMonday, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), "Hist", UUID.randomUUID(), "S1", "P1", TimetableStatus.PLANNED, null, null);
+        Timetable conflicting = new Timetable(UUID.randomUUID(), UUID.randomUUID(), nextMonday, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), UUID.randomUUID(), "S1", "P1", TimetableStatus.PLANNED, null, null);
         when(repo.findByRoomIdIgnoreCaseAndDayDate("S1", nextMonday)).thenReturn(List.of(conflicting));
 
         var res = service.execute(new DuplicateTimetableCmd(classId, monday, nextMonday, nextMonday.plusDays(6), List.of()));

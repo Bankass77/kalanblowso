@@ -39,7 +39,7 @@ class BffHomeControllerTest {
         LocalDate day = LocalDate.of(2026, 9, 1);
         when(enrollmentFacade.findCurrentClassIdForLearner(learnerId)).thenReturn(Optional.of(classId));
         when(teachingFacade.getDaySchedule(classId, day)).thenReturn(List.of(
-                new TimetableSlotView(UUID.randomUUID(), LocalTime.of(8,0), LocalTime.of(9,0), "Maths", UUID.randomUUID(), "S1", "PLANNED", null)
+                new TimetableSlotView(UUID.randomUUID(), LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "S1", "PLANNED", null)
         ));
 
         mvc.perform(get("/bff/home/timetable")
@@ -47,7 +47,8 @@ class BffHomeControllerTest {
                         .param("date", "2026-09-01")
                         .sessionAttr("bff.sub", accountId.toString()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].subjectLabel").value("Maths"));
+                .andExpect(jsonPath("$[0].roomId").value("S1"))
+                .andExpect(jsonPath("$[0].status").value("PLANNED"));
 
         verify(guard).assertCanReadLearner(accountId.toString(), learnerId);
     }

@@ -10,7 +10,6 @@ export interface CreateTimetablePayload {
   startTime: string;
   endTime: string;
   subjectId: string;
-  subjectLabel: string;
   teacherId?: string | null;
   roomId?: string | null;
   period?: string | null;
@@ -23,7 +22,6 @@ export interface UpdateTimetablePayload {
   startTime: string;
   endTime: string;
   subjectId: string;
-  subjectLabel: string;
   teacherId?: string | null;
   roomId?: string | null;
   period?: string | null;
@@ -49,7 +47,6 @@ export interface TimetableSlotView {
   id: string;
   startTime: string;
   endTime: string;
-  subjectLabel: string;
   teacherId?: string | null;
   roomId: string;
   status: string;

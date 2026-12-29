@@ -35,9 +35,6 @@ public class TimetableJpaEntity {
     @Column(name = "subject_id", columnDefinition = "UUID")
     private UUID subjectId;
 
-    @Column(name = "subject_label")
-    private String subjectLabel;
-
     @Column(name = "teacher_id", columnDefinition = "UUID")
     private UUID teacherId;
 
@@ -67,7 +64,6 @@ public class TimetableJpaEntity {
         e.startTime = t.startTime();
         e.endTime = t.endTime();
         e.subjectId = t.subjectId();
-        e.subjectLabel = t.subjectLabel();
         e.teacherId = t.teacherId();
         e.roomId = t.roomId();
         e.period = t.period();
@@ -78,6 +74,6 @@ public class TimetableJpaEntity {
     }
 
     public Timetable toDomaine() {
-        return new Timetable(id, classId, dayDate, startTime, endTime, subjectId, subjectLabel, teacherId, roomId, period, status, movedNote, replacesSlotId);
+        return new Timetable(id, classId, dayDate, startTime, endTime, subjectId, teacherId, roomId, period, status, movedNote, replacesSlotId);
     }
 }

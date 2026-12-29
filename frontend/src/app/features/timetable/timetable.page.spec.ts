@@ -33,8 +33,8 @@ describe('TimetablePage', () => {
     fixture.detectChanges();
 
     // Classes chargées (appel HTTP async via ClassService.getClasses -> toPromise)
-<<<<<<< HEAD
     const classesReq = httpMock.expectOne('/bff/home/classes');
+    classesReq.flush([
       { id: 'c1', codeClasse: '3A', niveauOrdre: 3, actif: true, anneeScolaire: '2026-2027' }
     ]);
     await fixture.whenStable();

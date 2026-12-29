@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface TimetableRepository {
-    boolean existsByRoomAndPeriod(String roomId, String period);
     void save(Timetable timetable);
     Optional<Timetable> findTimetableById(UUID id);
     void deleteById(UUID id);

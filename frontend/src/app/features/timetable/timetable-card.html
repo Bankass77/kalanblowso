@@ -10,7 +10,6 @@
           <li *ngFor="let slot of slots" class="tt__item" [class.tt__item--cancelled]="slot.status==='CANCELLED'" [class.tt__item--moved]="slot.status==='MOVED'" [class.tt__item--current]="isCurrent(slot)" [class.tt__item--next]="isNext(slot)">
             <div class="tt__time">{{ slot.startTime }} - {{ slot.endTime }}</div>
             <div class="tt__main">
-              <div class="tt__subject">{{ slot.subjectLabel }}</div>
               <div class="tt__meta">
                 <span><i class="pi pi-map-marker" style="font-size:12px"></i> Salle {{ slot.roomId }}</span>
                 <span *ngIf="slot.teacherId"><i class="pi pi-user" style="font-size:12px"></i> {{ slot.teacherId }}</span>

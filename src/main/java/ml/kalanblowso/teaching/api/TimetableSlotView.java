@@ -7,7 +7,6 @@ public record TimetableSlotView(
         UUID id,
         LocalTime startTime,
         LocalTime endTime,
-        String subjectLabel,
         UUID teacherId,
         String roomId,
         String status,

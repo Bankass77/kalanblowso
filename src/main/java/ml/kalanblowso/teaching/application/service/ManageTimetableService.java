@@ -58,7 +58,6 @@ public class ManageTimetableService {
                 cmd.startTime(),
                 cmd.endTime(),
                 cmd.subjectId(),
-                cmd.subjectLabel(),
                 cmd.teacherId(),
                 roomId,
                 cmd.period(),
@@ -82,7 +81,7 @@ public class ManageTimetableService {
             Timetable replaced = getById(existing.replacesSlotId());
             Timetable restored = new Timetable(
                     replaced.id(), replaced.classId(), replaced.dayDate(), replaced.startTime(), replaced.endTime(),
-                    replaced.subjectId(), replaced.subjectLabel(), replaced.teacherId(), replaced.roomId(), replaced.period(),
+                    replaced.subjectId(), replaced.teacherId(), replaced.roomId(), replaced.period(),
                     TimetableStatus.PLANNED, null, replaced.replacesSlotId()
             );
             validateNoConflicts(restored);
@@ -99,7 +98,7 @@ public class ManageTimetableService {
         if (existing.isCancelled()) return;
         timetableRepository.save(new Timetable(
                 existing.id(), existing.classId(), existing.dayDate(), existing.startTime(), existing.endTime(),
-                existing.subjectId(), existing.subjectLabel(), existing.teacherId(), existing.roomId(), existing.period(),
+                existing.subjectId(), existing.teacherId(), existing.roomId(), existing.period(),
                 TimetableStatus.CANCELLED, existing.movedNote(), existing.replacesSlotId()
         ));
     }
@@ -110,7 +109,7 @@ public class ManageTimetableService {
         if (existing.status() == TimetableStatus.PLANNED) return;
         Timetable restored = new Timetable(
                 existing.id(), existing.classId(), existing.dayDate(), existing.startTime(), existing.endTime(),
-                existing.subjectId(), existing.subjectLabel(), existing.teacherId(), existing.roomId(), existing.period(),
+                existing.subjectId(), existing.teacherId(), existing.roomId(), existing.period(),
                 TimetableStatus.PLANNED, null, existing.replacesSlotId()
         );
         validateNoConflicts(restored);
@@ -131,7 +130,7 @@ public class ManageTimetableService {
         // mark original as MOVED
         Timetable moved = new Timetable(
                 existing.id(), existing.classId(), existing.dayDate(), existing.startTime(), existing.endTime(),
-                existing.subjectId(), existing.subjectLabel(), existing.teacherId(), existing.roomId(), existing.period(),
+                existing.subjectId(), existing.teacherId(), existing.roomId(), existing.period(),
                 TimetableStatus.MOVED, cmd.movedNote(), existing.replacesSlotId()
         );
         // new replacement slot
@@ -142,7 +141,6 @@ public class ManageTimetableService {
                 cmd.newStartTime(),
                 cmd.newEndTime(),
                 existing.subjectId(),
-                existing.subjectLabel(),
                 existing.teacherId(),
                 newRoomId,
                 cmd.newPeriod() != null ? cmd.newPeriod() : existing.period(),

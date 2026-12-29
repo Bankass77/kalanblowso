@@ -25,14 +25,14 @@ class TimetableQueryInputPortTest {
         UUID teacherId = UUID.randomUUID();
         LocalDate day = LocalDate.of(2026, 9, 1);
         when(repository.findByClassIdAndDayDateOrderByStartTimeAsc(classId, day)).thenReturn(List.of(
-                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Maths", teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null),
-                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(9,0), LocalTime.of(10,0), UUID.randomUUID(), "Français", teacherId, "S2", "P1", TimetableStatus.CANCELLED, "Prof absent", null)
+                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null),
+                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(9,0), LocalTime.of(10,0), UUID.randomUUID(), teacherId, "S2", "P1", TimetableStatus.CANCELLED, "Prof absent", null)
         ));
 
         List<TimetableSlotView> result = port.getDaySchedule(classId, day);
 
         assertThat(result).hasSize(2);
-        assertThat(result.get(0).subjectLabel()).isEqualTo("Maths");
+        assertThat(result.get(0).roomId()).isEqualTo("S1");
         assertThat(result.get(0).status()).isEqualTo("PLANNED");
         assertThat(result.get(1).movedNote()).isEqualTo("Prof absent");
     }
@@ -46,13 +46,13 @@ class TimetableQueryInputPortTest {
         LocalDate from = LocalDate.of(2026, 9, 1);
         LocalDate to = LocalDate.of(2026, 9, 7);
         when(repository.findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(classId, from, to)).thenReturn(List.of(
-                new Timetable(UUID.randomUUID(), classId, from, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Maths", teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null)
+                new Timetable(UUID.randomUUID(), classId, from, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null)
         ));
 
         List<TimetableSlotView> result = port.getClassSchedule(classId, from, to);
 
         assertThat(result).hasSize(1);
-        assertThat(result.getFirst().subjectLabel()).isEqualTo("Maths");
+        assertThat(result.getFirst().roomId()).isEqualTo("S1");
     }
 
     @Test
@@ -90,7 +90,7 @@ class TimetableQueryInputPortTest {
         UUID teacherId = UUID.randomUUID();
         LocalDate day = LocalDate.of(2026, 9, 1);
         when(repository.findByClassIdAndDayDateBetweenOrderByDayDateAscStartTimeAsc(classId, day, day)).thenReturn(List.of(
-                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(10,0), LocalTime.of(11,0), UUID.randomUUID(), "Histoire", teacherId, "S2", "P1", TimetableStatus.PLANNED, null, null)
+                new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(10,0), LocalTime.of(11,0), UUID.randomUUID(), teacherId, "S2", "P1", TimetableStatus.PLANNED, null, null)
         ));
 
         List<TimetableSlotView> result = port.getClassSchedule(classId, day, day);

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-timetable-drop-subject-label
+      author: kalanblowso
+      comment: Supprime la colonne subject_label devenue inutile (T6, subject_id est backfillé)
+      changes:
+        - dropColumn:
+            tableName: timetable
+            columnName: subject_label
+      rollback:
+        - addColumn:
+            tableName: timetable
+            columns:
+              - column:
+                  name: subject_label
+                  type: varchar(255)

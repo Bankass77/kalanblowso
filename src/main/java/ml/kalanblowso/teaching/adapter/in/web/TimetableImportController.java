@@ -20,7 +20,7 @@ public class TimetableImportController {
 
     /**
      * Prévisualisation import CSV (A6 gabarit provisoire). Aucune donnée enregistrée.
-     * Colonnes: classId,dayDate,startTime,endTime,subjectLabel,teacherId,roomId,period
+     * Colonnes: classId,dayDate,startTime,endTime,subjectId,teacherId,roomId,period
      */
     @PostMapping(value = "/preview", consumes = {MediaType.TEXT_PLAIN_VALUE, "text/csv", MediaType.APPLICATION_JSON_VALUE})
     @PreAuthorize("hasRole('ADMIN')")
@@ -33,8 +33,8 @@ public class TimetableImportController {
     public ResponseEntity<Map<String, String>> template() {
         return ResponseEntity.ok(Map.of(
                 "format", "CSV (gabarit provisoire A6 - à valider)",
-                "columns", "classId,dayDate,startTime,endTime,subjectLabel,teacherId,roomId,period",
-                "example", "11111111-1111-1111-1111-111111111111,2026-10-01,08:00,09:00,Mathématiques,22222222-2222-2222-2222-222222222222,SALLE-1,2026-2027"
+                "columns", "classId,dayDate,startTime,endTime,subjectId,teacherId,roomId,period",
+                "example", "11111111-1111-1111-1111-111111111111,2026-10-01,08:00,09:00,33333333-3333-3333-3333-333333333333,22222222-2222-2222-2222-222222222222,SALLE-1,2026-2027"
         ));
     }
 }

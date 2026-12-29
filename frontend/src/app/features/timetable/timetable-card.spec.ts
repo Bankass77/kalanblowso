@@ -7,7 +7,7 @@ describe('TimetableCardComponent', () => {
   it('renders slots after loading', async () => {
     await TestBed.configureTestingModule({
       imports: [TimetableCardComponent],
-      providers: [{ provide: TimetableApi, useValue: { getDay: () => of([{ id:'1', startTime:'08:00', endTime:'09:00', subjectLabel:'Maths', teacherId:'t1', roomId:'S1', status:'PLANNED', movedNote:null }]) } }]
+      providers: [{ provide: TimetableApi, useValue: { getDay: () => of([{ id:'1', startTime:'08:00', endTime:'09:00', teacherId:'t1', roomId:'S1', status:'PLANNED', movedNote:null }]) } }]
     }).compileComponents();
     const fixture = TestBed.createComponent(TimetableCardComponent);
     fixture.componentInstance.learnerId = 'l1';
@@ -15,7 +15,7 @@ describe('TimetableCardComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Maths');
+    expect(fixture.nativeElement.textContent).toContain('08:00');
     expect(fixture.nativeElement.textContent).toContain('S1');
   });
 

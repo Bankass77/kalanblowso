@@ -60,7 +60,7 @@ class TeachingControllerTest {
         LocalDate from = LocalDate.of(2026, 9, 1);
         LocalDate to = LocalDate.of(2026, 9, 7);
         when(getClassScheduleUseCase.getClassSchedule(classId, from, to)).thenReturn(List.of(
-                new TimetableSlotView(UUID.randomUUID(), java.time.LocalTime.of(8,0), java.time.LocalTime.of(9,0), "Maths", UUID.randomUUID(), "S1", "PLANNED", null)
+                new TimetableSlotView(UUID.randomUUID(), java.time.LocalTime.of(8,0), java.time.LocalTime.of(9,0), UUID.randomUUID(), "S1", "PLANNED", null)
         ));
 
         ResponseEntity<List<TimetableSlotView>> response = controller.getClassSchedule(classId, from, to);
