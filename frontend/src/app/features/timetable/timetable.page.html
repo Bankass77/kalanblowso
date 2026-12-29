@@ -1,15 +1,143 @@
-    <div class="page">
-      <div class="page__header">
-        <h2 *ngIf="isAdmin()">Emploi du temps</h2>
-        <p class="muted" *ngIf="isLearner()">Consultez votre emploi du temps par jour.</p>
-      </div>
+<div class="page">
+  <div class="page__header">
+    <h2 *ngIf="isAdmin">Emploi du temps — gestion admin</h2>
+    <h2 *ngIf="isLearner">Mon emploi du temps</h2>
+  </div>
 
-      <div class="card" *ngIf="isAdmin()">
-        <p class="empty">La gestion par classe n'est pas encore disponible.</p>
-      </div>
+  <p class="feedback feedback--success" *ngIf="successMessage">{{ successMessage }}</p>
+  <p class="feedback feedback--error" *ngIf="error && !loading">{{ error }}
+    <span class="retry" (click)="loadWeek()">Réessayer</span></p>
 
-      <ng-container *ngIf="!isAdmin()">
-        <p class="muted" *ngIf="!isLearner()">Consultez l'emploi du temps de l'élève sélectionné.</p>
-        <app-timetable-card [learnerId]="selectedLearnerId()" noLearnerMessage="Aucun élève sélectionné."></app-timetable-card>
-      </ng-container>
+  <!-- ============ VISITEUR ÉLÈVE / PARENT ============ -->
+  <ng-container *ngIf="!isAdmin">
+    <p class="muted" *ngIf="isLearner">Consultez votre emploi du temps par jour.</p>
+    <app-timetable-card
+      [learnerId]="learnerContext.selectedLearnerId()"
+      noLearnerMessage="Aucun élève sélectionné."
+    ></app-timetable-card>
+  </ng-container>
+
+  <!-- ============ ADMIN ============ -->
+  <div *ngIf="isAdmin">
+
+    <!-- Sélecteur de classe -->
+    <div class="card">
+      <div class="row">
+        <label style="min-width:200px">Classe
+          <p-select [options]="classOptions" [(ngModel)]="selectedClassId" optionLabel="label" optionValue="id"
+            placeholder="Sélectionner une classe" (onChange)="onClassChange()" [style]="{'width':'100%'}" disabled="!classesLoaded" />
+        </label>
+        <div class="actions">
+          <p-button label="Charger" icon="pi pi-search" (onClick)="loadWeek()" size="small" [disabled]="!selectedClassId || loading" />
+        </div>
+      </div>
+      <p class="empty" *ngIf="classesLoaded && classes.length === 0">Aucune classe disponible.</p>
     </div>
+
+    <!-- Navigation semaine -->
+    <div class="card week-nav" *ngIf="selectedClassId">
+      <div class="week-nav__controls">
+        <p-button icon="pi pi-chevron-left" label="Précédente" (onClick)="shiftWeek(-7)" size="small" [disabled]="loading" />
+        <p-button label="Aujourd'hui" (onClick)="goToday()" size="small" [outlined]="true" [disabled]="loading" />
+        <p-button icon="pi pi-chevron-right" iconPos="right" label="Suivante" (onClick)="shiftWeek(7)" size="small" [disabled]="loading" />
+        <span class="week-nav__label">{{ weekLabel }}</span>
+      </div>
+      <div class="week-nav__actions">
+        <p-button label="Nouveau créneau" icon="pi pi-plus" (onClick)="openForm(slotDateForNew())" size="small" class="new-slot-btn" />
+        <p-button label="Dupliquer la semaine" icon="pi pi-copy" (onClick)="openDuplicate()" size="small" />
+      </div>
+    </div>
+
+    <!-- Vue semaine (grille par jour) -->
+    <div *ngIf="selectedClassId && !loading" class="week-grid">
+      <div class="week-day" *ngFor="let dayGroup of slotsByDay">
+        <div class="week-day__header">{{ fmtDate(dayGroup.day) }} {{ dayGroup.day }}</div>
+        <div class="week-day__slots">
+          <div *ngIf="dayGroup.items.length === 0" class="week-day__empty">Aucun cours</div>
+          <div class="week-day__slot" *ngFor="let slot of dayGroup.items"
+               [ngClass]="{'slot--cancelled': isCancelled(slot), 'slot--moved': isMoved(slot)}">
+            <div class="slot__time">{{ slot.startTime.slice(11,16) }} – {{ slot.endTime.slice(11,16) }}</div>
+            <div class="slot__subject">{{ slot.subjectLabel }}</div>
+            <div class="slot__meta">
+              <span *ngIf="slot.teacherId">{{ slot.teacherId }}</span>
+              <span *ngIf="slot.roomId">· {{ slot.roomId }}</span>
+            </div>
+            <div class="slot__status" *ngIf="isCancelled(slot)"><p-tag value="Annulé" severity="danger" /></div>
+            <div class="slot__status" *ngIf="isMoved(slot)"><p-tag value="Déplacé" severity="warn" /><span class="slot__note" *ngIf="slot.movedNote">{{ slot.movedNote }}</span></div>
+            <div class="slot__actions">
+              <p-button label="Modifier" icon="pi pi-pencil" severity="secondary" size="small" [text]="true" (onClick)="openEdit(slot)" />
+              <p-button label="Déplacer" icon="pi pi-arrows-h" severity="secondary" size="small" [text]="true" (onClick)="openMove(slot)" />
+              <p-button label="Annuler" icon="pi pi-times" severity="warn" size="small" [text]="true" (onClick)="cancelSlot(slot)" *ngIf="!isCancelled(slot)" />
+              <p-button label="Réactiver" icon="pi pi-check" severity="success" size="small" [text]="true" (onClick)="reactivateSlot(slot)" *ngIf="isCancelled(slot)" />
+              <p-button label="Supprimer" icon="pi pi-trash" severity="danger" size="small" [text]="true" (onClick)="deleteSlot(slot)" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="empty" *ngIf="selectedClassId && !loading && slots.length === 0">Aucun créneau sur cette semaine.</p>
+
+    <!-- Dialog création / édition -->
+    <p-dialog header="{{ editingSlotId ? 'Modifier le créneau' : 'Nouveau créneau' }}" [(visible)]="showForm" [modal]="true" [style]="{width:'420px'}" (onHide)="closeForm()">
+      <form (ngSubmit)="saveSlot()" class="form-grid">
+        <label>Date <input pInputText type="date" [(ngModel)]="form.dayDate" name="dayDate" required /></label>
+        <label>Début <input pInputText type="time" [(ngModel)]="form.startTime" name="startTime" required /></label>
+        <label>Fin <input pInputText type="time" [(ngModel)]="form.endTime" name="endTime" required /></label>
+        <label>Matière
+          <p-select [options]="subjectOptions" [(ngModel)]="form.subjectId" name="subjectId" optionLabel="label" optionValue="id" placeholder="Sélectionner" [style]="{'width':'100%'}" required />
+        </label>
+        <label>Libellé <input pInputText [(ngModel)]="form.subjectLabel" name="subjectLabel" /></label>
+        <label>Enseignant
+          <p-select [options]="teacherOptions" [(ngModel)]="form.teacherId" name="teacherId" optionLabel="label" optionValue="id" placeholder="Sélectionner (optionnel)" [style]="{'width':'100%'}" />
+        </label>
+        <label>Salle <input pInputText [(ngModel)]="form.roomId" name="roomId" /></label>
+        <label>Période <input pInputText [(ngModel)]="form.period" name="period" /></label>
+        <ng-template pTemplate="footer">
+          <div class="form-actions">
+            <p-button label="Annuler" severity="secondary" size="small" (onClick)="closeForm()" />
+            <p-button [label]="editingSlotId ? 'Enregistrer' : 'Créer'" icon="pi pi-check" type="submit" size="small" />
+          </div>
+        </ng-template>
+      </form>
+    </p-dialog>
+
+    <!-- Dialog duplication -->
+    <p-dialog header="Dupliquer la semaine" [(visible)]="showDup" [modal]="true" [style]="{width:'520px'}" (onHide)="closeDup()">
+      <form (ngSubmit)="previewDuplicate()" class="form-grid">
+        <label>Semaine source
+          <input pInputText type="date" [(ngModel)]="dupForm.sourceWeekStart" name="src" required />
+        </label>
+        <label>Du <input pInputText type="date" [(ngModel)]="dupForm.targetStart" name="tgtStart" required /></label>
+        <label>au
+          <input pInputText type="date" [(ngModel)]="dupForm.targetEnd" name="tgtEnd" required /></label>
+        <label>Semaines exclues (vacances, dates séparées par des virgules)
+          <input pInputText type="text" [(ngModel)]="dupForm.excludedWeekStarts" name="excluded" placeholder="2026-12-21,2026-12-28" />
+        </label>
+        <ng-template pTemplate="footer">
+          <div class="form-actions">
+            <p-button label="Annuler" severity="secondary" size="small" (onClick)="closeDup()" />
+            <p-button label="Aperçu" icon="pi pi-search" type="submit" size="small" [disabled]="dupLoading" />
+          </div>
+        </ng-template>
+      </form>
+
+      <ng-container *ngIf="dupPreview">
+        <div class="dup-preview">
+          <p>À créer : {{ dupToCreate }} · Conflits : {{ dupConflicts }} · Ignorés : {{ dupIgnored }}</p>
+          <ul>
+            <li *ngFor="let item of dupPreview.items">
+              {{ item.subjectLabel }} le {{ item.targetDate }} {{ item.startTime.slice(11,16) }} –
+              <span [class]="item.status === 'TO_CREATE' ? 'text-ok' : 'text-warn'">{{ item.status }}</span>
+              <span *ngIf="item.reason" class="dup-reason">({{ item.reason }})</span>
+            </li>
+          </ul>
+        </div>
+        <div class="form-actions">
+          <p-button label="Confirmer la duplication" icon="pi pi-copy" (onClick)="executeDuplicate()" size="small" [disabled]="dupLoading || dupToCreate === 0" />
+        </div>
+      </ng-container>
+    </p-dialog>
+
+  </div>
+</div>

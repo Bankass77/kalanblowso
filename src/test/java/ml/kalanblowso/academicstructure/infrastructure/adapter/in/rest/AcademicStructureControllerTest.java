@@ -6,6 +6,7 @@ import ml.kalanblowso.academicstructure.application.usecases.SchoolClassQueryUse
 import ml.kalanblowso.academicstructure.domain.model.SchoolClass;
 import ml.kalanblowso.academicstructure.domain.vo.SchoolClassId;
 import ml.kalanblowso.academicstructure.api.EstablishmentAccessPort;
+import ml.kalanblowso.academicstructure.api.CurrentAccountIdResolver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,8 @@ class AcademicStructureControllerTest {
     private final EstablishmentAccessPort perimeterApi = mock(EstablishmentAccessPort.class);
     private final SubjectRepository subjectRepository = mock(SubjectRepository.class);
     private final EntityManager entityManager = mock(EntityManager.class);
-    private final AcademicStructureAdapter adapter = new AcademicStructureAdapter(queryUseCase, perimeterApi, subjectRepository, entityManager);
+    private final CurrentAccountIdResolver accountIdResolver = mock(CurrentAccountIdResolver.class);
+    private final AcademicStructureAdapter adapter = new AcademicStructureAdapter(queryUseCase, perimeterApi, subjectRepository, entityManager, accountIdResolver);
 
     @BeforeEach
     void setUp() {

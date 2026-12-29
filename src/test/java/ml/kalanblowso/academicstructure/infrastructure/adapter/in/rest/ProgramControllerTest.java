@@ -5,6 +5,7 @@ import ml.kalanblowso.academicstructure.domain.model.Program;
 import ml.kalanblowso.academicstructure.domain.model.ProgramLevel;
 import ml.kalanblowso.academicstructure.domain.vo.ProgramId;
 import ml.kalanblowso.academicstructure.api.EstablishmentAccessPort;
+import ml.kalanblowso.academicstructure.api.CurrentAccountIdResolver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,12 +24,14 @@ class ProgramControllerTest {
 
     private final ConfigureProgramUseCase useCase = mock(ConfigureProgramUseCase.class);
     private final EstablishmentAccessPort perimeterApi = mock(EstablishmentAccessPort.class);
-    private final ProgramController controller = new ProgramController(useCase, perimeterApi);
+    private final CurrentAccountIdResolver accountIdResolver = mock(CurrentAccountIdResolver.class);
+    private final ProgramController controller = new ProgramController(useCase, perimeterApi, accountIdResolver);
 
     @BeforeEach
     void setUp() {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("11111111-1111-1111-1111-111111111060", null, List.of()));
+        when(accountIdResolver.currentAccountId()).thenReturn(UUID.fromString("11111111-1111-1111-1111-111111111060"));
     }
 
     @AfterEach

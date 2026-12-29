@@ -36,6 +36,13 @@ public class TeachingFacadeImpl implements TeachingFacade {
     }
 
     @Override
+    public List<TeacherView> findAllTeachers() {
+        return teacherRepository.findAll().stream()
+                .map(t -> new TeacherView(t.id(), t.nom(), t.prenoms(), t.email()))
+                .toList();
+    }
+
+    @Override
     public List<TimetableSlotView> getDaySchedule(UUID classId, LocalDate date) {
         return getDayScheduleUseCase.getDaySchedule(classId, date);
     }
