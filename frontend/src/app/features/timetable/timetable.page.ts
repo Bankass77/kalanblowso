@@ -56,7 +56,7 @@ export class TimetablePage {
   editingSlotId: string | null = null;
   form: Partial<CreateTimetablePayload & { id?: string }> = {
     classId: '', dayDate: '', startTime: '', endTime: '',
-    subjectId: '', subjectLabel: '', teacherId: '', roomId: '', period: ''
+    subjectId: '', teacherId: '', roomId: '', period: ''
   };
 
   /* Duplication semaine */
@@ -119,7 +119,7 @@ export class TimetablePage {
   /* ---------- CRUD créneaux ---------- */
   openForm(day: string) {
     this.editingSlotId = null;
-    this.form = { classId: this.selectedClassId!, dayDate: day, startTime: '08:00', endTime: '09:00', subjectId: '', subjectLabel: '', teacherId: '', roomId: '', period: '' };
+    this.form = { classId: this.selectedClassId!, dayDate: day, startTime: '08:00', endTime: '09:00', subjectId: '', teacherId: '', roomId: '', period: '' };
     this.showForm = true;
     this.loadReferentiels();
   }
@@ -129,7 +129,7 @@ export class TimetablePage {
     this.form = {
       id: slot.id, classId: this.selectedClassId!, dayDate: slot.startTime.slice(0, 10),
       startTime: slot.startTime.slice(11, 16), endTime: slot.endTime.slice(11, 16),
-      subjectId: '', subjectLabel: slot.subjectLabel, teacherId: slot.teacherId ?? '', roomId: slot.roomId, period: ''
+      subjectId: '', teacherId: slot.teacherId ?? '', roomId: slot.roomId, period: ''
     };
     this.showForm = true;
     this.loadReferentiels();
@@ -160,7 +160,6 @@ export class TimetablePage {
       startTime: this.form.startTime!,
       endTime: this.form.endTime!,
       subjectId: this.form.subjectId!,
-      subjectLabel: this.form.subjectLabel || '',
       teacherId: this.form.teacherId || undefined,
       roomId: this.form.roomId || undefined,
       period: this.form.period || undefined
@@ -175,7 +174,7 @@ export class TimetablePage {
   }
 
   deleteSlot(slot: TimetableSlotView) {
-    if (!confirm(`Supprimer le créneau « ${slot.subjectLabel } » du ${slot.startTime.slice(0,10)} ${slot.startTime.slice(11,16)} ?`)) return;
+    if (!confirm(`Supprimer le créneau du ${slot.startTime.slice(0,10)} ${slot.startTime.slice(11,16)} ?`)) return;
     this.api.deleteSlot(slot.id).subscribe({
       next: () => { this.successMessage = 'Créneau supprimé.'; this.loadWeek(); },
       error: () => this.error = 'Impossible de supprimer ce créneau.'
@@ -203,7 +202,7 @@ export class TimetablePage {
     this.form = {
       id: slot.id, classId: this.selectedClassId!, dayDate: slot.startTime.slice(0, 10),
       startTime: slot.startTime.slice(11, 16), endTime: slot.endTime.slice(11, 16),
-      subjectId: '', subjectLabel: slot.subjectLabel, teacherId: slot.teacherId ?? '', roomId: slot.roomId, period: ''
+      subjectId: '', teacherId: slot.teacherId ?? '', roomId: slot.roomId, period: ''
     };
   }
 

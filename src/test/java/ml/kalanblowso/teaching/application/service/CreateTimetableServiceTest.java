@@ -53,7 +53,7 @@ class CreateTimetableServiceTest {
     }
 
     private CreateTimetableCmd cmd(UUID tid, UUID tchr, String room) {
-        return new CreateTimetableCmd(tid, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Maths", tchr, room, "P1", TimetableStatus.PLANNED, null, null);
+        return new CreateTimetableCmd(tid, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, tchr, room, "P1", TimetableStatus.PLANNED, null, null);
     }
 
     @Test
@@ -66,7 +66,7 @@ class CreateTimetableServiceTest {
 
     @Test
     void shouldDetectRoomConflict() {
-        Timetable existing = new Timetable(UUID.randomUUID(), UUID.randomUUID(), day, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), "Histoire", UUID.randomUUID(), "salle-101", "P1", TimetableStatus.PLANNED, null, null);
+        Timetable existing = new Timetable(UUID.randomUUID(), UUID.randomUUID(), day, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), UUID.randomUUID(), "salle-101", "P1", TimetableStatus.PLANNED, null, null);
         when(timetableRepository.findByRoomIdIgnoreCaseAndDayDate("SALLE-101", day)).thenReturn(List.of(existing));
 
         assertThatThrownBy(() -> service.create(cmd(UUID.randomUUID(), teacherId, "SALLE-101")))
@@ -111,7 +111,7 @@ class CreateTimetableServiceTest {
 
     @Test
     void shouldRejectDateOutsideSchoolYear() {
-        CreateTimetableCmd bad = new CreateTimetableCmd(UUID.randomUUID(), classId, LocalDate.of(2025, 1, 1), LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Maths", teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null);
+        CreateTimetableCmd bad = new CreateTimetableCmd(UUID.randomUUID(), classId, LocalDate.of(2025, 1, 1), LocalTime.of(8,0), LocalTime.of(9,0), subjectId, teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null);
         assertThatThrownBy(() -> service.create(bad))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("hors de l'année scolaire");
     }
@@ -126,7 +126,7 @@ class CreateTimetableServiceTest {
     @Test
     void shouldAllowNullTeacher() {
         UUID id = UUID.randomUUID();
-        CreateTimetableCmd noTeacher = new CreateTimetableCmd(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Maths", null, "S1", "P1", TimetableStatus.PLANNED, null, null);
+        CreateTimetableCmd noTeacher = new CreateTimetableCmd(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, null, "S1", "P1", TimetableStatus.PLANNED, null, null);
         UUID result = service.create(noTeacher);
         assertThat(result).isEqualTo(id);
         verify(teacherEligibilityPort, never()).isActiveTeacherInEstablishment(any(), any());

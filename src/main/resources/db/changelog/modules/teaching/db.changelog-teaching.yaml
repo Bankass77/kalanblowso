@@ -15,3 +15,5 @@ databaseChangeLog:
       file: db/changelog/init/teaching/007-timetable-replaces-slot.yaml
   - include:
       file: db/changelog/init/teaching/008-timetable-subject-id-not-null.yaml
+  - include:
+      file: db/changelog/init/teaching/009-timetable-drop-subject-label.yaml

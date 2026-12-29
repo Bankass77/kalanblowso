@@ -90,7 +90,7 @@ public class DuplicateTimetableService implements DuplicateTimetableUseCase {
         // report source exceptions
         for (Timetable s : sourceSlots) {
             if (s.isCancelled() || s.isMoved() || s.replacesSlotId() != null) {
-                items.add(new DuplicateTimetableResult.Item(s.id(), null, s.startTime(), s.endTime(), s.subjectLabel(),
+                items.add(new DuplicateTimetableResult.Item(s.id(), null, s.startTime(), s.endTime(),
                         DuplicateTimetableResult.Status.IGNORED, reasonForSourceException(s)));
             }
         }
@@ -128,7 +128,7 @@ public class DuplicateTimetableService implements DuplicateTimetableUseCase {
                 }
 
                 Timetable candidate = new Timetable(UUID.randomUUID(), cmd.classId(), targetDate, s.startTime(), s.endTime(),
-                        s.subjectId(), s.subjectLabel(), s.teacherId(), s.roomId(), s.period(), TimetableStatus.PLANNED, null, null);
+                        s.subjectId(), s.teacherId(), s.roomId(), s.period(), TimetableStatus.PLANNED, null, null);
 
                 List<Timetable> sameClass = new ArrayList<>(dayExisting);
                 // include candidates planned in same compute to avoid intra-batch duplicates/conflicts
@@ -233,6 +233,6 @@ public class DuplicateTimetableService implements DuplicateTimetableUseCase {
     }
 
     private DuplicateTimetableResult.Item item(Timetable s, LocalDate targetDate, DuplicateTimetableResult.Status status, String reason) {
-        return new DuplicateTimetableResult.Item(s.id(), targetDate, s.startTime(), s.endTime(), s.subjectLabel(), status, reason);
+        return new DuplicateTimetableResult.Item(s.id(), targetDate, s.startTime(), s.endTime(), status, reason);
     }
 }

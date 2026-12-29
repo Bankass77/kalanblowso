@@ -12,7 +12,7 @@ import java.util.*;
 
 /**
  * Import EDT CSV (gabarit provisoire A6). Validation uniquement, pas d'enregistrement implicite.
- * Colonnes attendues: classId,dayDate,startTime,endTime,subjectLabel,teacherId,roomId,period
+ * Colonnes attendues: classId,dayDate,startTime,endTime,subjectId,teacherId,roomId,period
  */
 @Service
 public class TimetableImportService {
@@ -55,12 +55,11 @@ public class TimetableImportService {
             LocalTime start = time(v, idx, "starttime", errors);
             LocalTime end = time(v, idx, "endtime", errors);
             UUID subjectId = uuid(v, idx, "subjectid", "subjectId", errors);
-            String subject = textOptional(v, idx, "subjectlabel");
             UUID teacherId = uuidOptional(v, idx, "teacherid");
             String room = text(v, idx, "roomid", errors);
             String period = text(v, idx, "period", errors);
             if (start != null && end != null && !start.isBefore(end)) errors.add("startTime doit être avant endTime");
-            CreateTimetableCmd cmd = errors.isEmpty() ? new CreateTimetableCmd(UUID.randomUUID(), classId, day, start, end, subjectId, subject, teacherId, room, period, TimetableStatus.PLANNED, null, null) : null;
+            CreateTimetableCmd cmd = errors.isEmpty() ? new CreateTimetableCmd(UUID.randomUUID(), classId, day, start, end, subjectId, teacherId, room, period, TimetableStatus.PLANNED, null, null) : null;
             return new ImportRow(lineNo, cmd, errors);
         } catch (Exception e) {
             errors.add("Ligne invalide: " + e.getMessage());

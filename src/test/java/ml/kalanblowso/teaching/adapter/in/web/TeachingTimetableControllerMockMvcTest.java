@@ -74,10 +74,10 @@ class TeachingTimetableControllerMockMvcTest {
         jdbcTemplate.update("MERGE INTO subject (id, etablissement_id, code, libelle, obligatoire, actif) KEY(id) VALUES (?,?,?,?,?,?)",
                 UUID.fromString(SUBJECT_B), UUID.fromString(ETAB_B), "MAT", "Maths", true, true);
 
-        jdbcTemplate.update("MERGE INTO timetable (id, class_id, day_date, start_time, end_time, subject_id, subject_label, teacher_id, room_id, period, status, moved_note, replaces_slot_id) KEY(id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                UUID.fromString(SLOT_A), UUID.fromString(CLASS_A), LocalDate.of(2026,10,1), java.time.LocalTime.of(8,0), java.time.LocalTime.of(9,0), UUID.fromString(SUBJECT_A), "Maths", null, "S1", "P1", "PLANNED", null, null);
-        jdbcTemplate.update("MERGE INTO timetable (id, class_id, day_date, start_time, end_time, subject_id, subject_label, teacher_id, room_id, period, status, moved_note, replaces_slot_id) KEY(id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                UUID.fromString(SLOT_B), UUID.fromString(CLASS_B), LocalDate.of(2026,10,1), java.time.LocalTime.of(8,0), java.time.LocalTime.of(9,0), UUID.fromString(SUBJECT_B), "Maths", null, "S1", "P1", "PLANNED", null, null);
+        jdbcTemplate.update("MERGE INTO timetable (id, class_id, day_date, start_time, end_time, subject_id, teacher_id, room_id, period, status, moved_note, replaces_slot_id) KEY(id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                UUID.fromString(SLOT_A), UUID.fromString(CLASS_A), LocalDate.of(2026,10,1), java.time.LocalTime.of(8,0), java.time.LocalTime.of(9,0), UUID.fromString(SUBJECT_A), null, "S1", "P1", "PLANNED", null, null);
+        jdbcTemplate.update("MERGE INTO timetable (id, class_id, day_date, start_time, end_time, subject_id, teacher_id, room_id, period, status, moved_note, replaces_slot_id) KEY(id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                UUID.fromString(SLOT_B), UUID.fromString(CLASS_B), LocalDate.of(2026,10,1), java.time.LocalTime.of(8,0), java.time.LocalTime.of(9,0), UUID.fromString(SUBJECT_B), null, "S1", "P1", "PLANNED", null, null);
     }
 
     private void insertRoleAssignment(String account, String role, String scopeType, String scopeId) {
@@ -91,7 +91,6 @@ class TeachingTimetableControllerMockMvcTest {
                 "startTime", "10:00:00",
                 "endTime", "11:00:00",
                 "subjectId", subjectId,
-                "subjectLabel", "Maths",
                 "roomId", "S2",
                 "period", "P1"
         ));

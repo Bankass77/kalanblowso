@@ -93,7 +93,7 @@ public class TeachingController {
         assertSubjectPerimeter(ctx, cmd.subjectId());
         assertTeacherPerimeter(ctx, cmd.teacherId());
         // POST ignore tout identifiant fourni par le client
-        CreateTimetableCmd toCreate = new CreateTimetableCmd(UUID.randomUUID(), classId, cmd.dayDate(), cmd.startTime(), cmd.endTime(), cmd.subjectId(), cmd.subjectLabel(), cmd.teacherId(), cmd.roomId(), cmd.period(), cmd.status(), cmd.movedNote(), null);
+        CreateTimetableCmd toCreate = new CreateTimetableCmd(UUID.randomUUID(), classId, cmd.dayDate(), cmd.startTime(), cmd.endTime(), cmd.subjectId(), cmd.teacherId(), cmd.roomId(), cmd.period(), cmd.status(), cmd.movedNote(), null);
         try {
             UUID id = createTimetableUseCase.create(toCreate);
             return ResponseEntity.status(HttpStatus.CREATED).body(id);
@@ -113,7 +113,7 @@ public class TeachingController {
         ClassScheduleContext targetCtx = assertClassPerimeter(cmd.classId());
         assertSubjectPerimeter(targetCtx, cmd.subjectId());
         assertTeacherPerimeter(targetCtx, cmd.teacherId());
-        UpdateTimetableCmd toUpdate = new UpdateTimetableCmd(id, cmd.classId(), cmd.dayDate(), cmd.startTime(), cmd.endTime(), cmd.subjectId(), cmd.subjectLabel(), cmd.teacherId(), cmd.roomId(), cmd.period());
+        UpdateTimetableCmd toUpdate = new UpdateTimetableCmd(id, cmd.classId(), cmd.dayDate(), cmd.startTime(), cmd.endTime(), cmd.subjectId(), cmd.teacherId(), cmd.roomId(), cmd.period());
         try {
             manageTimetableService.update(toUpdate);
             return ResponseEntity.noContent().build();

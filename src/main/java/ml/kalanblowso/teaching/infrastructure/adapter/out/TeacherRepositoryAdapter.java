@@ -84,11 +84,6 @@ public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssig
     }
 
     @Override
-    public boolean existsByRoomAndPeriod(String roomId, String period) {
-        return timetableJpaRepository.existsByRoomIdAndPeriod(roomId, period);
-    }
-
-    @Override
     public void save(Timetable timetable) {
         timetableJpaRepository.save(TimetableJpaEntity.fromDomaine(timetable));
     }

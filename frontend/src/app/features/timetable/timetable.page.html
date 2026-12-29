@@ -57,7 +57,6 @@
           <div class="week-day__slot" *ngFor="let slot of dayGroup.items"
                [ngClass]="{'slot--cancelled': isCancelled(slot), 'slot--moved': isMoved(slot)}">
             <div class="slot__time">{{ slot.startTime.slice(11,16) }} – {{ slot.endTime.slice(11,16) }}</div>
-            <div class="slot__subject">{{ slot.subjectLabel }}</div>
             <div class="slot__meta">
               <span *ngIf="slot.teacherId">{{ slot.teacherId }}</span>
               <span *ngIf="slot.roomId">· {{ slot.roomId }}</span>
@@ -87,7 +86,6 @@
         <label>Matière
           <p-select [options]="subjectOptions" [(ngModel)]="form.subjectId" name="subjectId" optionLabel="label" optionValue="id" placeholder="Sélectionner" [style]="{'width':'100%'}" required />
         </label>
-        <label>Libellé <input pInputText [(ngModel)]="form.subjectLabel" name="subjectLabel" /></label>
         <label>Enseignant
           <p-select [options]="teacherOptions" [(ngModel)]="form.teacherId" name="teacherId" optionLabel="label" optionValue="id" placeholder="Sélectionner (optionnel)" [style]="{'width':'100%'}" />
         </label>
@@ -127,7 +125,7 @@
           <p>À créer : {{ dupToCreate }} · Conflits : {{ dupConflicts }} · Ignorés : {{ dupIgnored }}</p>
           <ul>
             <li *ngFor="let item of dupPreview.items">
-              {{ item.subjectLabel }} le {{ item.targetDate }} {{ item.startTime.slice(11,16) }} –
+              {{ item.targetDate }} {{ item.startTime.slice(11,16) }}-{{ item.endTime.slice(11,16) }} –
               <span [class]="item.status === 'TO_CREATE' ? 'text-ok' : 'text-warn'">{{ item.status }}</span>
               <span *ngIf="item.reason" class="dup-reason">({{ item.reason }})</span>
             </li>

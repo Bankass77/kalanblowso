@@ -60,7 +60,7 @@ class ManageTimetableServiceTest {
     }
 
     private Timetable slot(UUID id, TimetableStatus status, UUID replacesSlotId) {
-        return new Timetable(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Math", teacherId, "S1", "P1", status, null, replacesSlotId);
+        return new Timetable(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, teacherId, "S1", "P1", status, null, replacesSlotId);
     }
 
     @Test
@@ -70,7 +70,7 @@ class ManageTimetableServiceTest {
         when(repo.findTimetableById(id)).thenReturn(Optional.of(existing));
         when(subjectPort.findById(subjectId)).thenReturn(Optional.of(new SubjectScheduleInfo(subjectId, UUID.randomUUID(), false)));
 
-        assertThatThrownBy(() -> service.update(new UpdateTimetableCmd(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Math", teacherId, "S1", "P1")))
+        assertThatThrownBy(() -> service.update(new UpdateTimetableCmd(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, teacherId, "S1", "P1")))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("active");
         verify(repo, never()).save(any());
@@ -81,10 +81,10 @@ class ManageTimetableServiceTest {
         UUID id = UUID.randomUUID();
         Timetable existing = slot(id, TimetableStatus.PLANNED, null);
         when(repo.findTimetableById(id)).thenReturn(Optional.of(existing));
-        Timetable conflicting = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), "Fr", teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null);
+        Timetable conflicting = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null);
         when(repo.findByClassIdAndDayDateOrderByStartTimeAsc(classId, day)).thenReturn(List.of(conflicting));
 
-        assertThatThrownBy(() -> service.update(new UpdateTimetableCmd(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, "Math", teacherId, "S1", "P1")))
+        assertThatThrownBy(() -> service.update(new UpdateTimetableCmd(id, classId, day, LocalTime.of(8,0), LocalTime.of(9,0), subjectId, teacherId, "S1", "P1")))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Conflit");
         verify(repo, never()).save(any());
@@ -128,7 +128,7 @@ class ManageTimetableServiceTest {
         UUID replacementId = UUID.randomUUID();
         Timetable original = slot(originalId, TimetableStatus.MOVED, null);
         Timetable replacement = slot(replacementId, TimetableStatus.PLANNED, originalId);
-        Timetable blocking = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), "Fr", teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null);
+        Timetable blocking = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,30), LocalTime.of(9,30), UUID.randomUUID(), teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null);
         when(repo.findTimetableById(replacementId)).thenReturn(Optional.of(replacement));
         when(repo.findTimetableById(originalId)).thenReturn(Optional.of(original));
         when(repo.findByClassIdAndDayDateOrderByStartTimeAsc(classId, day)).thenReturn(List.of(blocking));
@@ -156,7 +156,7 @@ class ManageTimetableServiceTest {
     void reactivate_refuseConflit() {
         UUID id = UUID.randomUUID();
         Timetable cancelled = slot(id, TimetableStatus.CANCELLED, null);
-        Timetable blocking = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), "Fr", teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null);
+        Timetable blocking = new Timetable(UUID.randomUUID(), classId, day, LocalTime.of(8,0), LocalTime.of(9,0), UUID.randomUUID(), teacherId, "S1", "P1", TimetableStatus.PLANNED, null, null);
         when(repo.findTimetableById(id)).thenReturn(Optional.of(cancelled));
         when(repo.findByClassIdAndDayDateOrderByStartTimeAsc(classId, day)).thenReturn(List.of(blocking));
 
