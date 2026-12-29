@@ -19,7 +19,7 @@ class CommunicationControllerSecurityTest {
 
     @Test
     void listNotificationsRequiresAuthentication() throws Exception {
-        Method method = CommunicationController.class.getMethod("listNotifications", String.class, String.class, String.class);
+        Method method = CommunicationController.class.getMethod("listNotifications", String.class, String.class, String.class, org.springframework.security.core.Authentication.class);
         PreAuthorize preAuthorize = method.getAnnotation(PreAuthorize.class);
         assertThat(preAuthorize).isNotNull();
         assertThat(preAuthorize.value()).contains("isAuthenticated()");
