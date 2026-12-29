@@ -61,6 +61,24 @@ public class SchoolClassController {
                 }).toList());
     }
 
+    @GetMapping("/all")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('VIE_SCOLAIRE') or hasRole('ENSEIGNANT')")
+    public ResponseEntity<List<Map<String, Object>>> listAll() {
+        return ResponseEntity.ok(schoolClassQueryUseCase.findAll().stream()
+                .<Map<String, Object>>map(c -> {
+                    Map<String, Object> m = new java.util.HashMap<>();
+                    m.put("id", c.id().getId().toString());
+                    m.put("etablissementId", c.etablissementId().toString());
+                    m.put("codeClasse", c.codeClasse());
+                    m.put("niveauOrdre", c.niveauOrdre());
+                    m.put("schoolYearId", c.schoolYearId().toString());
+                    m.put("capacite", c.capacite());
+                    m.put("actif", c.actif());
+                    m.put("programLevelId", c.programLevelId() == null ? null : c.programLevelId().toString());
+                    return m;
+                }).toList());
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> create(@RequestBody Map<String, Object> body) {

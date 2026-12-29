@@ -83,6 +83,12 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
         return Optional.of(new ClassCapacityView(entity.getId(), entity.getCapacity()));
     }
 
+    @Override
+    public List<SchoolClassView> findAllSchoolClasses() {
+        return schoolClassQueryUseCase.findAll().stream()
+                .map(SchoolClassMapper.INSTANCE::toView).toList();
+    }
+
     @GetMapping
     @PreAuthorize("hasRole('ADMIN') or hasRole('ENSEIGNANT')")
     public ResponseEntity<List<SchoolClassView>> listeClasses(

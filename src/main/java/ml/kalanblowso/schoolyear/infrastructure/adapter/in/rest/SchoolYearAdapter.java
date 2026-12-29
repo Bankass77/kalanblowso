@@ -13,6 +13,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,6 +36,20 @@ public class SchoolYearAdapter implements SchoolYearFacade {
     @Override
     public Optional<SchoolYearView> findSchoolYear(SchoolYearId id) {
         return schoolYearRepository.findById(id).map(SchoolYearMapper.INSTANCE::toView);
+    }
+
+    @Override
+    public List<SchoolYearView> listAllSchoolYears() {
+        return schoolYearRepository.findAll().stream()
+                .map(SchoolYearMapper.INSTANCE::toView)
+                .toList();
+    }
+
+    @Override
+    public List<SchoolYearView> listSchoolYearsByEtablissement(UUID etablissementId) {
+        return schoolYearRepository.findByEtablissementId(etablissementId).stream()
+                .map(SchoolYearMapper.INSTANCE::toView)
+                .toList();
     }
 
     @GetMapping("/{id}")

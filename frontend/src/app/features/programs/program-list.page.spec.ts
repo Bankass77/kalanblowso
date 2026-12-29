@@ -21,7 +21,7 @@ describe('ProgramListComponent', () => {
   it('charge les établissements à l’init', () => {
     const fixture = TestBed.createComponent(ProgramListComponent);
     fixture.detectChanges();
-    httpMock.expectOne('/bff/api/establishments').flush([]);
+    httpMock.expectOne('/bff/home/establishments').flush([]);
     expect(fixture.componentInstance.establishmentsLoaded).toBeTrue();
   });
 });

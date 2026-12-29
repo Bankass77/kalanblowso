@@ -72,7 +72,7 @@ export class AbsenceListComponent implements OnInit {
     this.enrollmentsLoaded = false;
     this.form.patchValue({ enrollmentId: '', learnerId: '' });
     if (!this.selectedEstablishmentId) return;
-    this.http.get<Array<{id: string; libelle: string; actif: boolean}>>(`/bff/api/school-years?etablissementId=${encodeURIComponent(this.selectedEstablishmentId)}`)
+    this.http.get<Array<{id: string; libelle: string; actif: boolean}>>(`/bff/home/school-years?etablissementId=${encodeURIComponent(this.selectedEstablishmentId)}`)
       .subscribe({
         next: ys => {
           this.schoolYears = ys;

@@ -15,4 +15,7 @@ public record SchoolClassView(
         boolean actif,
         UUID schoolYearId
 ) {
+    public String idString() {
+        return id.getId().toString();
+    }
 }
