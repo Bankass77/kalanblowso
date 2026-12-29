@@ -83,7 +83,7 @@ export class ClassListComponent implements OnInit {
 
   private loadSchoolYears() {
     if (!this.filters.establishmentId) return;
-    this.http.get<Array<{id: string; libelle: string; actif: boolean}>>(`/bff/api/school-years?etablissementId=${encodeURIComponent(this.filters.establishmentId)}`)
+    this.http.get<Array<{id: string; libelle: string; actif: boolean}>>(`/bff/home/school-years?etablissementId=${encodeURIComponent(this.filters.establishmentId)}`)
       .subscribe({
         next: ys => {
           this.schoolYears = ys;

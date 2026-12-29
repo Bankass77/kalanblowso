@@ -21,4 +21,6 @@ public interface AcademicStructureFacade {
     boolean schoolClassExists(UUID classId);
 
     Optional<ClassCapacityView> findClassCapacityForUpdate(UUID classId);
+
+    List<SchoolClassView> findAllSchoolClasses();
 }

@@ -37,9 +37,9 @@ export class EnrollmentAdminComponent implements OnInit {
   loadingStats = false; creating = false; acting = false;
 
   ngOnInit(): void {
-    this.http.get<SchoolYearOption[]>('/bff/api/school-years').subscribe({ next: ys => this.schoolYears = ys, error: () => {} });
+    this.http.get<SchoolYearOption[]>('/bff/home/school-years').subscribe({ next: ys => this.schoolYears = ys, error: () => {} });
     this.http.get<LearnerOption[]>('/bff/api/learners').subscribe({ next: ls => this.learners = ls, error: () => {} });
-    this.http.get<EstablishmentOption[]>('/bff/api/establishments').subscribe({ next: es => this.establishments = es, error: () => {} });
+    this.http.get<EstablishmentOption[]>('/bff/home/establishments').subscribe({ next: es => this.establishments = es, error: () => {} });
   }
 
   total(rows: CountRow[]) { return rows.reduce((s, r) => s + (Number(r.total) || 0), 0); }

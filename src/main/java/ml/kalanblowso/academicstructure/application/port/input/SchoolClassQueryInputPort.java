@@ -33,4 +33,9 @@ public class SchoolClassQueryInputPort implements SchoolClassQueryUseCase {
                 .filter(c -> c.schoolYearId().equals(schoolYearId))
                 .toList();
     }
+
+    @Override
+    public List<SchoolClass> findAll() {
+        return schoolClassRepository.findAll();
+    }
 }

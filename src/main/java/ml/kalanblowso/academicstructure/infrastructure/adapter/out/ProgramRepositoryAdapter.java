@@ -69,6 +69,13 @@ public class ProgramRepositoryAdapter implements ProgramRepository, SchoolClassR
     }
 
     @Override
+    public List<SchoolClass> findAll() {
+        return schoolClassJpaRepository.findAll().stream()
+                .map(SchoolClassEntity::toDomaine)
+                .toList();
+    }
+
+    @Override
     public void save(SchoolClass schoolClass) {
         schoolClassJpaRepository.save(new SchoolClassEntity(
                 schoolClass.id().getId(), schoolClass.etablissementId(),
