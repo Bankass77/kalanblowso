@@ -2,6 +2,7 @@ package ml.kalanblowso.teaching.adapter.in.web;
 
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterNotFoundException;
+import ml.kalanblowso.academicstructure.api.CurrentAccountIdResolver;
 import ml.kalanblowso.teaching.application.command.CreateTimetableCmd;
 import ml.kalanblowso.teaching.application.command.MoveTimetableCmd;
 import ml.kalanblowso.teaching.application.command.UpdateTimetableCmd;
@@ -28,9 +29,6 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -52,6 +50,7 @@ public class TeachingController {
     private final ClassScheduleContextPort classScheduleContextPort;
     private final SubjectScheduleInfoPort subjectScheduleInfoPort;
     private final TeacherEligibilityPort teacherEligibilityPort;
+    private final CurrentAccountIdResolver accountIdResolver;
 
     public TeachingController(AssignTeacherUseCase assignTeacherUseCase,
                               CreateTimetableUseCase createTimetableUseCase,
@@ -62,7 +61,8 @@ public class TeachingController {
                               EstablishmentPerimeterApi establishmentPerimeterApi,
                               ClassScheduleContextPort classScheduleContextPort,
                               SubjectScheduleInfoPort subjectScheduleInfoPort,
-                              TeacherEligibilityPort teacherEligibilityPort) {
+                              TeacherEligibilityPort teacherEligibilityPort,
+                              CurrentAccountIdResolver accountIdResolver) {
         this.assignTeacherUseCase = assignTeacherUseCase;
         this.createTimetableUseCase = createTimetableUseCase;
         this.teachingFacade = teachingFacade;
@@ -73,6 +73,7 @@ public class TeachingController {
         this.classScheduleContextPort = classScheduleContextPort;
         this.subjectScheduleInfoPort = subjectScheduleInfoPort;
         this.teacherEligibilityPort = teacherEligibilityPort;
+        this.accountIdResolver = accountIdResolver;
     }
 
     @GetMapping("/school-classes/{classId}/timetable")
@@ -223,6 +224,12 @@ public class TeachingController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/teaching/teachers")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<TeacherView>> listTeachers() {
+        return ResponseEntity.ok(teachingFacade.findAllTeachers());
+    }
+
     @ExceptionHandler(EstablishmentPerimeterNotFoundException.class)
     public ResponseEntity<ProblemDetail> handlePerimeterNotFound(EstablishmentPerimeterNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -255,7 +262,7 @@ public class TeachingController {
         }
         ClassScheduleContext ctx = classScheduleContextPort.findByClassId(classId)
                 .orElseThrow(() -> new EstablishmentPerimeterNotFoundException("Classe introuvable"));
-        UUID accountId = currentAccountId();
+        UUID accountId = accountIdResolver.currentAccountId();
         establishmentPerimeterApi.assertCanAccess(accountId, String.valueOf(ctx.establishmentId()));
         return ctx;
     }
@@ -280,24 +287,6 @@ public class TeachingController {
 
     private boolean isNotFoundMessage(IllegalArgumentException e) {
         return e.getMessage() != null && e.getMessage().toLowerCase().contains("introuvable");
-    }
-
-    private UUID currentAccountId() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || auth.getPrincipal() == null) {
-            throw new AccessDeniedException("Non authentifié");
-        }
-        Object principal = auth.getPrincipal();
-        if (principal instanceof UserDetails ud) {
-            try { return UUID.fromString(ud.getUsername()); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
-        }
-        try {
-            java.lang.reflect.Method m = principal.getClass().getMethod("getId");
-            Object id = m.invoke(principal);
-            if (id instanceof UUID uuid) return uuid;
-        } catch (Exception ignored) { }
-        String raw = principal.toString();
-        try { return UUID.fromString(raw); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
     }
 
     static class TimetableNotFoundException extends RuntimeException {

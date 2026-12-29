@@ -3,7 +3,7 @@ spring:
     name: kalanblowso
   docker:
     compose:
-      enabled: true  # Docker compose est désactivé pour l'instant
+      enabled: true  # Docker compose est activé pour l'instant
 
   datasource:
     url: jdbc:postgresql://localhost:5433/kalanblowso_db

@@ -7,6 +7,7 @@ import ml.kalanblowso.academicstructure.application.usecases.SchoolClassQueryUse
 import ml.kalanblowso.academicstructure.api.EstablishmentAccessPort;
 import ml.kalanblowso.academicstructure.api.EstablishmentAccessNotFoundException;
 import ml.kalanblowso.academicstructure.api.EstablishmentAccessDeniedException;
+import ml.kalanblowso.academicstructure.api.CurrentAccountIdResolver;
 
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,8 +16,6 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,13 +29,16 @@ public class SchoolClassController {
     private final SchoolClassQueryUseCase schoolClassQueryUseCase;
     private final SchoolClassCommandUseCase schoolClassCommandUseCase;
     private final EstablishmentAccessPort establishmentAccessPort;
+    private final CurrentAccountIdResolver accountIdResolver;
 
     public SchoolClassController(SchoolClassQueryUseCase schoolClassQueryUseCase,
                                  SchoolClassCommandUseCase schoolClassCommandUseCase,
-                                 EstablishmentAccessPort establishmentAccessPort) {
+                                 EstablishmentAccessPort establishmentAccessPort,
+                                 CurrentAccountIdResolver accountIdResolver) {
         this.schoolClassQueryUseCase = schoolClassQueryUseCase;
         this.schoolClassCommandUseCase = schoolClassCommandUseCase;
         this.establishmentAccessPort = establishmentAccessPort;
+        this.accountIdResolver = accountIdResolver;
     }
 
     @GetMapping
@@ -125,26 +127,7 @@ public class SchoolClassController {
     }
 
     private void assertPerimeter(String etablissementId) {
-        UUID accountId = currentAccountId();
-        establishmentAccessPort.assertCanAccess(accountId, etablissementId);
-    }
-
-    private UUID currentAccountId() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || auth.getPrincipal() == null) {
-            throw new AccessDeniedException("Non authentifié");
-        }
-        Object principal = auth.getPrincipal();
-        if (principal instanceof UserDetails ud) {
-            try { return UUID.fromString(ud.getUsername()); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
-        }
-        try {
-            java.lang.reflect.Method m = principal.getClass().getMethod("getId");
-            Object id = m.invoke(principal);
-            if (id instanceof UUID uuid) return uuid;
-        } catch (Exception ignored) { }
-        String raw = principal.toString();
-        try { return UUID.fromString(raw); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
+        establishmentAccessPort.assertCanAccess(accountIdResolver.currentAccountId(), etablissementId);
     }
 
     private UUID parseUuid(Object value) {
