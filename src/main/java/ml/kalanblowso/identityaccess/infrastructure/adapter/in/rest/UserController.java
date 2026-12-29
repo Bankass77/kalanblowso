@@ -1,5 +1,6 @@
 package ml.kalanblowso.identityaccess.infrastructure.adapter.in.rest;
 
+import jakarta.validation.Valid;
 import ml.kalanblowso.identityaccess.application.command.CreateUserCmd;
 import ml.kalanblowso.identityaccess.application.command.UpdateUserCmd;
 import ml.kalanblowso.identityaccess.application.usecases.UserUseCase;
@@ -31,7 +32,7 @@ public class UserController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserId> creer(@RequestBody CreateUserCmd cmd) {
+    public ResponseEntity<UserId> creer(@RequestBody @Valid CreateUserCmd cmd) {
         UserId id = userUseCase.creerUtilisateur(cmd);
         URI location = URI.create("/api/1/users/" + id.getId().toString());
         return ResponseEntity.created(location).body(id);
@@ -40,7 +41,7 @@ public class UserController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> modifierUtilisateur(@PathVariable UUID id,
-                                                    @RequestBody UpdateUserCmd cmd) {
+                                                    @RequestBody @Valid UpdateUserCmd cmd) {
         userUseCase.modifierUtilisateur(id, cmd);
         return ResponseEntity.noContent().build();
     }

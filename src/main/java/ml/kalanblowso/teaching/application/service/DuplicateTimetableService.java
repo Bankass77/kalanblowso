@@ -107,9 +107,6 @@ public class DuplicateTimetableService implements DuplicateTimetableUseCase {
                 int offset = s.dayDate().getDayOfWeek().getValue() - DayOfWeek.MONDAY.getValue(); // 0..6
                 LocalDate targetDate = targetWeekMonday.plusDays(offset);
                 if (targetDate.isBefore(cmd.targetStart()) || targetDate.isAfter(cmd.targetEnd())) continue;
-                if (targetDate.isBefore(sourceStart.plusDays(0)) && targetDate.isAfter(sourceEnd)) {
-                    // no-op, kept for clarity
-                }
                 // skip if falls into source week
                 if (!targetDate.isBefore(sourceStart) && !targetDate.isAfter(sourceEnd)) continue;
                 // excluded week check by date's monday

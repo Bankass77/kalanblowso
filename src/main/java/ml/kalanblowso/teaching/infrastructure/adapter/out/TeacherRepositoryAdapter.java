@@ -41,6 +41,11 @@ public class TeacherRepositoryAdapter implements TeacherRepository, TeacherAssig
     }
 
     @Override
+    public List<Teacher> findAll() {
+        return teacherJpaRepository.findAll().stream().map(TeacherJpaEntity::toDomaine).toList();
+    }
+
+    @Override
     public boolean existsById(TeacherId id) {
         return teacherJpaRepository.existsById(id.getId());
     }

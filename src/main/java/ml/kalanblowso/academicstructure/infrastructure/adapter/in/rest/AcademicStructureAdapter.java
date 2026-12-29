@@ -4,6 +4,7 @@ import ml.kalanblowso.academicstructure.api.AcademicStructureFacade;
 import ml.kalanblowso.academicstructure.api.SchoolClassView;
 import ml.kalanblowso.academicstructure.api.SubjectScheduleView;
 import ml.kalanblowso.academicstructure.api.ClassCapacityView;
+import ml.kalanblowso.academicstructure.api.CurrentAccountIdResolver;
 import ml.kalanblowso.academicstructure.infrastructure.adapter.out.persistence.jpa.entity.SchoolClassEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -19,8 +20,6 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -35,15 +34,18 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     private final EstablishmentAccessPort establishmentAccessPort;
     private final SubjectRepository subjectRepository;
     private final EntityManager entityManager;
+    private final CurrentAccountIdResolver accountIdResolver;
 
     public AcademicStructureAdapter(SchoolClassQueryUseCase schoolClassQueryUseCase,
                                     EstablishmentAccessPort establishmentAccessPort,
                                     SubjectRepository subjectRepository,
-                                    EntityManager entityManager) {
+                                    EntityManager entityManager,
+                                    CurrentAccountIdResolver accountIdResolver) {
         this.schoolClassQueryUseCase = schoolClassQueryUseCase;
         this.establishmentAccessPort = establishmentAccessPort;
         this.subjectRepository = subjectRepository;
         this.entityManager = entityManager;
+        this.accountIdResolver = accountIdResolver;
     }
 
     @Override
@@ -118,24 +120,6 @@ public class AcademicStructureAdapter implements AcademicStructureFacade {
     }
 
     private void assertPerimeter(String etablissementId) {
-        establishmentAccessPort.assertCanAccess(currentAccountId(), etablissementId);
-    }
-
-    private UUID currentAccountId() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || auth.getPrincipal() == null) {
-            throw new AccessDeniedException("Non authentifié");
-        }
-        Object principal = auth.getPrincipal();
-        if (principal instanceof UserDetails ud) {
-            try { return UUID.fromString(ud.getUsername()); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
-        }
-        try {
-            java.lang.reflect.Method m = principal.getClass().getMethod("getId");
-            Object id = m.invoke(principal);
-            if (id instanceof UUID uuid) return uuid;
-        } catch (Exception ignored) { }
-        String raw = principal.toString();
-        try { return UUID.fromString(raw); } catch (Exception e) { throw new AccessDeniedException("Sujet invalide"); }
+        establishmentAccessPort.assertCanAccess(accountIdResolver.currentAccountId(), etablissementId);
     }
 }

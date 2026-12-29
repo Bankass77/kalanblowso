@@ -9,5 +9,6 @@ import java.util.UUID;
 
 public interface TeachingFacade {
     Optional<TeacherView> findTeacher(TeacherId id);
+    List<TeacherView> findAllTeachers();
     List<TimetableSlotView> getDaySchedule(UUID classId, LocalDate date);
 }

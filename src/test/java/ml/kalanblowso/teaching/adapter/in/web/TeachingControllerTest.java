@@ -1,6 +1,7 @@
 package ml.kalanblowso.teaching.adapter.in.web;
 
 import ml.kalanblowso.identityaccess.api.EstablishmentPerimeterApi;
+import ml.kalanblowso.academicstructure.api.CurrentAccountIdResolver;
 import ml.kalanblowso.teaching.api.TeachingFacade;
 import ml.kalanblowso.teaching.api.TimetableSlotView;
 import ml.kalanblowso.teaching.application.port.in.AssignTeacherUseCase;
@@ -44,11 +45,13 @@ class TeachingControllerTest {
         ClassScheduleContextPort classPort = mock(ClassScheduleContextPort.class);
         SubjectScheduleInfoPort subjectPort = mock(SubjectScheduleInfoPort.class);
         TeacherEligibilityPort teacherEligibilityPort = mock(TeacherEligibilityPort.class);
+        CurrentAccountIdResolver accountIdResolver = mock(CurrentAccountIdResolver.class);
 
-        TeachingController controller = new TeachingController(assignTeacherUseCase, createTimetableUseCase, teachingFacade, manageTimetableService, getClassScheduleUseCase, duplicateUseCase, perimeterApi, classPort, subjectPort, teacherEligibilityPort);
+        TeachingController controller = new TeachingController(assignTeacherUseCase, createTimetableUseCase, teachingFacade, manageTimetableService, getClassScheduleUseCase, duplicateUseCase, perimeterApi, classPort, subjectPort, teacherEligibilityPort, accountIdResolver);
 
         UUID classId = UUID.randomUUID();
         UUID accountId = UUID.randomUUID();
+        when(accountIdResolver.currentAccountId()).thenReturn(accountId);
         UUID etabId = UUID.randomUUID();
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(accountId.toString(), "n/a", List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
         when(classPort.findByClassId(classId)).thenReturn(Optional.of(new ClassScheduleContext(classId, etabId, UUID.randomUUID())));
